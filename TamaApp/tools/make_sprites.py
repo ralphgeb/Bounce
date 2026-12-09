@@ -1,0 +1,468 @@
+"""Draws Tama's pixel art and writes it as Swift (TamaApp/Sources/Art/Sprites.swift), plus a preview sheet.
+
+Every pet is a simple animal head, as on the old toys: cat, rabbit, dog, bear, chick, and the secret
+unicorn. Each grows through five stages (baby, child, teen, adult, senior) and has expressions:
+idle, blink, happy, sad, sleep, eat, sick. Sprites are 16 x 16 cells; each character is a colour:
+
+  .  clear          k  outline (dark ink)    w  white / eye shine
+  b  body           s  body shade            p  pink (blush, inner ears)
+  a  accent         m  second accent         g  grey (senior brows)
+
+Run from anywhere:  python3 TamaApp/tools/make_sprites.py
+"""
+import os
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_SWIFT = os.path.join(HERE, "..", "Sources", "Art", "Sprites.swift")
+OUT_PNG = os.environ.get("SPRITE_PREVIEW", "/tmp/tama-sprites.png")
+N = 16
+
+SPECIES = ["cat", "rabbit", "dog", "bear", "chick", "unicorn"]
+STAGES = ["baby", "child", "teen", "adult", "senior"]
+MOODS = ["idle", "blink", "happy", "sad", "sleep", "eat", "sick"]
+
+# Head silhouettes: the width of each row, top to bottom (rounded, a little flat at the bottom).
+PROFILE = {
+    "baby":   [4, 6, 8, 8, 8, 8, 6],
+    "child":  [6, 8, 10, 10, 10, 10, 10, 8],
+    "teen":   [6, 10, 12, 12, 12, 12, 12, 11, 9],
+    "adult":  [8, 12, 14, 14, 14, 14, 14, 14, 13, 10],
+    "senior": [8, 12, 14, 14, 14, 14, 14, 14, 13, 10],
+}
+SIZE_CLASS = {"baby": "S", "child": "M", "teen": "M", "adult": "L", "senior": "L"}
+
+# Left ears, drawn by hand: (sprite rows, x from the head's left edge, rows sticking up above the head).
+# The right ear is the mirror image.
+EARS = {
+    "cat": {
+        "S": (["k..", "kk.", "kpk"], 1, 2),
+        "M": (["k...", "kk..", "kpk.", "kppk"], 1, 3),
+        "L": (["k....", "kk...", "kpk..", "kppk.", "kpppk"], 1, 4),
+    },
+    "rabbit": {
+        "S": ([".k.", "kpk", "kpk", "kbk"], 0, 3),
+        "M": ([".k.", "kpk", "kpk", "kpk", "kpk", "kbk"], 2, 5),
+        "L": ([".kk.", "kppk", "kppk", "kppk", "kppk", "kppk", "kbbk"], 2, 6),
+    },
+    "dog": {
+        "S": (["kk.", "kss", "kss", "kk."], -1, 1),
+        "M": (["kkk.", "ksss", "ksss", "ksss", ".kk."], -1, 1),
+        "L": (["kkk..", "kssk.", "kssss", "kssss", "kssss", ".kss.", "..kk."], -1, 1),
+    },
+    "bear": {
+        "S": (["kk", "kp"], 1, 1),
+        "M": ([".kk.", "kppk", "kpb."], 1, 2),
+        "L": ([".kkk.", "kpppk", "kppb.", ".k..."], 1, 2),
+    },
+    "chick": {
+        "S": ([".k", "kb"], 3, 2),
+        "M": (["..k", ".kb", "kb."], 3, 2),
+        "L": (["..k.", ".kbk", "kbk."], 4, 2),
+    },
+    "unicorn": {
+        "S": (["k.", "kk"], 1, 1),
+        "M": (["k..", "kk.", "kpk"], 1, 2),
+        "L": (["k...", "kk..", "kpk.", "kppk"], 1, 3),
+    },
+}
+
+
+def blank():
+    return [["."] * N for _ in range(N)]
+
+
+def put(g, x, y, c):
+    if 0 <= x < N and 0 <= y < N:
+        g[y][x] = c
+
+
+def head(g, stage):
+    rows = PROFILE[stage]
+    w, h = max(rows), len(rows)
+    x0 = (N - w) // 2
+    y0 = N - h - 1
+    cells = set()
+    for i, rw in enumerate(rows):
+        start = x0 + (w - rw) // 2
+        for x in range(start, start + rw):
+            cells.add((x, y0 + i))
+    for (x, y) in cells:
+        edge = any((x + ox, y + oy) not in cells for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        g[y][x] = "k" if edge else "b"
+    # shade along the bottom
+    for (x, y) in cells:
+        if g[y][x] == "b" and (x, y + 2) not in cells and (x, y + 1) in cells:
+            g[y][x] = "s"
+    return x0, y0, w, h, cells
+
+
+def ears(g, sp, stage, x0, y0, w, cells):
+    rows, ox, up = EARS[sp][SIZE_CLASS[stage]]
+    ew = len(rows[0])
+    for side in (0, 1):
+        for i, r in enumerate(rows):
+            for j, c in enumerate(r):
+                if c == ".":
+                    continue
+                x = x0 + ox + j if side == 0 else x0 + w - 1 - ox - j
+                y = y0 - up + i
+                if (x, y) in cells and g[y][x] in "bs":
+                    continue          # inside the head: keep the head
+                put(g, x, y, c)
+
+
+def horn_and_mane(g, sp, stage, x0, y0, w, h, cells):
+    if sp == "unicorn":
+        cx = x0 + w // 2 - (0 if w % 2 else 1)
+        hgt = {"S": 2, "M": 3, "L": 4}[SIZE_CLASS[stage]]
+        for j in range(hgt):
+            put(g, cx, y0 - 1 - j, "a"); put(g, cx + 1, y0 - 1 - j, "a" if j < hgt - 1 else "k")
+            put(g, cx - 1, y0 - 1 - j, "k"); put(g, cx + 2, y0 - 1 - j, "k")
+        put(g, cx, y0 - 1 - hgt, "k")
+        if stage != "baby":
+            # a pastel mane falling down the left side
+            for i in range(min(h - 3, 6)):
+                put(g, x0 - 1 if i > 0 else x0, y0 + 1 + i, "m" if i % 2 else "a")
+                put(g, x0, y0 + 1 + i, "a" if i % 2 else "m")
+    if sp == "chick":
+        cx = x0 + w // 2
+        # a small tuft in the middle
+        put(g, cx, y0 - 1, "k"); put(g, cx - 1, y0 - 2, "k"); put(g, cx + 1, y0 - 2, "k")
+
+
+def face(g, sp, stage, mood, x0, y0, w, h):
+    small = stage == "baby"
+    ey = y0 + (2 if small else 3 if stage in ("child",) else 4)
+    inset = 2 if small else 2 if stage == "child" else 3
+    lx, rx = x0 + inset, x0 + w - 1 - inset
+    cx = x0 + w // 2
+    mx = cx - 1 if w % 2 == 0 else cx
+
+    def eye(x, left):
+        if mood in ("blink",):
+            put(g, x, ey + 1, "k")
+        elif mood == "sleep":
+            put(g, x, ey + 1, "k"); put(g, x + (1 if left else -1), ey + 1, "k")
+        elif mood == "happy":
+            put(g, x, ey, "k"); put(g, x - 1, ey + 1, "k"); put(g, x + 1, ey + 1, "k")
+        elif mood == "sick":
+            put(g, x - 1, ey, "k"); put(g, x + 1, ey, "k"); put(g, x, ey + 1, "k")
+            put(g, x - 1, ey + 2, "k"); put(g, x + 1, ey + 2, "k")
+        else:
+            put(g, x, ey, "k"); put(g, x, ey + 1, "k")
+
+    eye(lx, True); eye(rx, False)
+    by = ey + 2
+    if mood != "sick":
+        for x in (lx - 1, lx, rx, rx + 1):
+            if g[by][x] in "bs":
+                g[by][x] = "p"
+    if mood == "sad":
+        put(g, lx, ey + 2, "a" if sp not in ("chick", "cat") else "m")
+    my = ey + (2 if small else 3)
+    if sp == "chick":
+        put(g, mx, my - 1, "a"); put(g, mx + 1, my - 1, "a")
+        if mood == "eat":
+            put(g, mx, my, "a"); put(g, mx + 1, my, "a")
+        return
+    if sp in ("dog", "bear") and not small:
+        # a snout: a lighter patch with a black nose
+        for x in range(mx - 1, mx + 3):
+            put(g, x, my, "w"); put(g, x, my + 1, "w")
+        put(g, mx, my - 1, "k"); put(g, mx + 1, my - 1, "k")
+        my += 1
+    if mood == "eat":
+        put(g, mx, my, "k"); put(g, mx + 1, my, "k"); put(g, mx, my + 1, "p"); put(g, mx + 1, my + 1, "p")
+    elif mood == "sad":
+        put(g, mx, my, "k"); put(g, mx + 1, my, "k"); put(g, mx - 1, my + 1, "k"); put(g, mx + 2, my + 1, "k")
+    elif mood == "happy":
+        put(g, mx - 1, my, "k"); put(g, mx, my + 1, "k"); put(g, mx + 1, my + 1, "k"); put(g, mx + 2, my, "k")
+    elif mood == "sleep":
+        put(g, mx, my, "k")
+    elif mood == "sick":
+        put(g, mx, my, "k"); put(g, mx + 1, my + 1, "k"); put(g, mx - 1, my + 1, "k")
+    else:
+        put(g, mx, my, "k"); put(g, mx + 1, my, "k")
+
+
+def marks(g, sp, stage, x0, y0, w, h, cells):
+    """What changes as it grows: stripes, patches, crests, a collar, and grey fur when it's old."""
+    order = STAGES.index(stage)
+    teen, adult = order >= 2, order >= 3
+    cx = x0 + w // 2 - (0 if w % 2 else 1)
+    ey = y0 + (2 if stage == "baby" else 3 if stage == "child" else 4)
+    inset = 2 if stage in ("baby", "child") else 3
+    lx, rx = x0 + inset, x0 + w - 1 - inset
+
+    def inside(x, y):
+        return (x, y) in cells and g[y][x] in "bs"
+
+    if sp == "cat" and order >= 1:
+        # tabby stripes on the forehead: one, then three
+        put(g, cx, y0 + 1, "a"); put(g, cx + 1, y0 + 1, "a")
+        if teen:
+            put(g, cx - 2, y0 + 1, "a"); put(g, cx + 3, y0 + 1, "a")
+            put(g, cx, y0 + 2, "a"); put(g, cx + 1, y0 + 2, "a")
+    if sp == "dog" and order >= 1:
+        # a patch round one eye
+        for yy in range(ey - 1, ey + 3):
+            for xx in range(lx - 1, lx + 2):
+                if inside(xx, yy):
+                    g[yy][xx] = "s"
+    if sp == "bear" and teen:
+        # a pale crescent on the forehead, like a moon bear
+        for xx in range(cx - 2, cx + 4):
+            if inside(xx, y0 + 2):
+                g[y0 + 2][xx] = "w"
+        put(g, cx - 3, y0 + 1, "w") if inside(cx - 3, y0 + 1) else None
+        put(g, cx + 4, y0 + 1, "w") if inside(cx + 4, y0 + 1) else None
+    if sp == "rabbit" and teen:
+        # two front teeth
+        my = ey + 4
+        put(g, cx, my, "w"); put(g, cx + 1, my, "w")
+    if sp == "chick" and teen:
+        # a crest that turns into a red comb
+        top = y0 - 1
+        col = "p" if adult else "a"
+        for dx, hh in ((-1, 2), (0, 3), (1, 3), (2, 2)) if adult else ((0, 2), (1, 2)):
+            for j in range(hh):
+                put(g, cx + dx, top - j, col)
+            put(g, cx + dx, top - hh, "k")
+        for dx in ((-2, 3) if adult else (-1, 2)):
+            put(g, cx + dx, top, "k")
+    if sp == "unicorn" and adult:
+        # a star on the cheek
+        put(g, rx + 1, ey + 3, "m") if inside(rx + 1, ey + 3) else None
+
+    # Grown-ups wear a collar (the cat's has a bell, the bear has a bow tie).
+    if adult and sp in ("cat", "dog"):
+        row = y0 + h - 1
+        span = [x for x in range(N) if (x, row) in cells]
+        if span:
+            a, b = min(span), max(span)
+            for x in range(a + 1, b):
+                g[row][x] = "a" if sp != "bear" else "k"
+            put(g, a, row, "k"); put(g, b, row, "k")
+            for x in range(a + 1, b):
+                put(g, x, row + 1, "k")
+            if sp == "cat":
+                put(g, cx, row + 1, "m"); put(g, cx + 1, row + 1, "m")
+            elif sp == "dog":
+                put(g, cx, row + 1, "m")
+            else:
+                for dx in (-1, 0, 1, 2):
+                    put(g, cx + dx, row, "m")
+                put(g, cx - 2, row, "m"); put(g, cx + 3, row, "m")
+    if sp == "rabbit" and adult:
+        # a bow at the bottom of one ear
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (1, -1), (-1, -1), (1, 1), (-1, 1)):
+            put(g, x0 + 3 + dx, y0 - 1 + dy, "m")
+        put(g, x0 + 3, y0 - 1, "k")
+    if stage == "senior":
+        # a grey tuft on top
+        for xx in (cx - 1, cx, cx + 1, cx + 2):
+            if inside(xx, y0 + 1) or g[y0 + 1][xx] in "aw":
+                g[y0 + 1][xx] = "g"
+
+
+def senior(g, stage, x0, y0, w):
+    if stage != "senior":
+        return
+    ey = y0 + 4
+    for x in (x0 + 2, x0 + 3, x0 + w - 4, x0 + w - 3):
+        put(g, x, ey - 1, "g")
+    # a few grey whiskers
+    for x in (x0 + 1, x0 + w - 2):
+        put(g, x, ey + 3, "g")
+
+
+def sprite(sp, stage, mood):
+    g = blank()
+    x0, y0, w, h, cells = head(g, stage)
+    ears(g, sp, stage, x0, y0, w, cells)
+    horn_and_mane(g, sp, stage, x0, y0, w, h, cells)
+    marks(g, sp, stage, x0, y0, w, h, cells)
+    face(g, sp, stage, mood, x0, y0, w, h)
+    senior(g, stage, x0, y0, w)
+    return ["".join(r) for r in g]
+
+
+# Small things around the pet, 8 x 8.
+ICONS = {
+    "egg": [
+        "...kkkk...", "..kwwwwk..", ".kwwawwwk.", ".kwwwwmwk.", "kwawwwwwwk", "kwwwwwawwk",
+        "kwwmwwwwwk", "kwwwwwmwwk", ".kwwawwwk.", ".kkwwwwkk.", "...kkkk...",
+    ],
+    "egg_crack": [
+        "...kkkk...", "..kwwwwk..", ".kwwkwwwk.", ".kwwwkwwk.", "kwawkwwwwk", "kwwwwkkwwk",
+        "kwwmwwwwwk", "kwwwwwmwwk", ".kwwawwwk.", ".kkwwwwkk.", "...kkkk...",
+    ],
+    "ghost": [
+        "..k.k.k...", "...kkk....", "..kwwwk...", ".kwwwwwk..", "kwkwwkwwk.", "kwwwwwwwk.",
+        "kwwpwwpwk.", "kwwwwwwwk.", "kwkwkwkwk.", ".k.k.k.k..",
+    ],
+    "poop": [
+        "...k....", "..kak...", ".kaaak..", ".kkkkk..", "kaaaaak.", "kkkkkkk.", "kaaaaaak", "kkkkkkkk",
+    ],
+    "heart": [
+        ".kk.kk..", "kppkppk.", "kpppppk.", "kpppppk.", ".kpppk..", "..kpk...", "...k....",
+    ],
+    "heart_empty": [
+        ".kk.kk..", "k..k..k.", "k.....k.", "k.....k.", ".k...k..", "..k.k...", "...k....",
+    ],
+    "onigiri": [
+        "...kk...", "..kwwk..", ".kwwwwk.", ".kwwwwk.", "kwwwwwwk", "kwkkkkwk", "kwkkkkwk", "kkkkkkkk",
+    ],
+    "cake": [
+        "...a....", "...k....", ".kkkkkk.", "kppppppk", "kwwwwwwk", "kppppppk", "kwwwwwwk", "kkkkkkkk",
+    ],
+    "pill": [
+        "..kkkk..", ".kppppk.", ".kppppk.", ".kkkkkk.", ".kwwwwk.", ".kwwwwk.", "..kkkk..",
+    ],
+    "z": [
+        "kkkk", "...k", "..k.", ".k..", "kkkk",
+    ],
+    "skull": [
+        ".kkkkk.", "kwwwwwk", "kwkwkwk", "kwwwwwk", ".kwkwk.", ".kkkkk.",
+    ],
+    "note": [
+        "...kk", "...kk", "...k.", "...k.", ".kkk.", "kkkk.", ".kk..",
+    ],
+    "sparkle": [
+        "...k...", "...a...", ".kaaak.", "kaawaak", ".kaaak.", "...a...", "...k...",
+    ],
+    "ball": [
+        "..kkkk..", ".kaawwk.", "kaawwwwk", "kawwwaak", "kwwwaaak", "kwwaaawk", ".kwaawk.", "..kkkk..",
+    ],
+    "foot": [
+        ".k.k.k", ".kkkkk", "kkkkk.", "kkkkk.", ".kkk..",
+    ],
+    "bubble": [
+        ".kkkkkkkkkk.", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk",
+        "kwwwwwwwwwwk", "kwwwwwwwwwwk", ".kkkkkwkkkk.", ".....kk.....",
+    ],
+    "tantrum": [
+        "k...k", ".k.k.", "..k..", ".k.k.", "k...k",
+    ],
+    "star": [
+        "...k...", "..kak..", "kkaaakk", ".kaaak.", ".kakak.", "kk...kk",
+    ],
+    "apple": [
+        "....k...", "...k.kk.", ".kkkkk..", "kppwpppk", "kpwppppk", "kppppppk", ".kppppk.", "..kkkk..",
+    ],
+    "fish": [
+        "..kkkk...k", ".kmmmmk.kk", "kmwkmmmkmk", "kmmmmmmmmk", ".kmmmmk.kk", "..kkkk...k",
+    ],
+    "parfait": [
+        "...pp...", "kkkkkkkk", "kwwwwwwk", ".kppppk.", ".kwwwwk.", "..kaak..", "...kk...", "..kkkk..",
+    ],
+    "vitamin": [
+        "..kkk...", ".kmmmk..", "kmmmmmk.", "kmmmmwmk", ".kmmwwwk", "..kwwwk.", "...kkk..",
+    ],
+    "musicbox": [
+        "....kk..", "....kk..", "....k...", "kkkkkkkk", "kaaaaaak", "kawawawk", "kaaaaaak", "kkkkkkkk",
+    ],
+    "bulb": [
+        "..kkkk..", ".kwwwwk.", "kwwaawwk", "kwwaawwk", ".kwwwwk.", "..kwwk..", "..kkkk..", "..kggk..", "...kk...",
+    ],
+    "coin": [
+        "..kkkk..", ".kaaaak.", "kaawwaak", "kaawaaak", "kaawaaak", "kaawwaak", ".kaaaak.", "..kkkk..",
+    ],
+    "bang": [
+        "kk", "kk", "kk", "kk", "..", "kk",
+    ],
+    "book": [
+        "kkkk.kkkk", "kwwwkwwwk", "kwkwkwkwk", "kwwwkwwwk", "kwkwkwkwk", "kwwwkwwwk", "kkkkkkkkk",
+    ],
+    "gear": [
+        "...kk...", ".k.kk.k.", "..kkkk..", "kkk..kkk", "kkk..kkk", "..kkkk..", ".k.kk.k.", "...kk...",
+    ],
+    "friends": [
+        ".kk.kk.....", "kppkppk....", "kpppppk.kk.", ".kpppkk.kk.", "..kpkmmkmmk", "...kkmmmmmk", ".....kmmmk.", "......kmk..", ".......k...",
+    ],
+    "hat_party": [
+        "...a...", "...k...", "..kak..", "..kmk..", ".kaaak.", ".kmmmk.", "kkkkkkk",
+    ],
+    "hat_crown": [
+        "k..k..k", "kakakak", "kaaaaak", "kmaaamk", "kkkkkkk",
+    ],
+    "hat_bow": [
+        "kk...kk", "kpk.kpk", "kppkppk", "kpk.kpk", "kk...kk",
+    ],
+    "hat_flower": [
+        ".kak.", "kamak", ".kak.", "..k..",
+    ],
+    "hat_cap": [
+        "..kkkk..", ".kaaaak.", "kaaaaaak", "kkkkkkkkkk",
+    ],
+}
+
+# Preview colours (the app uses its own palette per species).
+PAL = {
+    "k": (43, 36, 64), "w": (255, 255, 255), "p": (244, 163, 184), "g": (170, 168, 190),
+}
+BODY = {
+    "cat": ((255, 236, 205), (238, 208, 168), (247, 160, 77), (255, 200, 120)),
+    "rabbit": ((255, 255, 255), (232, 226, 240), (130, 200, 255), (244, 163, 184)),
+    "dog": ((232, 182, 128), (205, 148, 96), (110, 190, 255), (244, 163, 184)),
+    "bear": ((196, 150, 112), (168, 122, 88), (110, 190, 255), (244, 163, 184)),
+    "chick": ((255, 224, 102), (240, 196, 72), (247, 140, 60), (255, 180, 80)),
+    "unicorn": ((255, 255, 255), (236, 230, 248), (255, 205, 90), (180, 160, 255)),
+}
+
+
+def color(ch, sp):
+    b, s, a, m = BODY[sp]
+    return {"b": b, "s": s, "a": a, "m": m}.get(ch, PAL.get(ch))
+
+
+def swift_strings(rows):
+    return "[" + ", ".join('"%s"' % r for r in rows) + "]"
+
+
+def main():
+    os.makedirs(os.path.dirname(OUT_SWIFT), exist_ok=True)
+    lines = [
+        "// Generated by TamaApp/tools/make_sprites.py: don't edit by hand.",
+        "// Each sprite is 16 rows of 16 cells; see Sprite.swift for the colour letters.",
+        "",
+        "enum SpriteData {",
+        "    /// sprites[species][stage][mood]",
+        "    static let pets: [String: [String: [String: [String]]]] = [",
+    ]
+    sheet = Image.new("RGB", (len(MOODS) * 20 * 4 + 20, len(SPECIES) * len(STAGES) * 20 * 4 // 1 + 20), (240, 238, 246))
+    for si, sp in enumerate(SPECIES):
+        lines.append(f'        "{sp}": [')
+        for ti, st in enumerate(STAGES):
+            lines.append(f'            "{st}": [')
+            for mi, mood in enumerate(MOODS):
+                rows = sprite(sp, st, mood)
+                lines.append(f'                "{mood}": {swift_strings(rows)},')
+                ox, oy = 10 + mi * 80, 10 + (si * len(STAGES) + ti) * 80
+                for y, r in enumerate(rows):
+                    for x, ch in enumerate(r):
+                        c = color(ch, sp)
+                        if c:
+                            for dy in range(4):
+                                for dx in range(4):
+                                    sheet.putpixel((ox + x * 4 + dx, oy + y * 4 + dy), c)
+            lines.append("            ],")
+        lines.append("        ],")
+    lines.append("    ]")
+    lines.append("")
+    lines.append("    /// Small things: food, poop, hearts, the egg, the ghost, hats…")
+    lines.append("    static let icons: [String: [String]] = [")
+    for name, rows in ICONS.items():
+        lines.append(f'        "{name}": {swift_strings(rows)},')
+    lines.append("    ]")
+    lines.append("}")
+    with open(OUT_SWIFT, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    os.makedirs(os.path.dirname(OUT_PNG), exist_ok=True)
+    sheet.save(OUT_PNG)
+    print("wrote", OUT_SWIFT, "and", OUT_PNG)
+
+
+if __name__ == "__main__":
+    main()

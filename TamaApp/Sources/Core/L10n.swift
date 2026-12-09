@@ -1,0 +1,166 @@
+import Foundation
+
+/// The words, in English and Japanese. `L.t("feed")`; `L.t("days", 3)` fills in numbers.
+@MainActor
+enum L {
+    static func t(_ key: String, _ args: CVarArg...) -> String {
+        let pair = table[key] ?? items[key] ?? (key, key)
+        let s = Prefs.shared.isJapanese ? pair.1 : pair.0
+        return args.isEmpty ? s : String(format: s, arguments: args)
+    }
+
+    static func species(_ s: Species) -> String { t("sp." + s.rawValue) }
+    static func stage(_ s: Stage) -> String { t("st." + s.rawValue) }
+
+    static let table: [String: (String, String)] = [
+        // Animals and stages
+        "sp.cat": ("Cat", "ねこ"), "sp.rabbit": ("Rabbit", "うさぎ"), "sp.dog": ("Dog", "いぬ"),
+        "sp.bear": ("Bear", "くま"), "sp.chick": ("Chick", "ひよこ"), "sp.unicorn": ("Unicorn", "ユニコーン"),
+        "st.egg": ("Egg", "たまご"), "st.baby": ("Baby", "ベビー"), "st.child": ("Child", "こども"),
+        "st.teen": ("Teen", "ヤング"), "st.adult": ("Adult", "おとな"), "st.senior": ("Senior", "シニア"),
+
+        // Home
+        "gen": ("GEN.%d", "%dだいめ"), "day": ("DAY %d", "%dにちめ"),
+        "days": ("%d days", "%d日"), "day1": ("1 day", "1日"), "hours": ("%d hours", "%d時間"),
+        "care": ("Care", "おせわ"), "hunger": ("Hunger", "おなか"), "happy": ("Happy", "ごきげん"),
+        "energy": ("Energy", "げんき"), "clean": ("Clean", "きれい"), "health": ("Health", "けんこう"),
+        "discipline": ("Discipline", "しつけ"), "weight": ("Weight", "たいじゅう"), "mistakes": ("Care mistakes", "おせわミス"),
+        "age": ("Days alive", "いきた日"), "steps": ("Steps today", "きょうの歩数"), "coins": ("Coins", "コイン"),
+
+        // Status
+        "ok": ("Ok", "げんき"), "hungry": ("Hungry", "おなかすいた"), "sad": ("Bored", "たいくつ"),
+        "sleepy": ("Sleepy", "ねむい"), "asleep": ("Asleep", "おやすみ中"), "dirty": ("Dirty", "よごれてる"),
+        "sick": ("Sick", "びょうき"), "lonely": ("Lonely", "さみしい"), "tantrum": ("Naughty", "わがまま"),
+        "weak": ("Weak", "よわってる"), "egg_status": ("Warming", "あたためちゅう"),
+
+        // Actions
+        "feed": ("Feed", "ごはん"), "play": ("Play", "あそぶ"), "wash": ("Clean", "おそうじ"),
+        "light": ("Light", "でんき"), "medicine": ("Medicine", "くすり"), "scold": ("Scold", "しかる"),
+        "walk": ("Walk", "おさんぽ"), "shop": ("Shop", "おみせ"), "pet": ("Pet", "なでる"),
+        "meal": ("Meal", "ごはん"), "snack": ("Snack", "おやつ"),
+        "meal_line": ("Fills hunger. +1g", "おなかがいっぱいに。+1g"),
+        "snack_line": ("Cheers up. +2g", "ごきげんに。+2g"),
+
+        // Reactions
+        "full": ("Not hungry!", "おなかいっぱい！"), "yum": ("Yum!", "おいしい！"), "sparkly": ("Sparkly clean!", "ピカピカ！"),
+        "no_need": ("Nothing to clean", "きれいだよ"), "better": ("Feeling better", "なおってきた"),
+        "not_sick": ("Not sick: yuck!", "びょうきじゃないよ…"), "good_tama": ("Good now!", "いい子になった！"),
+        "why": ("Why? :(", "どうして？"), "zzz": ("Zzz…", "スヤスヤ…"), "awake": ("Morning!", "おはよう！"),
+        "lights_on": ("Lights on", "でんきをつけた"), "lights_off": ("Lights off", "でんきをけした"),
+        "sleeping_now": ("Shh, asleep", "しーっ、ねてるよ"), "pet_happy": ("Purr", "うれしい"),
+
+        // Events
+        "hatched": ("It's a %@!", "%@がうまれた！"), "evolved": ("Grew into a %@!", "%@になった！"),
+        "name_title": ("Name your pet", "なまえをつけよう"), "name_ok": ("That's it", "けってい"),
+        "died_title": ("%@ has gone to the stars", "%@はおほしさまになった"),
+        "died_line": ("Lived %@ · Gen. %d", "%@いきた · %dだいめ"),
+        "new_egg": ("A new egg", "あたらしいたまご"),
+        "cause.hunger": ("from hunger", "おなかがすいて"), "cause.sick": ("from illness", "びょうきで"),
+        "cause.sad": ("from sadness", "さみしくて"), "cause.age": ("of old age, peacefully", "じゅみょうで、おだやかに"),
+        "cause.dirty": ("from neglect", "おせわされなくて"),
+        "level_up": ("Evolved!", "しんか！"),
+
+        // Minigame
+        "game_title": ("Left or right?", "みぎ？ひだり？"),
+        "game_line": ("Guess which way %@ will look. 3 of 5 wins.", "%@がどっちをむくかあてよう。5回中3回でかち。"),
+        "left": ("Left", "ひだり"), "right": ("Right", "みぎ"),
+        "win": ("You win! +%d coins", "かち！ +%dコイン"), "lose": ("So close…", "ざんねん…"),
+        "round": ("ROUND %d/5", "%d/5かいめ"), "again": ("Again", "もういちど"), "done": ("Done", "おわり"),
+        "too_tired": ("Too tired to play", "つかれてあそべない"),
+
+        // Walk
+        "walk_title": ("Walk together", "いっしょにおさんぽ"),
+        "walk_line": ("Your real steps help %@: every 2,000 steps cheer them up and burn a gram, and 10,000 in a day is a health boost. 100 steps earn a coin.",
+                      "あなたの歩数が%@のちからに。2,000歩ごとにごきげん＆1gへる。1日10,000歩でけんこうアップ。100歩で1コイン。"),
+        "walk_allow": ("Count my steps", "歩数をかぞえる"),
+        "walk_none": ("Step counting is off. Turn on Motion & Fitness for Tama in the Settings app.",
+                      "歩数がよみとれません。設定アプリでTamaのモーションとフィットネスをオンにしてね。"),
+        "walk_today": ("%d steps today", "きょう %d歩"),
+        "walk_next": ("Next treat at %d steps", "つぎのごほうびは%d歩"),
+
+        // Shop
+        "shop_title": ("Shop", "おみせ"), "owned": ("Owned: %d", "もってる：%d"), "buy": ("Buy", "かう"),
+        "wear": ("Wear", "つける"), "worn": ("Wearing", "つけてる"), "take_off": ("Take off", "はずす"),
+        "not_enough": ("Not enough coins", "コインがたりない"), "plus_only": ("Tama Plus", "Tama Plus"),
+        "food": ("Food", "たべもの"), "toys": ("Toys", "おもちゃ"), "hats": ("Hats", "ぼうし"),
+
+        // Album
+        "album": ("Album", "アルバム"), "album_empty": ("Pets that have gone to the stars will be remembered here.",
+                                                         "おほしさまになったペットがここにのこります。"),
+        "collection": ("Collection", "ずかん"), "secret": ("Secret", "ひみつ"),
+
+        // Friends
+        "friends": ("Friends", "ともだち"),
+        "friends_line": ("Invite a friend: send them your pet's card. When they open it in Tama, your pets meet for a play date and both cheer up.",
+                         "ともだちをしょうたい：ペットのカードをおくろう。Tamaでひらくと、ペットどうしがあそんでごきげんに。"),
+        "invite": ("Invite a friend", "ともだちをしょうたい"),
+        "invite_text": ("Come meet %@, my %@ in Tama! Tap to visit: %@", "Tamaの%@（%@）にあいにきて！タップでおでかけ：%@"),
+        "enter_code": ("Paste a friend's card", "ともだちのカードをはりつける"),
+        "visit": ("Play date!", "あそびにきた！"), "visit_line": ("%@ came to play with %@", "%@が%@とあそびにきた"),
+        "met": ("Friends met", "あったともだち"), "bad_code": ("That card can't be read", "カードがよめません"),
+
+        // Settings
+        "settings": ("Settings", "せってい"), "language": ("Language", "ことば"),
+        "lang.system": ("Automatic", "じどう"), "lang.en": ("English", "English"), "lang.ja": ("日本語", "日本語"),
+        "sounds": ("Sounds", "おと"), "haptics": ("Vibration", "しんどう"), "notifications": ("Calls when it needs you", "よびだしのおしらせ"),
+        "tutorial_again": ("How to play", "あそびかた"), "about": ("About", "このアプリについて"),
+        "tf_tools": ("TestFlight tools", "TestFlightツール"),
+        "speed": ("Game speed", "ゲームのはやさ"),
+        "next_egg": ("Next egg", "つぎのたまご"), "random": ("Random", "ランダム"),
+        "grow": ("Grow to the next stage", "つぎのステージへ"),
+        "make_hungry": ("Make hungry", "おなかをへらす"), "make_dirty": ("Make a mess", "うんちをする"),
+        "make_sick": ("Make sick", "びょうきにする"), "make_tantrum": ("Start a tantrum", "わがままにする"),
+        "make_sleepy": ("Make sleepy", "ねむくする"), "make_lonely": ("Make lonely", "さみしくする"),
+        "give_coins": ("Give 500 coins", "500コインもらう"), "add_steps": ("Add 2,000 steps", "2,000歩たす"),
+        "kill": ("Send to the stars", "おほしさまにする"), "fresh": ("Start over (new player)", "さいしょから"),
+        "plus_reset": ("Act as a new customer", "あたらしいお客さんとして"),
+        "unicorn_chance": ("Unicorn: 1 in %d eggs", "ユニコーン：%dこに1こ"),
+
+        // Plus
+        "plus": ("Tama Plus", "Tama Plus"),
+        "plus_line": ("One payment, yours for good.", "いちどのおしはらいで、ずっと。"),
+        "plus_1": ("Every hat and toy in the shop", "おみせのぼうしとおもちゃぜんぶ"),
+        "plus_2": ("Double coins from games and walks", "ゲームとおさんぽのコインが2ばい"),
+        "plus_3": ("A lucky charm: unicorns 4× more often", "ラッキーチャーム：ユニコーンが4ばいでやすく"),
+        "plus_4": ("Supports a small independent game", "ちいさなインディーゲームのおうえんに"),
+        "plus_buy": ("Get Tama Plus · %@", "Tama Plusにする · %@"), "plus_have": ("You have Tama Plus", "Tama Plusです"),
+        "restore": ("Restore purchases", "購入をふくげん"), "terms": ("Terms", "利用規約"),
+        "plus_thanks": ("Thank you!", "ありがとう！"),
+
+        // Tutorial
+        "tut1_t": ("Welcome to Tama", "Tamaへようこそ"),
+        "tut1_b": ("An egg is waiting for you. Keep it warm and see who hatches. It could be a cat, a rabbit, a dog, a bear or a chick… and people say there's a secret one.",
+                   "たまごがまっています。あたためて、だれがうまれるかみてみよう。ねこ、うさぎ、いぬ、くま、ひよこ…ひみつのなかまもいるらしい。"),
+        "tut2_t": ("Look after it", "おせわしよう"),
+        "tut2_b": ("Watch the bars. Feed it when it's hungry, play when it's bored, clean up the mess and give medicine when it's sick.",
+                   "バーをチェック。おなかがすいたらごはん、たいくつならあそぶ、うんちはおそうじ、びょうきならくすり。"),
+        "tut3_t": ("Day and night", "ひるとよる"),
+        "tut3_b": ("It sleeps at night: turn off the light. If it throws a tantrum, scold it. Calls you ignore count as care mistakes.",
+                   "よるはねむるので、でんきをけそう。わがままをいったらしかろう。よびだしをむしするとおせわミスになるよ。"),
+        "tut4_t": ("Grow up together", "いっしょにおおきく"),
+        "tut4_b": ("Baby, child, teen, adult and senior: good care keeps it well for longer. Walk with your phone, it loves your steps.",
+                   "ベビー、こども、ヤング、おとな、シニア。おせわがいいほどながいき。スマホをもってあるこう、歩数がだいすき。"),
+        "tut5_t": ("Friends", "ともだち"),
+        "tut5_b": ("Send your pet's card to a friend: when they open it, your pets play together.",
+                   "ペットのカードをともだちにおくろう。ひらくとペットどうしがあそぶよ。"),
+        "start": ("Start", "はじめる"), "next": ("Next", "つぎへ"), "skip": ("Skip", "スキップ"),
+
+        // Notifications
+        "n.hungry": ("%@ is hungry!", "%@がおなかをすかせてるよ！"),
+        "n.dirty": ("%@ made a mess", "%@がうんちしたよ"),
+        "n.sick": ("%@ doesn't feel well", "%@のぐあいがわるいみたい"),
+        "n.bored": ("%@ wants to play", "%@があそびたがってるよ"),
+        "n.sleep": ("%@ is sleepy: lights off?", "%@がねむそう。でんきをけしてあげて"),
+        "n.hatch": ("Your egg is hatching!", "たまごがかえるよ！"),
+        "n.body": ("Tap to look after them", "タップしておせわしよう"),
+    ]
+}
+
+extension L {
+    static let items: [String: (String, String)] = [
+        "item.apple": ("Apple", "りんご"), "item.fish": ("Fish", "おさかな"), "item.parfait": ("Parfait", "パフェ"),
+        "item.vitamin": ("Vitamins", "ビタミン"), "item.ball": ("Ball", "ボール"), "item.musicbox": ("Music box", "オルゴール"),
+        "item.hat_bow": ("Bow", "リボン"), "item.hat_flower": ("Flower", "おはな"), "item.hat_cap": ("Cap", "キャップ"),
+        "item.hat_party": ("Party hat", "パーティー"), "item.hat_crown": ("Crown", "おうかん"),
+    ]
+}

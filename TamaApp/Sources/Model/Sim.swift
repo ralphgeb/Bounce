@@ -1,0 +1,238 @@
+import Foundation
+
+/// Something that happened while time passed.
+enum SimEvent: Equatable {
+    case hatched, evolved(Stage), died, pooped, gotSick, fellAsleep, wokeUp, tantrum, call(Need), mistake
+}
+
+/// The rules of life, one game minute at a time. Pure: no clocks, no saving, no sounds.
+enum Sim {
+    // MARK: Timeline (all of these are game time)
+
+    /// How long each stage lasts before it grows into the next.
+    static func duration(_ stage: Stage) -> TimeInterval {
+        switch stage {
+        case .egg: return 2 * 60
+        case .baby: return 60 * 60
+        case .child: return 24 * 3600
+        case .teen: return 2 * 86400
+        case .adult: return 6 * 86400
+        case .senior: return .infinity
+        }
+    }
+
+    /// Days it lives if it isn't neglected: 14, plus up to 8 for good care.
+    static func lifespan(mistakes: Int) -> Double {
+        14 + max(0, 8 - Double(mistakes) * 0.6)
+    }
+
+    static func bedtime(_ s: Stage) -> Int {
+        switch s {
+        case .egg, .baby, .child: return 20
+        case .teen, .senior: return 21
+        case .adult: return 22
+        }
+    }
+
+    static func wakeTime(_ s: Stage) -> Int { s == .senior ? 7 : 8 }
+
+    /// Per hour, awake: hunger, happiness.
+    static func decay(_ s: Stage) -> (hunger: Double, happy: Double) {
+        switch s {
+        case .egg: return (0, 0)
+        case .baby: return (40, 30)
+        case .child: return (14, 12)
+        case .teen: return (11, 10)
+        case .adult: return (9, 8)
+        case .senior: return (10, 9)
+        }
+    }
+
+    /// Minutes between poops.
+    static func poopEvery(_ s: Stage) -> Double {
+        switch s {
+        case .egg: return .infinity
+        case .baby: return 25
+        case .child: return 120
+        case .teen: return 170
+        case .adult: return 200
+        case .senior: return 180
+        }
+    }
+
+    static func isNight(_ s: Stage, _ date: Date) -> Bool {
+        let h = Calendar.current.component(.hour, from: date)
+        return h >= bedtime(s) || h < wakeTime(s)
+    }
+
+    // MARK: One minute
+
+    /// Moves the pet on by one game minute ending at `now`. `random` is 0..<1 (tests pass fixed values).
+    static func step(_ p: inout Pet, now: Date, random: () -> Double = { Double.random(in: 0..<1) }) -> [SimEvent] {
+        guard p.alive else { return [] }
+        var ev: [SimEvent] = []
+        let h = 1.0 / 60.0   // an hour's share
+
+        // Egg: hatch when it's time.
+        if p.stage == .egg {
+            if now.timeIntervalSince(p.stageStart) >= duration(.egg) {
+                p.stage = .baby
+                p.hatched = now
+                p.stageStart = now
+                p.lastTouched = now
+                p.hunger = 60; p.happy = 60; p.energy = 100
+                ev.append(.hatched)
+            }
+            return ev
+        }
+
+        // Growing up.
+        if let next = p.stage.next, now.timeIntervalSince(p.stageStart) >= duration(p.stage) {
+            p.stage = next
+            p.stageStart = now
+            if next == .senior { p.lifespan = lifespan(mistakes: p.careMistakes) }
+            p.weight = max(p.weight, p.idealWeight - 4)
+            ev.append(.evolved(next))
+        }
+
+        // Sleep: at night by the clock, or a nap when worn out. Wakes in the morning, or when rested.
+        let night = isNight(p.stage, now)
+        let cal = Calendar.current.dateComponents([.hour, .minute], from: now)
+        let morning = cal.hour == wakeTime(p.stage) && cal.minute == 0
+        if !p.asleep && (night || p.energy <= 0) {
+            p.asleep = true
+            p.tantrum = false
+            ev.append(.fellAsleep)
+        } else if p.asleep && !night && (morning || p.energy >= 100) {
+            p.asleep = false
+            p.lightsOff = false
+            ev.append(.wokeUp)
+        }
+
+        // Needs go down.
+        let d = decay(p.stage)
+        let lonely = p.isLonely(now)
+        let slow = p.asleep ? 0.15 : 1
+        p.hunger = max(0, p.hunger - d.hunger * h * slow)
+        p.happy = max(0, p.happy - d.happy * h * slow * (lonely ? 2 : 1))
+        if p.asleep {
+            p.energy = min(100, p.energy + (p.lightsOff ? 16 : 8) * h)
+        } else {
+            p.energy = max(0, p.energy - (p.stage == .baby ? 12 : 5) * h)
+        }
+        if !p.asleep { p.hygiene = max(0, p.hygiene - 4 * h) }
+
+        // Poop.
+        if !p.asleep {
+            p.poopTimer += 1
+            if p.poopTimer >= poopEvery(p.stage) {
+                p.poopTimer = 0
+                if p.poops < 4 { p.poops += 1 }
+                p.hygiene = max(0, p.hygiene - 15)
+                ev.append(.pooped)
+            }
+        }
+
+        // Catching a cold.
+        if !p.sick {
+            var risk = 0.004                                   // per hour
+            risk += Double(p.poops) * 0.05
+            if p.hygiene < 20 { risk += 0.06 }
+            if p.weight > p.idealWeight + 15 { risk += 0.05 }
+            if p.hunger <= 0 { risk += 0.04 }
+            if random() < risk * h {
+                p.sick = true
+                p.doses = random() < 0.5 ? 1 : 2
+                ev.append(.gotSick)
+            }
+        }
+
+        // Health: hurt by neglect, slowly mends when all is well.
+        var hurt = 0.0
+        if p.sick { hurt += 6 }
+        if p.hunger <= 0 { hurt += 8 }
+        if p.happy <= 0 { hurt += 4 }
+        if p.poops >= 3 { hurt += 3 }
+        if p.hygiene <= 0 { hurt += 2 }
+        if hurt > 0 {
+            p.health = max(0, p.health - hurt * h)
+        } else {
+            p.health = min(100, p.health + 3 * h)
+        }
+
+        // Tantrums: a call for attention it doesn't need. Scold it; the more discipline, the fewer.
+        if !p.asleep && !p.tantrum && p.stage != .baby && p.hunger > 30 && p.happy > 30 {
+            let chance = 0.08 * (1 - p.discipline / 110)       // per hour
+            if random() < chance * h {
+                p.tantrum = true
+                ev.append(.tantrum)
+            }
+        }
+
+        // Calls, and care mistakes for the ones left unanswered for 15 minutes.
+        for need in Need.allCases {
+            let key = need.rawValue
+            if isCalling(p, need, now: now) {
+                if let since = p.calls[key] {
+                    if now.timeIntervalSince(since) >= 15 * 60 && !p.counted.contains(key) {
+                        p.counted.append(key)
+                        if need == .tantrum {
+                            p.discipline = max(0, p.discipline - 8)
+                            p.tantrum = false
+                        } else {
+                            p.careMistakes += 1
+                            ev.append(.mistake)
+                        }
+                    }
+                } else {
+                    p.calls[key] = now
+                    ev.append(.call(need))
+                }
+            } else {
+                p.calls[key] = nil
+                p.counted.removeAll { $0 == key }
+            }
+        }
+
+        // The end.
+        if p.health <= 0 {
+            p.alive = false
+            p.died = now
+            p.cause = p.hunger <= 0 ? .hunger : p.sick ? .sick : p.happy <= 0 ? .sad : .dirty
+            ev.append(.died)
+        } else if p.stage == .senior && p.ageDays(now) >= p.lifespan {
+            p.alive = false
+            p.died = now
+            p.cause = .age
+            ev.append(.died)
+        }
+        return ev
+    }
+
+    static func isCalling(_ p: Pet, _ need: Need, now: Date) -> Bool {
+        switch need {
+        case .hungry: return p.hunger <= 15
+        case .bored: return p.happy <= 15 && !p.asleep
+        case .dirty: return p.poops >= 2
+        case .sick: return p.sick
+        case .sleepyLight: return p.asleep && !p.lightsOff && isNight(p.stage, now)
+        case .tantrum: return p.tantrum
+        }
+    }
+
+    /// The main thing it needs right now, for the status chip.
+    static func status(_ p: Pet, now: Date) -> String {
+        guard p.alive else { return "weak" }
+        if p.stage == .egg { return "egg_status" }
+        if p.sick { return "sick" }
+        if p.asleep { return "asleep" }
+        if p.isHungry { return "hungry" }
+        if p.isDirty { return "dirty" }
+        if p.tantrum { return "tantrum" }
+        if p.isWeak { return "weak" }
+        if p.isLonely(now) { return "lonely" }
+        if p.isTired { return "sleepy" }
+        if p.isBored { return "sad" }
+        return "ok"
+    }
+}

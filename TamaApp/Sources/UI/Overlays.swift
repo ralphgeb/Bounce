@@ -1,0 +1,300 @@
+import SwiftUI
+
+/// Big moments over the home screen: hatching, growing up, a friend's visit, goodbye, how to play.
+struct OverlayView: View {
+    @Bindable var game: Game
+    let overlay: Overlay
+
+    var body: some View {
+        ZStack {
+            Theme.ink.opacity(0.55).ignoresSafeArea()
+            Group {
+                switch overlay {
+                case .hatch: HatchCard(game: game)
+                case .evolve(let from, let to): EvolveCard(game: game, from: from, to: to)
+                case .death(let m): GoodbyeCard(game: game, memory: m)
+                case .visit(let f): VisitCard(game: game, friend: f)
+                case .tutorial: TutorialCard(game: game)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: 460)
+        }
+        .foregroundStyle(Theme.ink)
+    }
+}
+
+/// A sky window for the big moments.
+private struct SkyWindow<Content: View>: View {
+    var night = false
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            GridSky(night: night, cell: 20)
+            Rectangle().fill(Theme.mint).frame(height: 14).overlay(Rectangle().fill(Theme.ink).frame(height: 2), alignment: .top)
+            content.padding(.bottom, 14)
+        }
+        .frame(height: 230)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.ink, lineWidth: Theme.border))
+    }
+}
+
+private struct Sparkles: View {
+    let beat: Int
+    var body: some View {
+        Canvas { ctx, s in
+            let spots: [(CGFloat, CGFloat)] = [(0.15, 0.2), (0.8, 0.18), (0.25, 0.65), (0.75, 0.6), (0.5, 0.1), (0.9, 0.4), (0.1, 0.42)]
+            for (i, p) in spots.enumerated() where (beat + i) % 3 != 0 {
+                let d: CGFloat = (beat + i) % 2 == 0 ? 8 : 5
+                ctx.fill(Path(CGRect(x: p.0 * s.width, y: p.1 * s.height, width: d, height: d)), with: .color(i % 2 == 0 ? Theme.yellow : Theme.white))
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+private struct BigButton: View {
+    let title: String
+    var fill: Color = Theme.yellow
+    let run: () -> Void
+    var body: some View {
+        Button(action: run) {
+            Text(title).font(Theme.label(18)).frame(maxWidth: .infinity).padding(.vertical, 15)
+        }
+        .buttonStyle(ChunkyStyle(fill: fill))
+    }
+}
+
+/// The egg cracks, the pet appears, and you name it.
+struct HatchCard: View {
+    @Bindable var game: Game
+    @State private var revealed = false
+    @State private var beat = 0
+    @State private var name = ""
+    @FocusState private var typing: Bool
+    private let timer = Timer.publish(every: 0.3, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        let p = game.pet
+        VStack(spacing: 16) {
+            SkyWindow {
+                ZStack(alignment: .bottom) {
+                    if revealed { Sparkles(beat: beat) }
+                    if revealed {
+                        PetSprite(species: p.species, stage: p.stage, mood: .happy, pixel: 11)
+                            .offset(y: beat % 2 == 0 ? 0 : -6)
+                            .transition(.scale(scale: 0.4).combined(with: .opacity))
+                    } else {
+                        PetSprite(species: p.species, stage: .egg, pixel: 11, cracking: beat > 2)
+                            .rotationEffect(.degrees(beat % 2 == 0 ? -8 : 8), anchor: .bottom)
+                    }
+                }
+            }
+            if revealed {
+                if p.species == .unicorn { Chip(text: L.t("secret"), fill: Theme.lilac.opacity(0.5), icon: "sparkle") }
+                Text(L.t("hatched", L.species(p.species))).font(Theme.label(24)).multilineTextAlignment(.center)
+                Text(L.t("name_title")).font(Theme.label(15)).foregroundStyle(Theme.muted)
+                TextField(L.species(p.species), text: $name)
+                    .font(Theme.label(22))
+                    .multilineTextAlignment(.center)
+                    .focused($typing)
+                    .submitLabel(.done)
+                    .onSubmit { done() }
+                    .padding(12)
+                    .chunky(Theme.paper, radius: 14, shadow: 3)
+                BigButton(title: L.t("name_ok")) { done() }
+            }
+        }
+        .padding(20)
+        .chunky(Theme.white, radius: 24)
+        .onReceive(timer) { _ in
+            beat += 1
+            if beat == 6 {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { revealed = true }
+                Sound.shared.play("evolve")
+                Haptics.notify(.success)
+            }
+        }
+    }
+
+    private func done() {
+        typing = false
+        Sound.shared.play("yes")
+        game.name(name)
+    }
+}
+
+/// The old look flickers into the new one.
+struct EvolveCard: View {
+    @Bindable var game: Game
+    let from: Stage
+    let to: Stage
+    @State private var beat = 0
+    private let timer = Timer.publish(every: 0.18, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        let p = game.pet
+        let settled = beat > 12
+        VStack(spacing: 16) {
+            SkyWindow {
+                ZStack(alignment: .bottom) {
+                    if settled { Sparkles(beat: beat / 2) }
+                    PetSprite(species: p.species, stage: settled || beat % 2 == 1 ? to : from, mood: .happy, hat: p.hat, pixel: 11)
+                        .offset(y: settled && (beat / 3) % 2 == 0 ? -6 : 0)
+                }
+            }
+            PixelText(L.t("level_up"), dot: 3)
+            Text(L.t("evolved", L.stage(to))).font(Theme.label(22)).multilineTextAlignment(.center)
+            Chip(text: "+25", fill: Theme.yellow, icon: "coin")
+            BigButton(title: "OK") { game.overlay = nil }
+        }
+        .padding(20)
+        .chunky(Theme.white, radius: 24)
+        .onReceive(timer) { _ in
+            beat += 1
+            if beat == 13 { Haptics.notify(.success) }
+        }
+    }
+}
+
+/// Goodbye: a little ghost floats up; the pet goes in the album; a new egg.
+struct GoodbyeCard: View {
+    @Bindable var game: Game
+    let memory: Memory
+    @State private var beat = 0
+    private let timer = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(spacing: 14) {
+            SkyWindow(night: true) {
+                ZStack(alignment: .bottom) {
+                    Sparkles(beat: beat)
+                    Icon("ghost", dot: 8)
+                        .offset(x: beat % 4 < 2 ? -6 : 6, y: -40 - CGFloat(beat % 4) * 4)
+                        .opacity(0.9)
+                }
+            }
+            Text(L.t("died_title", memory.name)).font(Theme.label(21)).multilineTextAlignment(.center)
+            Text(L.t("died_line", lived(memory.days), memory.generation)).font(Theme.body(15))
+            Text(L.t("cause." + memory.cause.rawValue)).font(Theme.body(14)).foregroundStyle(Theme.muted)
+            BigButton(title: L.t("new_egg")) {
+                Sound.shared.play("hatch")
+                game.newEgg()
+            }
+        }
+        .padding(20)
+        .chunky(Theme.white, radius: 24)
+        .onReceive(timer) { _ in beat += 1 }
+    }
+}
+
+/// A friend's pet comes over and they bounce about together.
+struct VisitCard: View {
+    @Bindable var game: Game
+    let friend: Friend
+    @State private var beat = 0
+    private let timer = Timer.publish(every: 0.35, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        let p = game.pet
+        VStack(spacing: 14) {
+            SkyWindow {
+                ZStack(alignment: .bottom) {
+                    Sparkles(beat: beat)
+                    HStack(alignment: .bottom, spacing: 0) {
+                        if p.stage != .egg {
+                            PetSprite(species: p.species, stage: p.stage, mood: .happy, hat: p.hat, pixel: 7, flipped: true)
+                                .offset(y: beat % 2 == 0 ? 0 : -7)
+                        }
+                        Icon("heart", dot: 4).offset(y: -60 - CGFloat(beat % 3) * 4)
+                        PetSprite(species: friend.species, stage: friend.stage, mood: .happy, hat: friend.hat, pixel: 7)
+                            .offset(y: beat % 2 == 1 ? 0 : -7)
+                    }
+                }
+            }
+            PixelText(L.t("visit"), dot: 3)
+            Text(L.t("visit_line", friend.name, p.name.isEmpty ? L.t("st.egg") : p.name)).font(Theme.label(18)).multilineTextAlignment(.center)
+            BigButton(title: "OK") { game.overlay = nil }
+        }
+        .padding(20)
+        .chunky(Theme.white, radius: 24)
+        .onReceive(timer) { _ in beat += 1 }
+    }
+}
+
+/// How to play, in five cards.
+struct TutorialCard: View {
+    @Bindable var game: Game
+    @State private var page = 0
+    @State private var beat = 0
+    private let timer = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        VStack(spacing: 16) {
+            SkyWindow(night: page == 2) {
+                picture.frame(maxWidth: .infinity)
+            }
+            HStack(spacing: 6) {
+                ForEach(0..<5, id: \.self) { i in
+                    Rectangle().fill(i == page ? Theme.ink : Theme.ink.opacity(0.2)).frame(width: i == page ? 18 : 8, height: 8)
+                }
+            }
+            Text(L.t("tut\(page + 1)_t")).font(Theme.label(22))
+            Text(L.t("tut\(page + 1)_b")).font(Theme.body(15)).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 84, alignment: .top)
+            HStack(spacing: 12) {
+                if page < 4 {
+                    Button(L.t("skip")) { game.finishTutorial() }
+                        .font(Theme.label(15)).foregroundStyle(Theme.muted).padding(.horizontal, 8)
+                }
+                BigButton(title: page < 4 ? L.t("next") : L.t("start")) {
+                    Sound.shared.play("tap")
+                    if page < 4 { withAnimation(.easeOut(duration: 0.2)) { page += 1 } } else { game.finishTutorial() }
+                }
+            }
+        }
+        .padding(20)
+        .chunky(Theme.white, radius: 24)
+        .onReceive(timer) { _ in beat += 1 }
+    }
+
+    static let grownStages: [Stage] = [.baby, .child, .teen, .adult, .senior]
+
+    @ViewBuilder private var picture: some View {
+        let up: CGFloat = beat % 2 == 0 ? 0 : -6
+        switch page {
+        case 0:
+            HStack(alignment: .bottom, spacing: 14) {
+                PetSprite(species: .cat, stage: .egg, pixel: 6).rotationEffect(.degrees(beat % 2 == 0 ? -6 : 6), anchor: .bottom)
+                Text("?").font(Theme.label(40)).offset(y: -40 + up)
+            }
+        case 1:
+            HStack(alignment: .bottom, spacing: 10) {
+                Icon("onigiri", dot: 5).offset(y: -40)
+                PetSprite(species: .rabbit, stage: .child, mood: beat % 4 < 2 ? .eat : .happy, pixel: 8).offset(y: up)
+                Icon("poop", dot: 4)
+            }
+        case 2:
+            HStack(alignment: .bottom, spacing: 10) {
+                PetSprite(species: .bear, stage: .teen, mood: .sleep, pixel: 8)
+                Icon("z", dot: 4).colorInvert().offset(y: -120 + up)
+            }
+        case 3:
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(0..<5, id: \.self) { i in
+                    PetSprite(species: .dog, stage: Self.grownStages[i], mood: .happy, pixel: 3.6)
+                        .offset(y: beat % 5 == i ? -6 : 0)
+                }
+            }
+        default:
+            HStack(alignment: .bottom, spacing: 0) {
+                PetSprite(species: .chick, stage: .teen, mood: .happy, pixel: 7, flipped: true).offset(y: up)
+                Icon("heart", dot: 4).offset(y: -60)
+                PetSprite(species: .cat, stage: .teen, mood: .happy, pixel: 7).offset(y: -6 - up)
+            }
+        }
+    }
+}

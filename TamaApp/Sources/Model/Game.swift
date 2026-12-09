@@ -1,0 +1,620 @@
+import SwiftUI
+
+/// Everything that's saved.
+struct SaveData: Codable {
+    var pet: Pet
+    var coins: Int = 50
+    var food: [String: Int] = [:]          // shop food → how many
+    var owned: [String] = []               // toys and hats bought
+    var album: [Memory] = []
+    var friends: [Friend] = []
+    var seen: [String] = []                // species ever hatched
+    var simNow: Date
+    var stepped: Date                      // the game time the rules have been run up to
+    var lastReal: Date
+    var speed: Double = 1
+    var nextSpecies: String?               // TestFlight: the next egg's animal
+    var stepsDay: String = ""
+    var stepsToday: Int = 0
+    var stepsBonus: Int = 0                // TestFlight: pretend steps
+    var stepsPaid: Int = 0                 // steps already turned into coins today
+    var stepTreats: Int = 0                // 2,000-step treats given today
+    var bigWalk = false                    // the 10,000-step boost, today
+    var dailyDay: String = ""
+    var gamesWon: Int = 0
+    var eggsLaid: Int = 1
+}
+
+/// A short reaction on screen: a face, a little icon above the pet and a word.
+struct Reaction: Equatable {
+    var mood: Mood
+    var icon: String?
+    var text: String
+    var until: Date
+}
+
+enum Overlay: Equatable, Identifiable {
+    case hatch
+    case evolve(from: Stage, to: Stage)
+    case death(Memory)
+    case visit(Friend)
+    case tutorial
+
+    var id: String {
+        switch self {
+        case .hatch: return "hatch"
+        case .evolve(_, let to): return "evolve" + to.rawValue
+        case .death(let m): return "death" + m.id.uuidString
+        case .visit(let f): return "visit" + f.id
+        case .tutorial: return "tutorial"
+        }
+    }
+}
+
+/// The game: the pet, the clock, coins and the shop, friends and the album. Saves itself.
+@MainActor
+@Observable
+final class Game {
+    static let shared = Game()
+    private static let key = "tama.save.v1"
+
+    private(set) var data: SaveData
+    var overlay: Overlay?
+    var reaction: Reaction?
+    var toast: String?
+    @ObservationIgnored private var toastTask: Task<Void, Never>?
+
+    var pet: Pet { data.pet }
+    var coins: Int { data.coins }
+    var simNow: Date { data.simNow }
+    var speed: Double { data.speed }
+
+    private init() {
+        let now = Date()
+        if let raw = UserDefaults.standard.data(forKey: Self.key),
+           let saved = try? JSONDecoder().decode(SaveData.self, from: raw) {
+            data = saved
+        } else {
+            data = SaveData(pet: Pet(species: Self.randomSpecies(plus: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
+        }
+        tick()
+        restoreOverlay()
+    }
+
+    // MARK: Time
+
+    /// Runs the game clock up to now (it runs faster in TestFlight when the speed is turned up).
+    func tick() {
+        let real = Date()
+        let dt = max(0, real.timeIntervalSince(data.lastReal))
+        data.lastReal = real
+        let target = data.simNow.addingTimeInterval(dt * data.speed)
+        data.simNow = target
+        // Catch up a minute at a time; a month at most (it's long over by then anyway).
+        let limit = 30 * 24 * 60
+        var n = 0
+        var events: [SimEvent] = []
+        while data.stepped.addingTimeInterval(60) <= target && n < limit {
+            let t = data.stepped.addingTimeInterval(60)
+            data.stepped = t
+            events += Sim.step(&data.pet, now: t)
+            n += 1
+        }
+        if n >= limit { data.stepped = target }
+        if !events.isEmpty { handle(events) }
+        dailyBonus()
+        if n > 0 { save() }
+    }
+
+    private func handle(_ events: [SimEvent]) {
+        for e in events {
+            switch e {
+            case .hatched:
+                if !data.seen.contains(pet.species.rawValue) { data.seen.append(pet.species.rawValue) }
+                Sound.shared.play("hatch")
+                overlay = .hatch
+            case .evolved(let to):
+                let from: Stage = {
+                    switch to {
+                    case .child: return .baby
+                    case .teen: return .child
+                    case .adult: return .teen
+                    case .senior: return .adult
+                    default: return .egg
+                    }
+                }()
+                data.coins += 25
+                if overlay == nil { overlay = .evolve(from: from, to: to) }
+                Sound.shared.play("evolve")
+            case .died:
+                Sound.shared.play("sad")
+                remember()
+            case .pooped:
+                Sound.shared.play("poop", volume: 0.7)
+            case .call:
+                Sound.shared.play("call", volume: 0.8, gap: 2)
+                Haptics.notify(.warning)
+            case .gotSick, .fellAsleep, .wokeUp, .tantrum, .mistake:
+                break
+            }
+        }
+    }
+
+    private func restoreOverlay() {
+        if !pet.alive {
+            remember()
+        } else if pet.stage != .egg && pet.name.isEmpty {
+            overlay = .hatch
+        } else if !Prefs.shared.tutorialSeen {
+            overlay = .tutorial
+        }
+    }
+
+    /// Puts the pet that died in the album (once) and shows the goodbye.
+    private func remember() {
+        let p = pet
+        let m = Memory(name: p.name.isEmpty ? "?" : p.name, species: p.species, stage: p.stage, generation: p.generation,
+                       days: p.ageDays(data.simNow), cause: p.cause ?? .sick, careMistakes: p.careMistakes, died: p.died ?? data.simNow)
+        if let last = data.album.last, last.generation == m.generation, last.name == m.name {
+            overlay = .death(last)
+        } else {
+            data.album.append(m)
+            overlay = .death(m)
+            save()
+        }
+    }
+
+    private func dailyBonus() {
+        let today = Self.day(Date())
+        guard data.dailyDay != today else { return }
+        data.dailyDay = today
+        data.coins += 10
+    }
+
+    static func day(_ d: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+        return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+    }
+
+    func save() {
+        if let raw = try? JSONEncoder().encode(data) { UserDefaults.standard.set(raw, forKey: Self.key) }
+    }
+
+    // MARK: Eggs
+
+    static func randomSpecies(plus: Bool) -> Species {
+        let odds = plus ? 250 : 1000
+        if Int.random(in: 0..<odds) == 0 { return .unicorn }
+        return Species.common.randomElement() ?? .cat
+    }
+
+    static var unicornOdds: Int { Plus.shared.active ? 250 : 1000 }
+
+    /// After a goodbye: a new egg, one generation on.
+    func newEgg() {
+        let gen = pet.generation + 1
+        var sp = Self.randomSpecies(plus: Plus.shared.active)
+        if let forced = data.nextSpecies.flatMap(Species.init(rawValue:)) { sp = forced }
+        data.pet = Pet(species: sp, generation: gen, now: data.simNow)
+        data.eggsLaid += 1
+        overlay = nil
+        save()
+    }
+
+    func name(_ n: String) {
+        let clean = String(n.trimmingCharacters(in: .whitespacesAndNewlines).prefix(10))
+        data.pet.name = clean.isEmpty ? L.species(pet.species) : clean
+        overlay = nil
+        if !Prefs.shared.tutorialSeen { overlay = .tutorial }
+        save()
+    }
+
+    /// Tapping the egg warms it: it hatches a little sooner.
+    func warmEgg() {
+        guard pet.stage == .egg else { return }
+        data.pet.stageStart = data.pet.stageStart.addingTimeInterval(-3)
+        Haptics.tap(.soft)
+        Sound.shared.play("tap", volume: 0.5)
+        let now = data.simNow
+        if now.timeIntervalSince(pet.stageStart) >= Sim.duration(.egg) {
+            handle(Sim.step(&data.pet, now: now))
+            save()
+        }
+    }
+
+    // MARK: Care
+
+    private func react(_ mood: Mood, _ icon: String?, _ key: String, seconds: Double = 1.8) {
+        reaction = Reaction(mood: mood, icon: icon, text: L.t(key), until: Date().addingTimeInterval(seconds))
+    }
+
+    private func touched() {
+        data.pet.lastTouched = data.simNow
+    }
+
+    private var canAct: Bool { pet.alive && pet.stage != .egg }
+
+    /// Sleeping pets can't do much: most buttons just say "shh".
+    private func awake() -> Bool {
+        if pet.asleep {
+            react(.sleep, "z", "sleeping_now")
+            Sound.shared.play("nope", volume: 0.6)
+            return false
+        }
+        return true
+    }
+
+    func feedMeal() {
+        guard canAct, awake() else { return }
+        if pet.hunger >= 95 {
+            react(.sad, nil, "full")
+            Sound.shared.play("nope")
+            return
+        }
+        data.pet.hunger = min(100, pet.hunger + 25)
+        data.pet.weight += 1
+        touched()
+        react(.eat, "onigiri", "yum")
+        Sound.shared.play("eat")
+        Haptics.tap(.light)
+        save()
+    }
+
+    func feedSnack() {
+        guard canAct, awake() else { return }
+        data.pet.happy = min(100, pet.happy + 20)
+        data.pet.hunger = min(100, pet.hunger + 5)
+        data.pet.weight += 2
+        if pet.weight > pet.idealWeight + 15 && !pet.sick && Double.random(in: 0..<1) < 0.25 {
+            data.pet.sick = true
+            data.pet.doses = 1
+        }
+        touched()
+        react(.eat, "cake", "yum")
+        Sound.shared.play("eat")
+        Haptics.tap(.light)
+        save()
+    }
+
+    func feed(_ item: Item) {
+        guard canAct, awake(), (data.food[item.id] ?? 0) > 0 else { return }
+        data.food[item.id, default: 0] -= 1
+        data.pet.hunger = min(100, pet.hunger + item.hunger)
+        data.pet.happy = min(100, pet.happy + item.happy)
+        data.pet.health = min(100, pet.health + item.health)
+        data.pet.weight += item.grams
+        touched()
+        react(.eat, item.icon, "yum")
+        Sound.shared.play("eat")
+        Haptics.tap(.light)
+        save()
+    }
+
+    func clean() {
+        guard canAct else { return }
+        if pet.poops == 0 && pet.hygiene > 80 {
+            react(.idle, nil, "no_need", seconds: 1.2)
+            return
+        }
+        data.pet.poops = 0
+        data.pet.hygiene = 100
+        touched()
+        react(.happy, "sparkle", "sparkly")
+        Sound.shared.play("clean")
+        Haptics.tap(.medium)
+        save()
+    }
+
+    func medicine() {
+        guard canAct else { return }
+        guard pet.sick else {
+            react(.sad, "pill", "not_sick")
+            Sound.shared.play("nope")
+            return
+        }
+        data.pet.doses -= 1
+        if pet.doses <= 0 {
+            data.pet.sick = false
+            data.pet.doses = 0
+        }
+        data.pet.health = min(100, pet.health + 10)
+        touched()
+        react(pet.sick ? .sick : .happy, "pill", "better")
+        Sound.shared.play("medicine")
+        Haptics.tap(.light)
+        save()
+    }
+
+    func toggleLight() {
+        guard canAct else { return }
+        data.pet.lightsOff.toggle()
+        if pet.lightsOff && !pet.asleep && pet.energy < 60 {
+            data.pet.asleep = true      // a nap
+        } else if !pet.lightsOff && pet.asleep && !Sim.isNight(pet.stage, data.simNow) && pet.energy > 70 {
+            data.pet.asleep = false
+        }
+        Sound.shared.play("light", volume: 0.7)
+        Haptics.tap(.rigid)
+        say(L.t(pet.lightsOff ? "lights_off" : "lights_on"))
+        save()
+    }
+
+    func scold() {
+        guard canAct, awake() else { return }
+        if pet.tantrum {
+            data.pet.tantrum = false
+            data.pet.discipline = min(100, pet.discipline + 25)
+            react(.idle, nil, "good_tama")
+            Sound.shared.play("scold")
+        } else {
+            data.pet.happy = max(0, pet.happy - 15)
+            react(.sad, nil, "why")
+            Sound.shared.play("nope")
+        }
+        Haptics.tap(.heavy)
+        save()
+    }
+
+    /// A stroke on the head: company, a little happiness.
+    func pat() {
+        guard canAct else { return }
+        if pet.asleep { return }
+        data.pet.happy = min(100, pet.happy + 3)
+        touched()
+        react(.happy, "heart", "pet_happy", seconds: 1.2)
+        Sound.shared.play("pat", volume: 0.7, gap: 0.3)
+        Haptics.tap(.soft)
+        save()
+    }
+
+    /// Plays with a toy instead of the guessing game.
+    func playToy(_ id: String) {
+        guard canAct, awake() else { return }
+        guard pet.energy >= 10 else { react(.sad, nil, "too_tired"); return }
+        data.pet.happy = min(100, pet.happy + (id == "musicbox" ? 20 : 30))
+        data.pet.energy = max(0, pet.energy - (id == "musicbox" ? 2 : 10))
+        if id == "ball" { data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1) }
+        touched()
+        react(.happy, id == "musicbox" ? "note" : "ball", "pet_happy")
+        Sound.shared.play(id == "musicbox" ? "music" : "win")
+        save()
+    }
+
+    var canPlay: Bool { canAct && !pet.asleep && pet.energy >= 10 }
+
+    /// The guessing game's result: 3 or more of 5 wins.
+    func finishGame(score: Int) {
+        guard canAct else { return }
+        let won = score >= 3
+        data.pet.happy = min(100, pet.happy + (won ? 35 : 15))
+        data.pet.energy = max(0, pet.energy - 10)
+        data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1)
+        if won {
+            data.coins += Plus.shared.active ? 20 : 10
+            data.gamesWon += 1
+        }
+        touched()
+        save()
+    }
+
+    static var winCoins: Int { Plus.shared.active ? 20 : 10 }
+
+    // MARK: Shop
+
+    func count(_ id: String) -> Int { data.food[id] ?? 0 }
+    func owns(_ id: String) -> Bool { data.owned.contains(id) || (Plus.shared.active && Item.find(id)?.kind != .food) }
+
+    @discardableResult
+    func buy(_ item: Item) -> Bool {
+        if item.plusOnly && !Plus.shared.active { return false }
+        guard data.coins >= item.price else {
+            say(L.t("not_enough"))
+            Sound.shared.play("nope")
+            return false
+        }
+        data.coins -= item.price
+        if item.kind == .food {
+            data.food[item.id, default: 0] += 1
+        } else if !data.owned.contains(item.id) {
+            data.owned.append(item.id)
+        }
+        Sound.shared.play("coin")
+        Haptics.tap(.light)
+        save()
+        return true
+    }
+
+    func wear(_ hat: String?) {
+        data.pet.hat = hat
+        Sound.shared.play("tap")
+        save()
+    }
+
+    var toys: [String] { Item.all.filter { $0.kind == .toy && owns($0.id) }.map(\.id) }
+    var foods: [Item] { Item.all.filter { $0.kind == .food && count($0.id) > 0 } }
+
+    // MARK: Walks
+
+    var stepsToday: Int { data.stepsToday + data.stepsBonus }
+
+    /// Turns today's steps into treats: a coin per 100 (150 a day at most), a happy, lighter pet
+    /// every 2,000, and a health boost at 10,000. Walking together counts as company.
+    func updateSteps() async {
+        let today = Self.day(Date())
+        if data.stepsDay != today {
+            data.stepsDay = today
+            data.stepsToday = 0
+            data.stepsBonus = 0
+            data.stepsPaid = 0
+            data.stepTreats = 0
+            data.bigWalk = false
+        }
+        if let s = await Steps.today() { data.stepsToday = s }
+        applySteps()
+    }
+
+    private func applySteps() {
+        let steps = stepsToday
+        let paid = min(steps, 15_000) / 100
+        let newCoins = paid - data.stepsPaid
+        if newCoins > 0 {
+            data.coins += newCoins * (Plus.shared.active ? 2 : 1)
+            data.stepsPaid = paid
+        }
+        guard canAct else { save(); return }
+        let treats = steps / 2000
+        if treats > data.stepTreats {
+            let n = treats - data.stepTreats
+            data.stepTreats = treats
+            data.pet.happy = min(100, pet.happy + Double(15 * n))
+            data.pet.weight = max(pet.idealWeight - 5, pet.weight - n)
+            touched()
+            react(.happy, "foot", "walk")
+            Sound.shared.play("win", volume: 0.7)
+        }
+        if steps >= 10_000 && !data.bigWalk {
+            data.bigWalk = true
+            data.pet.health = min(100, pet.health + 25)
+            data.pet.energy = min(100, pet.energy + 20)
+        }
+        save()
+    }
+
+    var nextStepTreat: Int { (stepsToday / 2000 + 1) * 2000 }
+
+    // MARK: Friends
+
+    /// A small code for this pet: what a friend's Tama needs to show it visiting.
+    var inviteCode: String {
+        let card: [String: String] = ["n": pet.name, "s": pet.species.rawValue, "t": pet.stage.rawValue, "h": pet.hat ?? ""]
+        let raw = (try? JSONSerialization.data(withJSONObject: card, options: [.sortedKeys])) ?? Data()
+        return raw.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    }
+
+    var inviteURL: URL { URL(string: "tama://visit?d=\(inviteCode)")! }
+
+    /// Opens a friend's card (a tama:// link, or the code on its own). False if it can't be read.
+    @discardableResult
+    func visit(from text: String) -> Bool {
+        var code = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let r = code.range(of: "?d=") { code = String(code[r.upperBound...]) }
+        if let space = code.firstIndex(where: { $0 == " " || $0 == "\n" }) { code = String(code[..<space]) }
+        var b64 = code.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while b64.count % 4 != 0 { b64 += "=" }
+        guard let raw = Data(base64Encoded: b64),
+              let card = try? JSONSerialization.jsonObject(with: raw) as? [String: String],
+              let name = card["n"], !name.isEmpty,
+              let sp = card["s"].flatMap(Species.init(rawValue:)) else { return false }
+        let stage = card["t"].flatMap(Stage.init(rawValue:)) ?? .child
+        let hatID = card["h"] ?? ""
+        let hat: String? = hatID.isEmpty ? nil : hatID
+        let id = name + "·" + sp.rawValue
+        var f = data.friends.first(where: { $0.id == id }) ?? Friend(id: id, name: name, species: sp, stage: stage, hat: hat, visits: 0, lastVisit: .distantPast)
+        let firstToday = Self.day(f.lastVisit) != Self.day(Date())
+        f.visits += 1
+        f.lastVisit = Date()
+        f.stage = stage
+        f.hat = hat
+        data.friends.removeAll { $0.id == id }
+        data.friends.insert(f, at: 0)
+        if canAct {
+            data.pet.happy = min(100, pet.happy + 40)
+            touched()
+        }
+        if firstToday { data.coins += 15 }
+        overlay = .visit(f)
+        Sound.shared.play("win")
+        save()
+        return true
+    }
+
+    // MARK: Messages
+
+    func say(_ text: String) {
+        toast = text
+        toastTask?.cancel()
+        toastTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.8))
+            if !Task.isCancelled { self.toast = nil }
+        }
+    }
+
+    func finishTutorial() {
+        Prefs.shared.tutorialSeen = true
+        overlay = nil
+    }
+
+    // MARK: TestFlight tools
+
+    func setSpeed(_ s: Double) {
+        tick()
+        data.speed = s
+        save()
+    }
+
+    func setNextSpecies(_ s: Species?) {
+        data.nextSpecies = s?.rawValue
+        if pet.stage == .egg, let s { data.pet.species = s }
+        save()
+    }
+
+    var nextSpecies: Species? { data.nextSpecies.flatMap(Species.init(rawValue:)) }
+
+    func growNow() {
+        guard pet.alive else { return }
+        if pet.stage == .egg {
+            data.pet.stageStart = data.simNow.addingTimeInterval(-Sim.duration(.egg))
+        } else if pet.stage == .senior {
+            data.pet.lifespan = pet.ageDays(data.simNow)
+        } else {
+            data.pet.stageStart = data.simNow.addingTimeInterval(-Sim.duration(pet.stage))
+        }
+        let now = data.simNow
+        let events = Sim.step(&data.pet, now: now)
+        handle(events)
+        save()
+    }
+
+    func debug(_ what: String) {
+        guard pet.alive, pet.stage != .egg else { return }
+        switch what {
+        case "hungry": data.pet.hunger = 10
+        case "dirty": data.pet.poops = min(4, pet.poops + 2); data.pet.hygiene = 30
+        case "sick": data.pet.sick = true; data.pet.doses = 2
+        case "tantrum": data.pet.tantrum = true; data.pet.asleep = false
+        case "sleepy": data.pet.energy = 5
+        case "lonely": data.pet.lastTouched = data.simNow.addingTimeInterval(-7 * 3600)
+        case "bored": data.pet.happy = 10
+        default: break
+        }
+        save()
+    }
+
+    func addCoins(_ n: Int) { data.coins += n; save() }
+
+    func addSteps(_ n: Int) {
+        data.stepsBonus += n
+        applySteps()
+    }
+
+    func kill() {
+        guard pet.alive else { return }
+        data.pet.alive = false
+        data.pet.died = data.simNow
+        data.pet.cause = pet.stage == .senior ? .age : .sick
+        remember()
+    }
+
+    /// Wipes everything, like a first launch.
+    func startOver() {
+        let now = Date()
+        var fresh = SaveData(pet: Pet(species: Self.randomSpecies(plus: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
+        fresh.speed = data.speed
+        fresh.nextSpecies = data.nextSpecies
+        if let s = fresh.nextSpecies.flatMap(Species.init(rawValue:)) { fresh.pet.species = s }
+        data = fresh
+        Prefs.shared.tutorialSeen = false
+        overlay = .tutorial
+        save()
+    }
+}
