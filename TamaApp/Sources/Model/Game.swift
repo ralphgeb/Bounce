@@ -62,6 +62,8 @@ final class Game {
     var overlay: Overlay?
     var reaction: Reaction?
     var toast: String?
+    /// A sheet to open (for screenshots).
+    var requestedSheet: Sheet?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
 
     var pet: Pet { data.pet }
@@ -174,6 +176,12 @@ final class Game {
     static func day(_ d: Date) -> String {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
         return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+    }
+
+    /// Replaces everything (screenshots, start over).
+    func replace(_ d: SaveData) {
+        data = d
+        save()
     }
 
     func save() {

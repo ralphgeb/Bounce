@@ -106,6 +106,8 @@ enum Sim {
         } else if p.asleep && !night && (morning || p.energy >= 100) {
             p.asleep = false
             p.lightsOff = false
+            // Nights don't count towards loneliness: it gets lonely after four hours awake alone.
+            p.lastTouched = max(p.lastTouched, now.addingTimeInterval(-2 * 3600))
             ev.append(.wokeUp)
         }
 

@@ -1,0 +1,67 @@
+name: Tama – screenshots
+
+# Runs the app in an iPhone simulator in a few set-up scenes and saves screenshots (a debug build:
+# the scenes come from launch arguments that only debug builds read). Run by hand.
+on:
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: TamaApp
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest released Xcode
+        run: |
+          best=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -viE "beta|rc|preview" | sort -V | tail -1)
+          if [ -n "$best" ]; then sudo xcode-select -s "$best/Contents/Developer"; fi
+          xcodebuild -version
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Boot an iPhone simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          best=None
+          for rt,devs in d.items():
+              if 'iOS' not in rt: continue
+              for x in devs:
+                  if x['name'].startswith('iPhone') and 'Pro' in x['name'] and 'Max' not in x['name']:
+                      best=x['udid']
+          print(best or '')")
+          echo "UDID=$udid" >> $GITHUB_ENV
+          xcrun simctl boot "$udid"
+          xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Tama.xcodeproj -scheme Tama -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5
+
+      - name: Take screenshots
+        run: |
+          app=$(ls -d build/Build/Products/Debug-iphonesimulator/Tama.app)
+          xcrun simctl install "$UDID" "$app"
+          mkdir -p shots
+          for scene in egg baby child teen adult senior night dirty sick hatch evolve death visit tutorial feed play shop album friends settings walk unicorn ja; do
+            xcrun simctl terminate "$UDID" com.ralphgeb.bounce 2>/dev/null || true
+            xcrun simctl launch "$UDID" com.ralphgeb.bounce -demo "$scene" >/dev/null
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "shots/$scene.png" >/dev/null 2>&1
+          done
+          ls shots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tama-screens
+          path: TamaApp/shots/*.png

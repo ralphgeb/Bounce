@@ -1,0 +1,81 @@
+import Foundation
+
+#if DEBUG
+/// Set-up scenes for screenshots: launch with `-demo adult` (debug builds only).
+extension Game {
+    func demo(_ scene: String) {
+        Prefs.shared.tutorialSeen = true
+        if scene == "ja" { Prefs.shared.language = .ja } else { Prefs.shared.language = .en }
+        let cal = Calendar.current
+        let day = cal.startOfDay(for: Date())
+        let afternoon = day.addingTimeInterval(14 * 3600 + 20 * 60)
+        let lateNight = day.addingTimeInterval(23 * 3600 + 5 * 60)
+        let now = scene == "night" ? lateNight : afternoon
+
+        let stages: [String: (Species, Stage)] = [
+            "egg": (.cat, .egg), "baby": (.chick, .baby), "child": (.rabbit, .child), "teen": (.dog, .teen),
+            "adult": (.cat, .adult), "senior": (.bear, .senior), "unicorn": (.unicorn, .adult),
+        ]
+        let (sp, st) = stages[scene] ?? (.cat, .teen)
+        var p = Pet(species: sp, generation: 3, now: now.addingTimeInterval(-6 * 86400))
+        p.stage = st
+        p.name = st == .egg ? "" : ["Mochi", "Kiki", "Pip", "Tofu", "Nori"].randomElement()!
+        p.hatched = now.addingTimeInterval(-5 * 86400 - 3600)
+        p.stageStart = now.addingTimeInterval(-3600)
+        p.hunger = 70; p.happy = 85; p.energy = 64; p.hygiene = 90; p.health = 95; p.discipline = 50
+        p.weight = p.idealWeight + 1
+        p.lastTouched = now
+        if st == .adult { p.hat = "hat_party" }
+        if scene == "unicorn" { p.hat = "hat_crown" }
+        switch scene {
+        case "night":
+            p.asleep = true
+            p.calls["sleepyLight"] = now
+        case "dirty":
+            p.poops = 3; p.hygiene = 25; p.hunger = 12
+            p.calls["hungry"] = now; p.calls["dirty"] = now
+        case "sick":
+            p.sick = true; p.doses = 2; p.health = 40
+            p.calls["sick"] = now
+        default:
+            break
+        }
+        var d = SaveData(pet: p, simNow: now, stepped: now, lastReal: Date())
+        d.coins = 340
+        d.seen = ["cat", "rabbit", "dog", "chick"]
+        d.food = ["apple": 2, "parfait": 1]
+        d.owned = ["ball", "hat_bow", "hat_party"]
+        d.stepsToday = 6420
+        d.stepTreats = 3
+        d.stepsPaid = 64
+        d.stepsDay = Game.day(Date())
+        d.album = [
+            Memory(name: "Pudding", species: .bear, stage: .senior, generation: 1, days: 19.4, cause: .age, careMistakes: 3, died: now.addingTimeInterval(-20 * 86400)),
+            Memory(name: "Sora", species: .chick, stage: .teen, generation: 2, days: 3.2, cause: .hunger, careMistakes: 9, died: now.addingTimeInterval(-7 * 86400)),
+        ]
+        d.friends = [Friend(id: "Kiki·rabbit", name: "Kiki", species: .rabbit, stage: .adult, hat: "hat_bow", visits: 4, lastVisit: now)]
+        replace(d)
+        switch scene {
+        case "hatch":
+            var q = d.pet
+            q.stage = .baby; q.name = ""; q.species = .chick
+            d.pet = q
+            replace(d)
+            overlay = .hatch
+        case "evolve": overlay = .evolve(from: .teen, to: .adult)
+        case "death":
+            overlay = .death(d.album[0])
+        case "visit": overlay = .visit(d.friends[0])
+        case "tutorial": overlay = .tutorial
+        case "feed": requestedSheet = .feed
+        case "play": requestedSheet = .play
+        case "shop": requestedSheet = .shop
+        case "album": requestedSheet = .album
+        case "friends": requestedSheet = .friends
+        case "settings": requestedSheet = .settings
+        case "walk": requestedSheet = .walk
+        default: overlay = nil
+        }
+    }
+}
+#endif

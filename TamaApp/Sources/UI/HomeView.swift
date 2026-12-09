@@ -36,6 +36,12 @@ struct HomeView: View {
                 .presentationBackground(Theme.paper)
         }
         .overlay(alignment: .top) { toast }
+        .onChange(of: game.requestedSheet) { _, s in
+            if let s { sheet = s; game.requestedSheet = nil }
+        }
+        .onAppear {
+            if let s = game.requestedSheet { sheet = s; game.requestedSheet = nil }
+        }
     }
 
     private var background: some View {
