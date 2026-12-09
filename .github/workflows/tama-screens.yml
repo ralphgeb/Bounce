@@ -5,6 +5,9 @@ name: Tama – screenshots
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   shots:
     runs-on: macos-latest
@@ -61,7 +64,11 @@ jobs:
           done
           ls shots
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tama-screens
-          path: TamaApp/shots/*.png
+      - name: Save them to the tama-screens branch (smaller copies)
+        run: |
+          for f in shots/*.png; do sips -Z 1000 "$f" >/dev/null; done
+          cd shots
+          git init -q -b tama-screens
+          git -c user.name="screens" -c user.email="screens@users.noreply.github.com" add .
+          git -c user.name="screens" -c user.email="screens@users.noreply.github.com" commit -qm "Screenshots of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tama-screens

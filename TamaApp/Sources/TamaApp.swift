@@ -33,6 +33,7 @@ struct TamaApp: App {
                     game.tick()
                     game.save()
                     Notify.schedule(pet: game.pet, simNow: game.simNow, speed: game.speed)
+                    WidgetLink.write(pet: game.pet, simNow: game.simNow, speed: game.speed, reload: true)
                 default:
                     break
                 }

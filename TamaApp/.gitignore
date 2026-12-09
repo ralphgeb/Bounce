@@ -2,3 +2,5 @@
 build/
 DerivedData/
 Sources/Info.plist
+TamaWidget/Info.plist
+*.entitlements

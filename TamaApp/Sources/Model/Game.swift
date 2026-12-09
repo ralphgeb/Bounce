@@ -186,6 +186,7 @@ final class Game {
 
     func save() {
         if let raw = try? JSONEncoder().encode(data) { UserDefaults.standard.set(raw, forKey: Self.key) }
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: false)
     }
 
     // MARK: Eggs
