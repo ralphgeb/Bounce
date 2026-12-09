@@ -125,7 +125,9 @@ def main() -> int:
     # The screenshot App Review asks for (the unlock sheet), so the purchase isn't missing anything.
     r = S.get(f"{API}/v2/inAppPurchases/{iap}/appStoreReviewScreenshot", timeout=60)
     if r.status_code != 200 or not r.json().get("data"):
-        path = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "unlock-review.png")
+        root = os.path.join(os.path.dirname(__file__), "..", "..")
+        path = next((p for p in (os.path.join(root, "docs", "tama-plus-review.png"),
+                                 os.path.join(root, "Archive", "Bricks", "docs", "unlock-review.png")) if os.path.exists(p)))
         data = open(path, "rb").read()
         shot = post("/v1/inAppPurchaseAppStoreReviewScreenshots", {"data": {
             "type": "inAppPurchaseAppStoreReviewScreenshots",

@@ -1,0 +1,21 @@
+name: Tama – set up Tama Plus
+
+# Run by hand (Actions tab › this workflow › Run workflow): names the one-time in-app purchase
+# "Tama Plus" in App Store Connect (English and Japanese). Safe to run again.
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pyjwt cryptography requests
+      - run: python .github/scripts/setup_tama_plus.py
