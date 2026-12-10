@@ -53,6 +53,9 @@ extension Game {
             Memory(name: "Pudding", species: .bear, stage: .senior, generation: 1, days: 19.4, cause: .age, careMistakes: 3, died: now.addingTimeInterval(-20 * 86400)),
             Memory(name: "Sora", species: .chick, stage: .teen, generation: 2, days: 3.2, cause: .hunger, careMistakes: 9, died: now.addingTimeInterval(-7 * 86400)),
         ]
+        d.journey = [Moment(day: 1, key: "j.hatched", arg: sp.rawValue), Moment(day: 1, key: "j.named", arg: p.name),
+                     Moment(day: 1, key: "j.evolved", arg: "child"), Moment(day: 2, key: "j.sick"), Moment(day: 2, key: "j.cured"),
+                     Moment(day: 3, key: "j.evolved", arg: "teen"), Moment(day: 4, key: "j.visit", arg: "Kiki")]
         d.friends = [Friend(id: "Kiki·rabbit", name: "Kiki", species: .rabbit, stage: .adult, hat: "hat_bow", visits: 4, lastVisit: now)]
         replace(d)
         switch scene {

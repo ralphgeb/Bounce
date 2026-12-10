@@ -23,6 +23,16 @@ struct SaveData: Codable {
     var dailyDay: String = ""
     var gamesWon: Int = 0
     var eggsLaid: Int = 1
+    /// This pet's story so far (optional so older saves still load).
+    var journey: [Moment]?
+}
+
+/// One line of a pet's story: "Day 3 · Grew into a teen".
+struct Moment: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var day: Int
+    var key: String
+    var arg: String = ""
 }
 
 /// A short reaction on screen: a face, a little icon above the pet and a word.
@@ -65,6 +75,7 @@ final class Game {
     /// A sheet to open (for screenshots).
     var requestedSheet: Sheet?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
+    @ObservationIgnored private var lastPat = Date.distantPast
 
     var pet: Pet { data.pet }
     var coins: Int { data.coins }
@@ -103,15 +114,28 @@ final class Game {
             n += 1
         }
         if n >= limit { data.stepped = target }
-        if !events.isEmpty { handle(events) }
+        if !events.isEmpty { handle(events, quiet: n > 3) }
         dailyBonus()
         if n > 0 { save() }
     }
 
-    private func handle(_ events: [SimEvent]) {
+    /// `quiet` when catching up on time spent away: only the last thing that happened makes a sound.
+    private func handle(_ events: [SimEvent], quiet: Bool = false) {
+        if quiet {
+            Sound.shared.muted = true
+            defer { Sound.shared.muted = false }
+            handleAll(events)
+            if events.contains(.died) { Sound.shared.play("sad") }
+            return
+        }
+        handleAll(events)
+    }
+
+    private func handleAll(_ events: [SimEvent]) {
         for e in events {
             switch e {
             case .hatched:
+                log("j.hatched", pet.species.rawValue)
                 if !data.seen.contains(pet.species.rawValue) { data.seen.append(pet.species.rawValue) }
                 Sound.shared.play("hatch")
                 overlay = .hatch
@@ -126,6 +150,7 @@ final class Game {
                     }
                 }()
                 data.coins += 25
+                log("j.evolved", to.rawValue)
                 if overlay == nil { overlay = .evolve(from: from, to: to) }
                 Sound.shared.play("evolve")
             case .died:
@@ -135,8 +160,10 @@ final class Game {
                 Sound.shared.play("poop", volume: 0.7)
             case .call:
                 Sound.shared.play("call", volume: 0.8, gap: 2)
-                Haptics.notify(.warning)
-            case .gotSick, .fellAsleep, .wokeUp, .tantrum, .mistake:
+                if !Sound.shared.muted { Haptics.notify(.warning) }
+            case .gotSick:
+                log("j.sick")
+            case .fellAsleep, .wokeUp, .tantrum, .mistake:
                 break
             }
         }
@@ -163,6 +190,22 @@ final class Game {
             data.album.append(m)
             overlay = .death(m)
             save()
+        }
+    }
+
+    func log(_ key: String, _ arg: String = "") {
+        var j = data.journey ?? []
+        j.append(Moment(day: Int(pet.ageDays(data.simNow)) + 1, key: key, arg: arg))
+        data.journey = Array(j.suffix(60))
+    }
+
+    /// The story, with words filled in.
+    func line(_ m: Moment) -> String {
+        switch m.key {
+        case "j.hatched": return L.t("j.hatched", Species(rawValue: m.arg).map(L.species) ?? "")
+        case "j.evolved": return L.t("j.evolved", Stage(rawValue: m.arg).map(L.stage) ?? "")
+        case "j.visit": return L.t("j.visit", m.arg)
+        default: return L.t(m.key, m.arg)
         }
     }
 
@@ -206,6 +249,7 @@ final class Game {
         if let forced = data.nextSpecies.flatMap(Species.init(rawValue:)) { sp = forced }
         data.pet = Pet(species: sp, generation: gen, now: data.simNow)
         data.eggsLaid += 1
+        data.journey = []
         overlay = nil
         save()
     }
@@ -215,6 +259,7 @@ final class Game {
         data.pet.name = clean.isEmpty ? L.species(pet.species) : clean
         overlay = nil
         if !Prefs.shared.tutorialSeen { overlay = .tutorial }
+        log("j.named", data.pet.name)
         save()
     }
 
@@ -325,6 +370,7 @@ final class Game {
         if pet.doses <= 0 {
             data.pet.sick = false
             data.pet.doses = 0
+            log("j.cured")
         }
         data.pet.health = min(100, pet.health + 10)
         touched()
@@ -368,7 +414,9 @@ final class Game {
     func pat() {
         guard canAct else { return }
         if pet.asleep { return }
-        data.pet.happy = min(100, pet.happy + 3)
+        // A stroke cheers it up a little, once every half a minute or so (no endless tapping).
+        if Date().timeIntervalSince(lastPat) > 30 { data.pet.happy = min(100, pet.happy + 4) }
+        lastPat = Date()
         touched()
         react(.happy, "heart", "pet_happy", seconds: 1.2)
         Sound.shared.play("pat", volume: 0.7, gap: 0.3)
@@ -487,6 +535,7 @@ final class Game {
         if steps >= 10_000 && !data.bigWalk {
             data.bigWalk = true
             data.pet.health = min(100, pet.health + 25)
+        log("j.walk")
             data.pet.energy = min(100, pet.energy + 20)
         }
         save()
@@ -534,6 +583,7 @@ final class Game {
             touched()
         }
         if firstToday { data.coins += 15 }
+        log("j.visit", name)
         overlay = .visit(f)
         Sound.shared.play("win")
         save()

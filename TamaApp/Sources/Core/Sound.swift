@@ -13,6 +13,8 @@ final class Sound {
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private var nextVoice = 0
     private var lastPlayed: [String: CFTimeInterval] = [:]
+    /// Silences everything for a moment (catching up on time spent away).
+    var muted = false
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
 
     private init() {
@@ -51,7 +53,7 @@ final class Sound {
 
     /// Plays a sound by name; the same one won't stack more than once every `gap` seconds.
     func play(_ name: String, volume: Float = 1, gap: Double = 0.05) {
-        guard Prefs.shared.sound, let buffer = buffers[name] else { return }
+        guard Prefs.shared.sound, !muted, let buffer = buffers[name] else { return }
         let now = CACurrentMediaTime()
         if let last = lastPlayed[name], now - last < gap { return }
         lastPlayed[name] = now

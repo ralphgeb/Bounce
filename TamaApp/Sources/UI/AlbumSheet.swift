@@ -9,6 +9,21 @@ struct AlbumSheet: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 18) {
                 SheetHeader(title: L.t("album")) { dismiss() }
+                if let j = game.data.journey, !j.isEmpty {
+                    Text(L.t("journey", game.pet.name)).font(Theme.label(17))
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(j.reversed())) { m in
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                PixelText(L.t("j.day", m.day), dot: 1.5)
+                                    .frame(width: 70, alignment: .leading)
+                                Text(game.line(m)).font(Theme.body(14))
+                                Spacer(minLength: 0)
+                            }
+                        }
+                    }
+                    .padding(14)
+                    .chunky(Theme.white, radius: 14, shadow: 3)
+                }
                 Text(L.t("collection")).font(Theme.label(17))
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                     ForEach(Species.allCases) { sp in
