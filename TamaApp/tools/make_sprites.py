@@ -320,6 +320,66 @@ def sprite(sp, stage, mood):
     return ["".join(r) for r in g]
 
 
+
+def top_view(sp):
+    """The pet seen from above, facing up (for the maze and the other games): a round head with its ears."""
+    n = 14
+    g = [["."] * n for _ in range(n)]
+    cx, cy, r = 6.5, 8.0, 5.0
+    cells = set()
+    for y in range(n):
+        for x in range(n):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r + 0.5:
+                cells.add((x, y))
+
+    def P(x, y, c):
+        if 0 <= x < n and 0 <= y < n:
+            g[y][x] = c
+
+    # ears first, so the head outline sits over them
+    if sp in ("cat", "fox", "unicorn"):
+        inner = "w" if sp == "fox" else "p"
+        for (x, y, c) in ((2, 1, "k"), (2, 2, "k"), (3, 2, "k"), (2, 3, "k"), (3, 3, inner), (4, 3, "k"),
+                          (2, 4, "k"), (3, 4, inner), (4, 4, inner), (5, 4, "k")):
+            P(x, y, c); P(n - 1 - x, y, c)
+    elif sp == "rabbit":
+        for y in range(0, 5):
+            for x, c in ((3, "k"), (4, "p" if 0 < y < 4 else "k"), (5, "k")):
+                P(x, y, c); P(n - 1 - x, y, c)
+        P(4, 0, "k")
+    elif sp == "bear":
+        for (x, y, c) in ((2, 2, "k"), (3, 2, "k"), (1, 3, "k"), (2, 3, "p"), (3, 3, "b"), (4, 3, "k"), (1, 4, "k"), (2, 4, "b")):
+            P(x, y, c); P(n - 1 - x, y, c)
+    for (x, y) in cells:
+        edge = any((x + ox, y + oy) not in cells for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        g[y][x] = "k" if edge else "b"
+    for (x, y) in cells:
+        if g[y][x] == "b" and (x + 1, y + 1) not in cells:
+            g[y][x] = "s"
+    if sp == "dog":
+        # floppy ears lying on the sides
+        for y in range(5, 10):
+            for x, c in ((0, "k"), (1, "s"), (2, "s")):
+                P(x, y, c if 5 < y < 9 or x == 0 else "k"); P(n - 1 - x, y, c if 5 < y < 9 or x == 0 else "k")
+    if sp == "cat":
+        P(6, 5, "a"); P(7, 5, "a"); P(5, 7, "a"); P(8, 7, "a"); P(6, 9, "a"); P(7, 9, "a")
+    if sp == "fox":
+        P(6, 4, "w"); P(7, 4, "w"); P(6, 3, "k"); P(7, 3, "k")
+    if sp in ("chick", "penguin"):
+        P(6, 2, "a"); P(7, 2, "a"); P(6, 1, "k"); P(7, 1, "k"); P(5, 2, "k"); P(8, 2, "k")
+    if sp == "chick":
+        P(6, 6, "k"); P(7, 7, "k"); P(5, 7, "k")
+    if sp == "penguin":
+        for x in range(5, 9):
+            P(x, 4, "w")
+    if sp == "unicorn":
+        for y in range(0, 4):
+            P(6, y, "a"); P(7, y, "a" if y > 0 else "k")
+        for y in range(5, 11):
+            P(6 + (y % 2), y, "m")
+    return ["".join(r) for r in g]
+
+
 # Small things around the pet, 8 x 8.
 ICONS = {
     "egg": [
@@ -354,6 +414,9 @@ ICONS = {
     ],
     "z": [
         "kkkk", "...k", "..k.", ".k..", "kkkk",
+    ],
+    "rock": [
+        "........", "..kkkk..", ".kwggsk.", "kwgggssk", "kggggssk", "kgggsssk", "kgsssssk", "kkkkkkkk",
     ],
     "skull": [
         ".kkkkk.", "kwwwwwk", "kwkwkwk", "kwwwwwk", ".kwkwk.", ".kkkkk.",
@@ -504,6 +567,12 @@ def main():
                                     sheet.putpixel((ox + x * 4 + dx, oy + y * 4 + dy), c)
             lines.append("            ],")
         lines.append("        ],")
+    lines.append("    ]")
+    lines.append("")
+    lines.append("    /// Seen from above, facing up (for the games).")
+    lines.append("    static let tops: [String: [String]] = [")
+    for sp in SPECIES:
+        lines.append(f'        "{sp}": {swift_strings(top_view(sp))},')
     lines.append("    ]")
     lines.append("")
     lines.append("    /// Small things: food, poop, hearts, the egg, the ghost, hats…")

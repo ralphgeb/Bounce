@@ -103,6 +103,9 @@ enum Art {
     }
 
     static func icon(_ name: String) -> [String] { SpriteData.icons[name] ?? [] }
+
+    /// The pet's head seen from above (for Maze and Bounce).
+    static func top(_ s: Species) -> [String] { SpriteData.tops[s.rawValue] ?? SpriteData.tops["cat"] ?? [] }
 }
 
 extension Color {

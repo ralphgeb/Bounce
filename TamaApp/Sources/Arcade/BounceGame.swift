@@ -1,0 +1,232 @@
+import SwiftUI
+
+/// Bounce: a brick breaker where the ball is your pet, rolled up (its head from above). Drag to
+/// move the paddle, tap to launch. Silver bricks take two hits; a heart sometimes falls out of a
+/// brick for an extra life. Every brick in a row without touching the paddle climbs the scale.
+struct BounceGame: View {
+    let pet: Pet
+    let finish: (Bool, Int) -> Void
+
+    private struct Brick: Identifiable {
+        let id: Int
+        let col: Int
+        let row: Int
+        var hp: Int
+        let color: Character
+        var rect: CGRect { CGRect(x: 2 + Double(col) * 5.5, y: 7 + Double(row) * 3, width: 5.5, height: 3) }
+    }
+
+    private struct Heart: Identifiable {
+        let id = UUID()
+        var x: Double
+        var y: Double
+    }
+
+    private static let width = 48.0
+    private static let radius = 2.0
+    private static let paddleW = 10.0
+
+    @State private var bricks: [Brick] = Self.wall()
+    @State private var hearts: [Heart] = []
+    @State private var bx = 24.0
+    @State private var by = 40.0
+    @State private var vx = 0.0
+    @State private var vy = 0.0
+    @State private var paddle = 24.0
+    @State private var lives = 3
+    @State private var score = 0
+    @State private var combo = 0
+    @State private var launched = false
+    @State private var running = false
+    @State private var over = false
+    @State private var height = 70.0
+    @State private var spin = 0.0
+    private let timer = Timer.publish(every: 1.0 / 60, on: .main, in: .common).autoconnect()
+
+    private static func wall() -> [Brick] {
+        let colors: [Character] = ["g", "r", "a", "y", "e", "m"]
+        var out: [Brick] = []
+        for row in 0..<6 {
+            for col in 0..<8 {
+                out.append(Brick(id: row * 8 + col, col: col, row: row, hp: row == 0 ? 2 : 1, color: colors[row]))
+            }
+        }
+        return out
+    }
+
+    private var paddleY: Double { height - 6 }
+    private var speed: Double { min(46, 30 + Double(48 - bricks.count) * 0.35) }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 6) {
+                HudText("SCORE \(score)", dot: 3)
+                Spacer()
+                ForEach(0..<lives, id: \.self) { _ in Icon("heart", dot: 2.5) }
+            }
+            GeometryReader { geo in
+                let u = geo.size.width / Self.width
+                ZStack {
+                    field(u: u)
+                    if !running && !over { PressStart { running = true } }
+                }
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { v in
+                        guard running else { return }
+                        paddle = max(Self.paddleW / 2 + 1, min(Self.width - Self.paddleW / 2 - 1, v.location.x / u))
+                    }
+                    .onEnded { _ in launch() })
+                .onAppear { height = geo.size.height / u; by = paddleY - 3 }
+                .onChange(of: geo.size) { _, s in height = s.height / u }
+            }
+            .gameScreen()
+        }
+        .onReceive(timer) { _ in tick() }
+    }
+
+    // MARK: Drawing
+
+    private func field(u: CGFloat) -> some View {
+        let colors = Art.iconColors()
+        let top = Art.top(pet.species)
+        let petColors = Art.colors(pet.species, form: pet.form)
+        let heart = Art.icon("heart")
+        return Canvas { ctx, size in
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(hex: 0x231F3D)))
+            // A starfield in fixed pixel spots.
+            for i in 0..<40 {
+                let sx = CGFloat((i * 37) % 48) * u
+                let sy = CGFloat((i * 53) % 90) * u
+                ctx.fill(Path(CGRect(x: sx, y: sy, width: u * 0.5, height: u * 0.5)), with: .color(.white.opacity(i % 3 == 0 ? 0.5 : 0.2)))
+            }
+            for b in bricks {
+                let r = CGRect(x: b.rect.minX * u, y: b.rect.minY * u, width: b.rect.width * u, height: b.rect.height * u)
+                let fill = colors[b.color] ?? Theme.pink
+                ctx.fill(Path(r), with: .color(Theme.ink))
+                let inner = r.insetBy(dx: u * 0.35, dy: u * 0.35)
+                ctx.fill(Path(inner), with: .color(b.hp > 1 ? Color(hex: 0xD6D3E6) : fill))
+                ctx.fill(Path(CGRect(x: inner.minX, y: inner.minY, width: inner.width, height: u * 0.5)), with: .color(.white.opacity(0.55)))
+                ctx.fill(Path(CGRect(x: inner.minX, y: inner.maxY - u * 0.5, width: inner.width, height: u * 0.5)), with: .color(.black.opacity(0.18)))
+                if b.color == "g" && b.hp == 1 {
+                    // Cracked.
+                    ctx.fill(Path(CGRect(x: inner.midX - u * 0.5, y: inner.minY + u * 0.5, width: u * 0.5, height: u)), with: .color(Theme.ink))
+                    ctx.fill(Path(CGRect(x: inner.midX, y: inner.minY + u * 1.3, width: u * 0.5, height: u * 0.6)), with: .color(Theme.ink))
+                }
+            }
+            for h in hearts {
+                ctx.pixels(heart, colors, at: CGPoint(x: (h.x - 2) * u, y: (h.y - 2) * u), pixel: u * 0.55)
+            }
+            // The paddle: a chunky bar with stepped ends.
+            let px = (paddle - Self.paddleW / 2) * u
+            let py = paddleY * u
+            let pr = CGRect(x: px, y: py, width: Self.paddleW * u, height: 2 * u)
+            ctx.fill(Notched(step: u * 0.6).path(in: pr), with: .color(Theme.ink))
+            ctx.fill(Notched(step: u * 0.4).path(in: pr.insetBy(dx: u * 0.4, dy: u * 0.4)), with: .color(Theme.yellow))
+            ctx.fill(Path(CGRect(x: pr.minX + u, y: pr.minY + u * 0.4, width: pr.width - 2 * u, height: u * 0.4)), with: .color(.white.opacity(0.6)))
+            // The ball: the pet, curled up, spinning in quarter turns.
+            let snap = u / 2
+            let cx = ((bx * u) / snap).rounded() * snap
+            let cy = ((by * u) / snap).rounded() * snap
+            let d = Self.radius * 2 * u * 1.2
+            var bc = ctx
+            bc.translateBy(x: cx, y: cy)
+            bc.rotate(by: .degrees((spin / 90).rounded() * 90))
+            bc.pixels(top, petColors, at: CGPoint(x: -d / 2, y: -d / 2), pixel: d / 14)
+        }
+    }
+
+    // MARK: Play
+
+    private func launch() {
+        guard running, !launched, !over else { return }
+        launched = true
+        combo = 0
+        let side: Double = Bool.random() ? 1 : -1
+        vx = side * speed * 0.45
+        vy = -speed * 0.89
+        Sound.shared.play("jump", volume: 0.6)
+    }
+
+    private func tick() {
+        guard running, !over else { return }
+        if !launched {
+            bx = paddle
+            by = paddleY - Self.radius - 0.2
+            return
+        }
+        spin += (vx > 0 ? 1 : -1) * 9
+        let steps = 4
+        let dt = 1.0 / 60 / Double(steps)
+        let r = Self.radius
+        for _ in 0..<steps {
+            bx += vx * dt
+            if bx < r + 0.5 { bx = r + 0.5; vx = abs(vx); Sound.shared.play("wall", volume: 0.4) }
+            if bx > Self.width - r - 0.5 { bx = Self.width - r - 0.5; vx = -abs(vx); Sound.shared.play("wall", volume: 0.4) }
+            if let i = hitBrick() { bx -= vx * dt; vx = -vx; smash(i) }
+            by += vy * dt
+            if by < r + 0.5 { by = r + 0.5; vy = abs(vy); Sound.shared.play("wall", volume: 0.4) }
+            if let i = hitBrick() { by -= vy * dt; vy = -vy; smash(i) }
+            // The paddle sends the ball off at an angle that depends on where it lands.
+            if vy > 0 && by + r >= paddleY && by + r <= paddleY + 2.5 && abs(bx - paddle) <= Self.paddleW / 2 + r * 0.8 {
+                let off = max(-1, min(1, (bx - paddle) / (Self.paddleW / 2)))
+                let s = speed
+                vx = off * s * 0.8
+                vy = -sqrt(max(s * s - vx * vx, s * s * 0.3))
+                combo = 0
+                Sound.shared.play("paddle", volume: 0.6)
+                Haptics.tap(.light, intensity: 0.5)
+            }
+            if by > height + 3 {
+                lives -= 1
+                launched = false
+                combo = 0
+                Sound.shared.play("life_lost")
+                Haptics.tap(.heavy)
+                if lives <= 0 {
+                    over = true
+                    finish(false, score)
+                }
+                return
+            }
+        }
+        // Falling hearts.
+        var keep: [Heart] = []
+        for var h in hearts {
+            h.y += 14.0 / 60
+            if h.y >= paddleY && h.y <= paddleY + 2 && abs(h.x - paddle) <= Self.paddleW / 2 + 1 {
+                lives = min(5, lives + 1)
+                Sound.shared.play("life_up")
+                continue
+            }
+            if h.y < height + 2 { keep.append(h) }
+        }
+        hearts = keep
+    }
+
+    private func hitBrick() -> Int? {
+        let ball = CGRect(x: bx - Self.radius, y: by - Self.radius, width: Self.radius * 2, height: Self.radius * 2)
+        return bricks.firstIndex { $0.rect.intersects(ball) }
+    }
+
+    private func smash(_ i: Int) {
+        bricks[i].hp -= 1
+        if bricks[i].hp > 0 {
+            Sound.shared.play("clink", volume: 0.6)
+            return
+        }
+        let b = bricks.remove(at: i)
+        combo += 1
+        score += 10 * combo
+        Sound.shared.play("brick\(min(8, combo))", volume: 0.6, gap: 0.02)
+        Haptics.tap(.light, intensity: 0.4)
+        if Int.random(in: 0..<100) < 8 {
+            hearts.append(Heart(x: b.rect.midX, y: b.rect.midY))
+        }
+        if bricks.isEmpty {
+            over = true
+            score += lives * 50
+            finish(true, score)
+        }
+    }
+}

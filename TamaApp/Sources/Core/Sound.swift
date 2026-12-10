@@ -13,6 +13,8 @@ final class Sound {
     private var buffers: [String: AVAudioPCMBuffer] = [:]
     private var nextVoice = 0
     private var lastPlayed: [String: CFTimeInterval] = [:]
+    private let musicVoice = AVAudioPlayerNode()
+    private var song: String?
     /// Silences everything for a moment (catching up on time spent away).
     var muted = false
     private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
@@ -27,6 +29,8 @@ final class Sound {
             engine.connect(voice, to: engine.mainMixerNode, format: format)
             voices.append(voice)
         }
+        engine.attach(musicVoice)
+        engine.connect(musicVoice, to: engine.mainMixerNode, format: format)
         engine.mainMixerNode.outputVolume = 0.5
         for url in Bundle.main.urls(forResourcesWithExtension: "wav", subdirectory: nil) ?? [] {
             guard let file = try? AVAudioFile(forReading: url),
@@ -52,8 +56,15 @@ final class Sound {
     func prepare() { _ = buffers.count }
 
     /// Plays a sound by name; the same one won't stack more than once every `gap` seconds.
+    /// Some sounds come in a few takes (pat, pat2, pat3): one is picked at random.
     func play(_ name: String, volume: Float = 1, gap: Double = 0.05) {
-        guard Prefs.shared.sound, !muted, let buffer = buffers[name] else { return }
+        var take = name
+        if buffers[name + "2"] != nil {
+            let n = buffers[name + "3"] != nil ? 3 : 2
+            let i = Int.random(in: 1...n)
+            if i > 1 { take = name + "\(i)" }
+        }
+        guard Prefs.shared.sound, !muted, let buffer = buffers[take] else { return }
         let now = CACurrentMediaTime()
         if let last = lastPlayed[name], now - last < gap { return }
         lastPlayed[name] = now
@@ -65,5 +76,18 @@ final class Sound {
         voice.volume = volume
         voice.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
         voice.play()
+    }
+
+    /// Plays a music loop quietly under the sounds (nil stops it). Follows Settings › Sounds.
+    func music(_ name: String?, volume: Float = 0.35) {
+        if name == song, musicVoice.isPlaying { return }
+        musicVoice.stop()
+        song = name
+        guard let name, Prefs.shared.sound, !muted, let buffer = buffers[name] else { return }
+        if !engine.isRunning { restart() }
+        guard engine.isRunning else { return }
+        musicVoice.volume = volume
+        musicVoice.scheduleBuffer(buffer, at: nil, options: [.loops], completionHandler: nil)
+        musicVoice.play()
     }
 }

@@ -25,6 +25,9 @@ struct SaveData: Codable {
     var eggsLaid: Int = 1
     /// This pet's story so far (optional so older saves still load).
     var journey: [Moment]?
+    /// Arcade: best score per game, and how far you've got in the level games.
+    var arcade: [String: Int]?
+    var levels: [String: Int]?
 }
 
 /// One line of a pet's story: "Day 3 · Grew into a teen".
@@ -459,6 +462,41 @@ final class Game {
     }
 
     static var winCoins: Int { Plus.shared.active ? 20 : 10 }
+
+    // MARK: Arcade
+
+    /// A finished arcade game: a happier, more tired, slightly lighter pet; coins for a win; the
+    /// best score kept; and in Maze and Hue, the next level.
+    @discardableResult
+    func finishArcade(_ id: String, won: Bool, score: Int) -> (coins: Int, best: Bool) {
+        guard canAct else { return (0, false) }
+        data.pet.happy = min(100, pet.happy + (won ? 30 : 12))
+        data.pet.energy = max(0, pet.energy - 8)
+        data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1)
+        var coins = 0
+        if won {
+            coins = Self.winCoins
+            data.coins += coins
+            data.gamesWon += 1
+            if id == "maze" || id == "hue" {
+                var lv = data.levels ?? [:]
+                lv[id] = (lv[id] ?? 1) + 1
+                data.levels = lv
+            }
+        }
+        var bests = data.arcade ?? [:]
+        let isBest = score > 0 && score > (bests[id] ?? 0)
+        if isBest {
+            bests[id] = score
+            data.arcade = bests
+        }
+        touched()
+        save()
+        return (coins, isBest)
+    }
+
+    func arcadeBest(_ id: String) -> Int { data.arcade?[id] ?? 0 }
+    func level(_ id: String) -> Int { data.levels?[id] ?? 1 }
 
     // MARK: Shop
 

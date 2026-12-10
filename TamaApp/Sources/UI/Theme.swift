@@ -98,6 +98,7 @@ struct PixelBar: View {
     let value: Double          // 0…100
     var fill: Color = Theme.lilac
     var segments = 10
+    var height: CGFloat = 14
 
     var body: some View {
         let lit = Int((value / 100 * Double(segments)).rounded(.up))
@@ -106,7 +107,7 @@ struct PixelBar: View {
                 Rectangle()
                     .fill(i < lit ? (lit <= 2 ? Theme.pink : fill) : Theme.paper)
                     .overlay(Rectangle().strokeBorder(Theme.ink, lineWidth: 2))
-                    .frame(height: 14)
+                    .frame(height: height)
             }
         }
         .accessibilityElement()

@@ -58,170 +58,91 @@ struct FeedSheet: View {
     }
 }
 
-/// Play: the left-or-right guessing game, or a toy from the shop.
+/// Play: the arcade. Eight little games in the same pixel style as the pet, each opening full
+/// screen; and any toys from the shop.
 struct PlaySheet: View {
     @Bindable var game: Game
     @Environment(\.dismiss) private var dismiss
-    @State private var round = 0
-    @State private var hits: [Bool] = []
-    @State private var side = 0           // -1 left, 1 right, 0 middle
-    @State private var picked: Int?
-    @State private var over = false
-    @State private var mode = 0           // 0 left or right, 1 catch
+    @State private var playing: ArcadeGame?
 
     var body: some View {
-        VStack(spacing: 16) {
-            SheetHeader(title: L.t("play")) { dismiss() }
-            if game.canPlay && round == 0 && !over {
-                HStack(spacing: 10) {
-                    modeButton(0, L.t("guess"))
-                    modeButton(1, L.t("catch_title"))
-                }
-            }
-            if !game.canPlay && !over {
+        VStack(spacing: 14) {
+            SheetHeader(title: L.t("arcade")) { dismiss() }
+            if !game.canPlay {
                 Text(game.pet.asleep ? L.t("sleeping_now") : L.t("too_tired"))
-                    .font(Theme.label(18)).padding(.top, 30)
-                Spacer()
-            } else if mode == 1 {
-                CatchGame(game: game)
-                if !game.toys.isEmpty { toys }
-                Spacer(minLength: 0)
-            } else {
-                Text(L.t("game_line", game.pet.name))
-                    .font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.75))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                arena
-                dots
-                if over { result } else { choices }
-                if !game.toys.isEmpty && !over && round == 0 { toys }
-                Spacer(minLength: 0)
+                    .font(Theme.label(15))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .retro(Theme.peach, step: 5)
+            }
+            ScrollView(showsIndicators: false) {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 16) {
+                    ForEach(ArcadeGame.allCases) { g in card(g) }
+                }
+                .padding(.horizontal, 2).padding(.vertical, 6)
+                if !game.toys.isEmpty { toys.padding(.top, 10) }
             }
         }
         .padding(20)
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
+        .fullScreenCover(item: $playing) { g in
+            ArcadeScreen(game: game, kind: g)
+        }
     }
 
-    private func modeButton(_ m: Int, _ title: String) -> some View {
-        Button {
-            Sound.shared.play("tap")
-            mode = m
+    private func card(_ g: ArcadeGame) -> some View {
+        let best = game.arcadeBest(g.rawValue)
+        return Button {
+            Sound.shared.play("select")
+            Haptics.tap(.light)
+            playing = g
         } label: {
-            Text(title).font(Theme.label(14)).frame(maxWidth: .infinity).padding(.vertical, 10)
-        }
-        .buttonStyle(ChunkyStyle(fill: mode == m ? Theme.yellow : Theme.white, radius: 12))
-    }
-
-    private var arena: some View {
-        let p = game.pet
-        return ZStack(alignment: .bottom) {
-            GridSky(cell: 20)
-            Rectangle().fill(Theme.mint).frame(height: 12).overlay(Rectangle().fill(Theme.ink).frame(height: 2), alignment: .top)
-            PetSprite(species: p.species, stage: p.stage, mood: picked == nil ? .idle : (hits.last == true ? .happy : .sad),
-                      hat: p.hat, pixel: 9, flipped: side < 0)
-                .offset(x: CGFloat(side) * 90, y: -10)
-                .animation(.easeOut(duration: 0.18), value: side)
-        }
-        .frame(height: 200)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.ink, lineWidth: Theme.border))
-    }
-
-    private var dots: some View {
-        HStack(spacing: 8) {
-            PixelText(L.t("round", min(5, round + 1)), dot: 2)
-            Spacer()
-            ForEach(0..<5, id: \.self) { i in
-                Icon(i < hits.count ? (hits[i] ? "heart" : "heart_empty") : "heart_empty", dot: 2.5)
-                    .opacity(i < hits.count ? 1 : 0.3)
-            }
-        }
-    }
-
-    private var choices: some View {
-        HStack(spacing: 14) {
-            Button { guess(-1) } label: {
-                Label(L.t("left"), systemImage: "arrowshape.left.fill").font(Theme.label(18)).frame(maxWidth: .infinity).padding(.vertical, 16)
-            }
-            .buttonStyle(ChunkyStyle(fill: Theme.lilac))
-            Button { guess(1) } label: {
-                Label(L.t("right"), systemImage: "arrowshape.right.fill").labelStyle(TrailingIcon()).font(Theme.label(18)).frame(maxWidth: .infinity).padding(.vertical, 16)
-            }
-            .buttonStyle(ChunkyStyle(fill: Theme.yellow))
-        }
-        .disabled(picked != nil)
-    }
-
-    private var result: some View {
-        let won = hits.filter { $0 }.count >= 3
-        return VStack(spacing: 12) {
-            Text(won ? L.t("win", Game.winCoins) : L.t("lose")).font(Theme.label(22))
-            HStack(spacing: 12) {
-                Button { reset() } label: {
-                    Text(L.t("again")).font(Theme.label(17)).frame(maxWidth: .infinity).padding(.vertical, 14)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top) {
+                    PixelArt(rows: g.art, colors: Art.iconColors(accent: Theme.yellow, second: Theme.sky), pixel: 4)
+                    Spacer(minLength: 0)
+                    if g.byLevel {
+                        PixelText("LV\(game.level(g.rawValue))", dot: 1.5)
+                    } else if best > 0 {
+                        PixelText("HI \(best)", dot: 1.5)
+                    }
                 }
-                .buttonStyle(ChunkyStyle(fill: Theme.white))
-                .disabled(!game.canPlay)
-                Button { dismiss() } label: {
-                    Text(L.t("done")).font(Theme.label(17)).frame(maxWidth: .infinity).padding(.vertical, 14)
-                }
-                .buttonStyle(ChunkyStyle(fill: Theme.yellow))
+                Text(g.title).font(Theme.label(16)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(g.line).font(Theme.body(11)).foregroundStyle(Theme.ink.opacity(0.7))
+                    .lineLimit(3, reservesSpace: true).multilineTextAlignment(.leading)
             }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .buttonStyle(RetroButtonStyle(fill: g.color, step: 6))
+        .disabled(!game.canPlay)
+        .opacity(game.canPlay ? 1 : 0.5)
     }
 
     private var toys: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L.t("toys")).font(Theme.label(16))
-            HStack(spacing: 12) {
-                ForEach(game.toys, id: \.self) { id in
-                    Button {
-                        game.playToy(id)
-                        dismiss()
-                    } label: {
-                        VStack(spacing: 6) {
-                            Icon(id, dot: 4).frame(height: 36)
-                            Text(L.t("item." + id)).font(Theme.label(12))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(game.toys, id: \.self) { id in
+                        Button {
+                            game.playToy(id)
+                            dismiss()
+                        } label: {
+                            VStack(spacing: 6) {
+                                Icon(id, dot: 4).frame(height: 36)
+                                Text(L.t("item." + id)).font(Theme.label(12))
+                            }
+                            .frame(width: 96).padding(.vertical, 10)
                         }
-                        .frame(width: 96).padding(.vertical, 10)
+                        .buttonStyle(RetroButtonStyle(fill: Theme.white))
                     }
-                    .buttonStyle(ChunkyStyle(fill: Theme.white))
                 }
+                .padding(.vertical, 6).padding(.horizontal, 2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func guess(_ dir: Int) {
-        picked = dir
-        let way = Bool.random() ? -1 : 1
-        Sound.shared.play("tap")
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(0.25))
-            side = way
-            let hit = way == dir
-            hits.append(hit)
-            Sound.shared.play(hit ? "yes" : "no")
-            Haptics.tap(hit ? .medium : .light)
-            try? await Task.sleep(for: .seconds(0.9))
-            side = 0
-            picked = nil
-            round += 1
-            if round >= 5 {
-                over = true
-                let score = hits.filter { $0 }.count
-                game.finishGame(score: score)
-                Sound.shared.play(score >= 3 ? "win" : "sad")
-                if score >= 3 { Haptics.notify(.success) }
-            }
-        }
-    }
-
-    private func reset() {
-        round = 0
-        hits = []
-        over = false
-        side = 0
     }
 }
 
@@ -231,51 +152,88 @@ struct TrailingIcon: LabelStyle {
     }
 }
 
-/// Walks: real steps from the phone feed into the pet.
+/// Walks: real steps from the phone feed into the pet. Shows exactly what each kind of step gives.
 struct WalkSheet: View {
     @Bindable var game: Game
     @Environment(\.dismiss) private var dismiss
     @State private var checking = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SheetHeader(title: L.t("walk_title")) { dismiss() }
-            HStack(spacing: 14) {
-                Icon("foot", dot: 6)
-                VStack(alignment: .leading, spacing: 6) {
-                    PixelText("\(game.stepsToday)", dot: 4)
-                    Text(L.t("walk_next", game.nextStepTreat)).font(Theme.label(13)).foregroundStyle(Theme.muted)
+        let steps = game.stepsToday
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                SheetHeader(title: L.t("walk_title")) { dismiss() }
+                HStack(spacing: 14) {
+                    Icon("foot", dot: 5)
+                    VStack(alignment: .leading, spacing: 6) {
+                        PixelText("\(steps)", dot: 4)
+                        Text(L.t("walk_today_label")).font(Theme.label(13)).foregroundStyle(Theme.ink.opacity(0.7))
+                    }
+                    Spacer()
+                }
+                .padding(16)
+                .chunky(Theme.mint, radius: 18)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(L.t("walk_next", game.nextStepTreat)).font(Theme.label(14))
+                        Spacer()
+                        Text("\(steps % 2000)/2000").font(Theme.label(12)).foregroundStyle(Theme.muted)
+                    }
+                    PixelBar(value: Double(steps % 2000) / 20, fill: Theme.mint, segments: 10)
+                }
+                Text(L.t("walk_how")).font(Theme.label(17))
+                VStack(spacing: 0) {
+                    reward("coin", L.t("walk_r1_t"), L.t("walk_r1_b"), L.t("walk_r1_s", min(steps, 15_000) / 100), done: steps >= 15_000)
+                    Divider()
+                    reward("heart", L.t("walk_r2_t"), L.t("walk_r2_b"), L.t("walk_r2_s", steps / 2000), done: false)
+                    Divider()
+                    reward("star", L.t("walk_r3_t"), L.t("walk_r3_b"), steps >= 10_000 ? L.t("walk_done") : L.t("walk_left", 10_000 - steps), done: steps >= 10_000)
+                    Divider()
+                    reward("friends", L.t("walk_r4_t"), L.t("walk_r4_b"), nil, done: false)
+                }
+                .padding(.horizontal, 14)
+                .chunky(Theme.white, radius: 16)
+                Text(L.t("walk_note")).font(Theme.body(12)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if Steps.denied {
+                    Text(L.t("walk_none")).font(Theme.body(13)).foregroundStyle(Theme.ink)
+                        .padding(12).chunky(Theme.pink, radius: 12, shadow: 3)
+                } else if !Steps.allowed {
+                    Button {
+                        checking = true
+                        Task {
+                            Prefs.shared.stepsAsked = true
+                            await game.updateSteps()
+                            checking = false
+                        }
+                    } label: {
+                        Text(L.t("walk_allow")).font(Theme.label(17)).frame(maxWidth: .infinity).padding(.vertical, 15)
+                    }
+                    .buttonStyle(ChunkyStyle(fill: Theme.yellow))
+                    .disabled(checking)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .chunky(Theme.mint, radius: 18)
-            PixelBar(value: Double(game.stepsToday % 2000) / 20, fill: Theme.mint, segments: 10)
-            Text(L.t("walk_line", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name))
-                .font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.8))
-                .fixedSize(horizontal: false, vertical: true)
-            if Steps.denied {
-                Text(L.t("walk_none")).font(Theme.body(13)).foregroundStyle(Theme.ink)
-                    .padding(12).chunky(Theme.pink, radius: 12, shadow: 3)
-            } else if !Steps.allowed {
-                Button {
-                    checking = true
-                    Task {
-                        Prefs.shared.stepsAsked = true
-                        await game.updateSteps()
-                        checking = false
-                    }
-                } label: {
-                    Text(L.t("walk_allow")).font(Theme.label(17)).frame(maxWidth: .infinity).padding(.vertical, 15)
+            .padding(20)
+        }
+        .foregroundStyle(Theme.ink)
+        .presentationDetents([.large])
+        .task { if Steps.allowed { await game.updateSteps() } }
+    }
+
+    private func reward(_ icon: String, _ title: String, _ body: String, _ status: String?, done: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Icon(icon, dot: 3).frame(width: 30)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(Theme.label(15))
+                Text(body).font(Theme.body(13)).foregroundStyle(Theme.ink.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
+                if let status {
+                    Text(status).font(Theme.label(12)).foregroundStyle(done ? Theme.ink : Theme.muted)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Capsule().fill(done ? Theme.mint : Theme.paper))
                 }
-                .buttonStyle(ChunkyStyle(fill: Theme.yellow))
-                .disabled(checking)
             }
             Spacer(minLength: 0)
         }
-        .padding(20)
-        .foregroundStyle(Theme.ink)
-        .presentationDetents([.medium, .large])
-        .task { if Steps.allowed { await game.updateSteps() } }
+        .padding(.vertical, 12)
     }
 }

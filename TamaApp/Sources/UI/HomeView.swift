@@ -14,20 +14,18 @@ struct HomeView: View {
     var body: some View {
         GeometryReader { geo in
             let width = min(geo.size.width - 32, 520)
-            let pixel = max(7, ((width - 28) * 0.43 / 14).rounded(.down))
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 18) {
-                    topBar
-                    screen(width: width, pixel: pixel)
-                    actions
-                    care
-                    stats
-                    Color.clear.frame(height: 20)
-                }
-                .frame(width: width)
-                .padding(.top, 8)
-                .frame(maxWidth: .infinity)
+            let tight = geo.size.height < 640
+            VStack(spacing: tight ? 8 : 12) {
+                topBar
+                screen(width: width)
+                    .frame(maxHeight: .infinity)
+                actions(tight: tight)
+                care(tight: tight)
             }
+            .frame(width: width)
+            .padding(.top, 6)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(background.ignoresSafeArea())
         .sheet(item: $sheet) { s in
@@ -83,17 +81,24 @@ struct HomeView: View {
 
     // MARK: The screen
 
-    private func screen(width: CGFloat, pixel: CGFloat) -> some View {
+    /// The pet's window. It takes whatever height is left, and the pixel size follows
+    /// both the width and that height, so the whole home fits one screen.
+    private func screen(width: CGFloat) -> some View {
         let p = game.pet
-        return VStack(alignment: .leading, spacing: 12) {
-            PetStage(game: game, pixel: pixel)
-                .frame(height: pixel * 16 + pixel * 3)
+        let byWidth = max(5, ((width - 28) * 0.43 / 14).rounded(.down))
+        return VStack(alignment: .leading, spacing: 10) {
+            GeometryReader { g in
+                let pixel = max(4, min(byWidth, (g.size.height / 19).rounded(.down)))
+                PetStage(game: game, pixel: pixel)
+                    .frame(width: g.size.width, height: g.size.height)
+            }
+            .frame(minHeight: 120)
             HStack(alignment: .center, spacing: 8) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 5) {
                     if p.stage == .egg {
-                        Text(L.t("st.egg")).font(Theme.label(24))
+                        Text(L.t("st.egg")).font(Theme.label(22))
                     } else {
-                        Text(p.name).font(Theme.label(24)).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(p.name).font(Theme.label(22)).lineLimit(1).minimumScaleFactor(0.6)
                     }
                     HStack(spacing: 6) {
                         if p.stage != .egg {
@@ -104,14 +109,14 @@ struct HomeView: View {
                 }
                 Spacer(minLength: 0)
                 Button { sheet = .friends } label: {
-                    Icon("friends", dot: 2.5).frame(width: 46, height: 46)
+                    Icon("friends", dot: 2.5).frame(width: 44, height: 44)
                 }
                 .buttonStyle(ChunkyStyle(fill: Theme.mint, radius: 12))
                 .accessibilityLabel(L.t("friends"))
             }
             .foregroundStyle(Theme.ink)
         }
-        .padding(14)
+        .padding(12)
         .chunky(Theme.white, radius: 20)
     }
 
@@ -125,17 +130,17 @@ struct HomeView: View {
 
     // MARK: Buttons
 
-    private var actions: some View {
+    private func actions(tight: Bool) -> some View {
         let p = game.pet
         let off = p.stage == .egg || !p.alive
-        return VStack(spacing: 12) {
-            HStack(spacing: 12) {
+        return VStack(spacing: tight ? 8 : 10) {
+            HStack(spacing: 10) {
                 action("onigiri", "feed", Theme.yellow, off) { sheet = .feed }
                 action("ball", "play", Theme.lilac, off) { sheet = .play }
                 action("sparkle", "wash", Theme.mint, off) { game.clean() }
                 action("bulb", "light", p.lightsOff ? Theme.night : Theme.white, off) { game.toggleLight() }
             }
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 action("pill", "medicine", Theme.pink, off) { game.medicine() }
                 action("bang", "scold", Theme.white, off) { game.scold() }
                 action("foot", "walk", Theme.mint, false) { sheet = .walk }
@@ -150,13 +155,13 @@ struct HomeView: View {
             Haptics.tap(.light)
             run()
         } label: {
-            VStack(spacing: 6) {
-                Icon(icon, dot: 3).frame(height: 30)
+            VStack(spacing: 4) {
+                Icon(icon, dot: 2.5).frame(height: 26)
                 Text(L.t(key)).font(Theme.label(12)).lineLimit(1).minimumScaleFactor(0.7)
                     .foregroundStyle(fill == Theme.night ? Theme.white : Theme.ink)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+            .padding(.vertical, 8)
         }
         .buttonStyle(ChunkyStyle(fill: fill, radius: 14))
         .disabled(disabled)
@@ -165,55 +170,53 @@ struct HomeView: View {
 
     // MARK: Care bars
 
-    private var care: some View {
+    /// Six short bars in two columns, with weight, age and steps on the header line.
+    private func care(tight: Bool) -> some View {
         let p = game.pet
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                PixelText(L.t("care"), dot: 2.5)
-                Spacer()
-                if p.careMistakes > 0 {
-                    Text("\(L.t("mistakes")) \(p.careMistakes)").font(Theme.label(12)).foregroundStyle(Theme.muted)
+        return VStack(alignment: .leading, spacing: tight ? 6 : 8) {
+            HStack(spacing: 10) {
+                PixelText(L.t("care"), dot: 2)
+                Spacer(minLength: 4)
+                stat("\(p.weight)G", L.t("weight"))
+                stat("\(Int(p.ageDays(game.simNow)))", L.t("age"))
+                stat("\(game.stepsToday)", L.t("steps"))
+            }
+            HStack(alignment: .top, spacing: 14) {
+                VStack(spacing: tight ? 5 : 7) {
+                    bar("hunger", p.hunger, Theme.yellow)
+                    bar("happy", p.happy, Theme.pink)
+                    bar("energy", p.energy, Theme.lilac)
+                }
+                VStack(spacing: tight ? 5 : 7) {
+                    bar("clean", p.hygiene, Theme.mint)
+                    bar("health", p.health, Theme.peach)
+                    bar("discipline", p.discipline, Theme.sky)
                 }
             }
-            bar("hunger", p.hunger, Theme.yellow)
-            bar("happy", p.happy, Theme.pink)
-            bar("energy", p.energy, Theme.lilac)
-            bar("clean", p.hygiene, Theme.mint)
-            bar("health", p.health, Theme.peach)
-            bar("discipline", p.discipline, Theme.sky)
+            if p.careMistakes > 0 {
+                Text("\(L.t("mistakes")) \(p.careMistakes)").font(Theme.label(11)).foregroundStyle(Theme.muted)
+            }
         }
-        .padding(16)
-        .chunky(Theme.white, radius: 20)
+        .padding(12)
+        .chunky(Theme.white, radius: 18)
         .opacity(p.stage == .egg ? 0.5 : 1)
     }
 
     private func bar(_ key: String, _ value: Double, _ color: Color) -> some View {
-        HStack(spacing: 10) {
-            Text(L.t(key)).font(Theme.label(13)).frame(width: 92, alignment: .leading).lineLimit(1).minimumScaleFactor(0.7)
-            PixelBar(value: value, fill: color)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(L.t(key)).font(Theme.label(11)).lineLimit(1).minimumScaleFactor(0.7)
+            PixelBar(value: value, fill: color, segments: 8, height: 10)
         }
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: Stats
-
-    private var stats: some View {
-        let p = game.pet
-        return HStack(spacing: 10) {
-            stat("\(p.weight)G", L.t("weight"))
-            stat("\(Int(p.ageDays(game.simNow)))", L.t("age"))
-            stat("\(game.stepsToday)", L.t("steps"))
-        }
-    }
-
     private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 6) {
-            PixelText(value, dot: 2.5)
-            Text(label).font(Theme.label(11)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+        HStack(spacing: 4) {
+            Text(value).font(Theme.label(12)).foregroundStyle(Theme.ink)
+            Text(label).font(Theme.label(10)).foregroundStyle(Theme.muted)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .chunky(Theme.white, radius: 14)
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Sheets

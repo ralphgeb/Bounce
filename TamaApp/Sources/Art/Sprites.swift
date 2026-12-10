@@ -382,6 +382,18 @@ enum SpriteData {
         ],
     ]
 
+    /// Seen from above, facing up (for the games).
+    static let tops: [String: [String]] = [
+        "cat": ["..............", "..k........k..", "..kk......kk..", "..kpk.kk.kpk..", "..kpkkbbkkpk..", "...kbbaabbk...", "..kbbbbbbbbk..", "..kbbabbabbk..", "..kbbbbbbbbk..", "..kbbbaabbbk..", "..kbbbbbbbsk..", "...kbbbbbsk...", "....kkbskk....", "......kk......"],
+        "rabbit": ["...kkk..kkk...", "...kpk..kpk...", "...kpk..kpk...", "...kpkkkkpk...", "...kkkbbkkk...", "...kbbbbbbk...", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbsk..", "...kbbbbbsk...", "....kkbskk....", "......kk......"],
+        "dog": ["..............", "..............", "..............", "......kk......", "....kkbbkk....", "kkkkbbbbbbkkkk", "kssbbbbbbbbssk", "kssbbbbbbbbssk", "kssbbbbbbbbssk", "kkkbbbbbbbbkkk", "..kbbbbbbbsk..", "...kbbbbbsk...", "....kkbskk....", "......kk......"],
+        "bear": ["..............", "..............", "..kk......kk..", ".kpbk.kk.kbpk.", ".kb.kkbbkk.bk.", "...kbbbbbbk...", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbsk..", "...kbbbbbsk...", "....kkbskk....", "......kk......"],
+        "chick": ["..............", "......kk......", ".....kaak.....", "......kk......", "....kkbbkk....", "...kbbbbbbk...", "..kbbbkbbbbk..", "..kbbkbkbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbsk..", "...kbbbbbsk...", "....kkbskk....", "......kk......"],
+        "fox": ["..............", "..k........k..", "..kk......kk..", "..kwk.kk.kwk..", "..kwkkwwkkwk..", "...kbbbbbbk...", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbsk..", "...kbbbbbsk...", "....kkbskk....", "......kk......"],
+        "penguin": ["..............", "......kk......", ".....kaak.....", "......kk......", "....kwwwwk....", "...kbbbbbbk...", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbbk..", "..kbbbbbbbsk..", "...kbbbbbsk...", "....kkbskk....", "......kk......"],
+        "unicorn": ["......ak......", "..k...aa...k..", "..kk..aa..kk..", "..kpk.aa.kpk..", "..kpkkbbkkpk..", "...kbbbmbbk...", "..kbbbmbbbbk..", "..kbbbbmbbbk..", "..kbbbmbbbbk..", "..kbbbbmbbbk..", "..kbbbmbbbsk..", "...kbbbbbsk...", "....kkbskk....", "......kk......"],
+    ]
+
     /// Small things: food, poop, hearts, the egg, the ghost, hats…
     static let icons: [String: [String]] = [
         "egg": ["...kkkk...", "..kwwwwk..", ".kwwawwwk.", ".kwwwwmwk.", "kwawwwwwwk", "kwwwwwawwk", "kwwmwwwwwk", "kwwwwwmwwk", ".kwwawwwk.", ".kkwwwwkk.", "...kkkk..."],
@@ -394,6 +406,7 @@ enum SpriteData {
         "cake": ["...a....", "...k....", ".kkkkkk.", "kppppppk", "kwwwwwwk", "kppppppk", "kwwwwwwk", "kkkkkkkk"],
         "pill": ["....kkk.", "...kpppk", "..kpppwk", ".kwkppk.", "kwwwkk..", "kwwwk...", ".kkk...."],
         "z": ["kkkk", "...k", "..k.", ".k..", "kkkk"],
+        "rock": ["........", "..kkkk..", ".kwggsk.", "kwgggssk", "kggggssk", "kgggsssk", "kgsssssk", "kkkkkkkk"],
         "skull": [".kkkkk.", "kwwwwwk", "kwkwkwk", "kwwwwwk", ".kwkwk.", ".kkkkk."],
         "note": ["...kk", "...kk", "...k.", "...k.", ".kkk.", "kkkk.", ".kk.."],
         "sparkle": ["...k...", "...a...", ".kaaak.", "kaawaak", ".kaaak.", "...a...", "...k..."],
