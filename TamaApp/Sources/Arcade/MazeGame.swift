@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// A maze of brick walls, seen from above. Your pet (its head from above: a round face and its
-/// ears) has to find the star before time runs out. It's dark: you see a few squares around you,
-/// with a dithered edge, and the paths you've walked stay faintly on the map. Swipe or use the
-/// pad: the pet slides until a wall or a turning. Every level is a bit bigger.
+/// ears) has to find the star before time runs out. It's pitch dark: your pet carries a torch, so
+/// you only see a beam ahead of it (and the squares right beside it), and the light stops at
+/// walls. Squares you've walked stay faintly on the map. Swipe or use the pad: the pet slides
+/// until a wall or a turning. Every level is a bit bigger.
 struct MazeGame: View {
     let pet: Pet
     let level: Int
@@ -91,10 +92,47 @@ struct MazeGame: View {
         let g = Grid.make(level: level)
         _maze = State(initialValue: g)
         _pos = State(initialValue: g.start)
-        _left = State(initialValue: Double(40 + level * 8))
+        _left = State(initialValue: Double(50 + level * 9))
     }
 
-    private var light: Double { 3.2 }
+    /// How far the torch reaches.
+    private static let reach = 5
+
+    /// What the torch lights: 1 is bright, less is the dim end of the beam or the glow beside the
+    /// pet. A square is lit only if a straight line to it from the pet doesn't pass a wall.
+    private func lit() -> [Int: Double] {
+        var out: [Int: Double] = [pos.y * maze.w + pos.x: 1]
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let x = pos.x + dx, y = pos.y + dy
+            if x >= 0, y >= 0, x < maze.w, y < maze.h { out[y * maze.w + x] = 0.55 }
+        }
+        let (fx, fy) = delta(facing)
+        for f in 1...Self.reach {
+            let spread = f / 2
+            for sd in -spread...spread {
+                let x = pos.x + fx * f + (fy != 0 ? sd : 0)
+                let y = pos.y + fy * f + (fx != 0 ? sd : 0)
+                guard x >= 0, y >= 0, x < maze.w, y < maze.h, clear(to: x, y) else { continue }
+                let b = f >= Self.reach ? 0.5 : (f == Self.reach - 1 || abs(sd) == spread && spread > 0 ? 0.8 : 1)
+                out[y * maze.w + x] = max(out[y * maze.w + x] ?? 0, b)
+            }
+        }
+        return out
+    }
+
+    /// Whether light gets from the pet to a square without crossing a wall on the way.
+    private func clear(to x: Int, _ y: Int) -> Bool {
+        let steps = max(abs(x - pos.x), abs(y - pos.y)) * 3
+        guard steps > 0 else { return true }
+        for i in 1..<steps {
+            let t = Double(i) / Double(steps)
+            let cx = Int((Double(pos.x) + 0.5 + Double(x - pos.x) * t).rounded(.down))
+            let cy = Int((Double(pos.y) + 0.5 + Double(y - pos.y) * t).rounded(.down))
+            if cx == x && cy == y { break }
+            if maze.isWall(cx, cy) { return false }
+        }
+        return true
+    }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -143,20 +181,18 @@ struct MazeGame: View {
         let colors = Art.colors(pet.species, form: pet.form)
         let star = Art.icon("star")
         let px = t / 14
+        let light = lit()
         return Canvas { ctx, _ in
             for y in 0..<maze.h {
                 for x in 0..<maze.w {
                     let r = CGRect(x: CGFloat(x) * t, y: CGFloat(y) * t, width: t + 0.5, height: t + 0.5)
-                    let d = hypot(Double(x - pos.x), Double(y - pos.y))
-                    let lit = d <= light
-                    let edge = !lit && d <= light + 1.2
+                    let b = light[y * maze.w + x] ?? 0
+                    let edge = b > 0 && b < 0.7
                     let known = seen.contains(y * maze.w + x)
-                    if !lit && !edge && !known {
-                        ctx.fill(Path(r), with: .color(dark))
-                        continue
-                    }
+                    ctx.fill(Path(r), with: .color(dark))
+                    if b == 0 && !known { continue }
                     var c = ctx
-                    if !lit && !edge { c.opacity = 0.35 }
+                    c.opacity = b > 0 ? max(0.75, b) : 0.22
                     if maze.isWall(x, y) {
                         c.fill(Path(r), with: .color(wallColor))
                         // Bricks: a mortar line across the middle and offset joints.
@@ -184,9 +220,9 @@ struct MazeGame: View {
                     }
                 }
             }
-            // The star, when you can see it.
+            // The star, only when the torch is on it.
             let e = maze.exit
-            if hypot(Double(e.x - pos.x), Double(e.y - pos.y)) <= light + 1 || seen.contains(e.y * maze.w + e.x) {
+            if light[e.y * maze.w + e.x] != nil {
                 let sp = t / 9
                 let o = CGPoint(x: CGFloat(e.x) * t + (t - 8 * sp) / 2, y: CGFloat(e.y) * t + (t - 8 * sp) / 2 - (twinkle ? sp : 0))
                 ctx.pixels(star, Art.iconColors(accent: Theme.yellow), at: o, pixel: sp)
@@ -227,6 +263,7 @@ struct MazeGame: View {
         if sliding { queued = w; return }
         let (dx, dy) = delta(w)
         guard !maze.isWall(pos.x + dx, pos.y + dy) else {
+            facing = w          // turns to shine the torch that way
             Sound.shared.play("nope", volume: 0.4, gap: 0.12)
             Haptics.tap(.light, intensity: 0.4)
             return
@@ -261,13 +298,8 @@ struct MazeGame: View {
         }
     }
 
-    /// Remembers the floor near the pet, so walked paths stay on the map.
+    /// Remembers the squares walked on, so your path stays faintly on the map.
     private func look() {
-        let r = Int(light.rounded(.down))
-        for y in (pos.y - r)...(pos.y + r) {
-            for x in (pos.x - r)...(pos.x + r) where x >= 0 && y >= 0 && x < maze.w && y < maze.h {
-                if hypot(Double(x - pos.x), Double(y - pos.y)) <= light { seen.insert(y * maze.w + x) }
-            }
-        }
+        seen.insert(pos.y * maze.w + pos.x)
     }
 }

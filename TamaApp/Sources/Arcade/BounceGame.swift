@@ -2,13 +2,17 @@ import SwiftUI
 
 /// Bounce: a brick breaker where the ball is your pet, rolled up (its head from above). Drag to
 /// move the paddle, tap to launch. The bricks are little pixel blocks with faces; silver ones take
-/// two hits, heart bricks drop an extra life, coin bricks are worth a lot. Every brick in a row
-/// without touching the paddle climbs the scale.
+/// two hits, and coin bricks drop real coins into your purse. Two lives, no extras. Every brick in
+/// a row without touching the paddle climbs the scale.
 struct BounceGame: View {
     let pet: Pet
     let finish: (Bool, Int) -> Void
+    /// Coins picked up from coin bricks (yours whether you win or not).
+    var picked: (Int) -> Void = { _ in }
 
-    private enum Kind { case plain, silver, heart, coin }
+    static let coinsPerBrick = 2
+
+    private enum Kind { case plain, silver, coin }
 
     private struct Brick: Identifiable {
         let id: Int
@@ -42,10 +46,12 @@ struct BounceGame: View {
     ]
     private static let silver = (Color(hex: 0xD9D6E8), Color(hex: 0xF5F3FC), Color(hex: 0xA9A5C2))
 
-    private struct Heart: Identifiable {
+    /// A coin from a coin brick, popping up and fading.
+    private struct Pop: Identifiable {
         let id = UUID()
         var x: Double
         var y: Double
+        var life = 1.0
     }
 
     private static let width = 48.0
@@ -53,14 +59,15 @@ struct BounceGame: View {
     private static let paddleW = 10.0
 
     @State private var bricks: [Brick] = Self.wall()
-    @State private var hearts: [Heart] = []
+    @State private var pops: [Pop] = []
+    @State private var got = 0
     @State private var bits: [Bit] = []
     @State private var bx = 24.0
     @State private var by = 40.0
     @State private var vx = 0.0
     @State private var vy = 0.0
     @State private var paddle = 24.0
-    @State private var lives = 3
+    @State private var lives = 2
     @State private var score = 0
     @State private var combo = 0
     @State private var launched = false
@@ -70,14 +77,14 @@ struct BounceGame: View {
     @State private var spin = 0.0
     private let timer = Timer.publish(every: 1.0 / 60, on: .main, in: .common).autoconnect()
 
-    /// The wall: a silver top row, then a rainbow, with heart and coin bricks dotted in.
+    /// The wall: a silver top row, then a rainbow, with coin bricks dotted in.
     private static func wall() -> [Brick] {
         let layout = [
             "SSSSSS",
             "0C0000",
-            "1H11C1",
-            "222222",
-            "3C33H3",
+            "1C1111",
+            "2222C2",
+            "3C3333",
             "444444",
             "55C555",
         ]
@@ -87,7 +94,6 @@ struct BounceGame: View {
                 let id = row * 6 + col
                 switch ch {
                 case "S": out.append(Brick(id: id, col: col, row: row, hp: 2, kind: .silver, tint: 0))
-                case "H": out.append(Brick(id: id, col: col, row: row, hp: 1, kind: .heart, tint: 0))
                 case "C": out.append(Brick(id: id, col: col, row: row, hp: 1, kind: .coin, tint: 2))
                 default: out.append(Brick(id: id, col: col, row: row, hp: 1, kind: .plain, tint: (Int(String(ch)) ?? 0) % 6))
                 }
@@ -104,7 +110,11 @@ struct BounceGame: View {
             HStack(spacing: 6) {
                 HudText("SCORE \(score)", dot: 3)
                 Spacer()
-                ForEach(0..<lives, id: \.self) { _ in Icon("heart", dot: 2.5) }
+                HStack(spacing: 4) {
+                    Icon("coin", dot: 2)
+                    HudText("+\(got)", dot: 2, color: Theme.yellow)
+                }
+                ForEach(0..<2, id: \.self) { i in Icon(i < lives ? "heart" : "heart_empty", dot: 2.5) }
             }
             GeometryReader { geo in
                 let u = geo.size.width / Self.width
@@ -133,7 +143,7 @@ struct BounceGame: View {
         let colors = Art.iconColors()
         let top = Art.top(pet.species)
         let petColors = Art.colors(pet.species, form: pet.form)
-        let heart = Art.icon("heart")
+        let coin = Art.icon("coin")
         return Canvas { ctx, size in
             // The pet's sky, with its grid.
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.sky))
@@ -151,8 +161,10 @@ struct BounceGame: View {
                 c.fill(Path(CGRect(x: ((bit.x * u) / p).rounded() * p, y: ((bit.y * u) / p).rounded() * p, width: p, height: p)),
                        with: .color(bit.color))
             }
-            for h in hearts {
-                ctx.pixels(heart, colors, at: CGPoint(x: (h.x - 2) * u, y: (h.y - 2) * u), pixel: u * 0.55)
+            for c in pops {
+                var pc = ctx
+                pc.opacity = min(1, c.life * 2)
+                pc.pixels(coin, colors, at: CGPoint(x: (c.x - 2.2) * u, y: (c.y - 2.2) * u), pixel: u * 0.55)
             }
             // The paddle: a pixel bar like the bricks, yellow with a shine.
             Self.drawPaddle(ctx, at: CGPoint(x: (paddle - Self.paddleW / 2) * u, y: paddleY * u), p: p,
@@ -180,7 +192,6 @@ struct BounceGame: View {
         let set: (Color, Color, Color)
         switch b.kind {
         case .silver: set = silver
-        case .heart: set = (.white, .white, Color(hex: 0xE8E2F0))
         case .coin: set = tints[2]
         case .plain: set = tints[b.tint]
         }
@@ -202,11 +213,6 @@ struct BounceGame: View {
         case .silver:
             px(3, 3, 1, 1, dark); px(10, 3, 1, 1, dark); px(3, 4, 1, 1, light); px(10, 4, 1, 1, light)
             if b.hp == 1 { px(6, 1, 1, 2, ink); px(7, 3, 1, 1, ink); px(6, 4, 1, 1, ink); px(7, 5, 1, 1, ink) }
-        case .heart:
-            let pink = Color(hex: 0xEE6B8E)
-            px(4, 2, 2, 1, pink); px(8, 2, 2, 1, pink)
-            px(4, 3, 6, 1, pink); px(5, 4, 4, 1, pink); px(6, 5, 2, 1, pink)
-            px(4, 2, 1, 1, .white)
         case .coin:
             let ring = Color(hex: 0xC98E00)
             px(5, 2, 4, 1, ring); px(4, 3, 1, 2, ring); px(9, 3, 1, 2, ring); px(5, 5, 4, 1, ring)
@@ -290,18 +296,13 @@ struct BounceGame: View {
             b.life -= 1.0 / 60
             return b.life > 0 ? b : nil
         }
-        // Falling hearts.
-        var keep: [Heart] = []
-        for var h in hearts {
-            h.y += 14.0 / 60
-            if h.y >= paddleY && h.y <= paddleY + 2 && abs(h.x - paddle) <= Self.paddleW / 2 + 1 {
-                lives = min(5, lives + 1)
-                Sound.shared.play("life_up")
-                continue
-            }
-            if h.y < height + 2 { keep.append(h) }
+        // Coins popping up out of coin bricks.
+        pops = pops.compactMap { c in
+            var c = c
+            c.y -= 9.0 / 60
+            c.life -= 1.0 / 60
+            return c.life > 0 ? c : nil
         }
-        hearts = keep
     }
 
     private func hitBrick() -> Int? {
@@ -322,17 +323,17 @@ struct BounceGame: View {
         Haptics.tap(.light, intensity: 0.4)
         let color: Color
         switch b.kind {
-        case .heart:
-            hearts.append(Heart(x: b.rect.midX, y: b.rect.midY))
-            color = Theme.pink
         case .coin:
             score += 50
-            Sound.shared.play("coin", volume: 0.5)
+            got += Self.coinsPerBrick
+            picked(Self.coinsPerBrick)
+            pops.append(Pop(x: b.rect.midX, y: b.rect.midY))
+            Sound.shared.play("coin", volume: 0.6)
+            Haptics.tap(.medium)
             color = Theme.yellow
         case .silver: color = Self.silver.0
         case .plain:
             color = Self.tints[b.tint].0
-            if Int.random(in: 0..<100) < 4 { hearts.append(Heart(x: b.rect.midX, y: b.rect.midY)) }
         }
         for k in 0..<7 {
             let a = Double(k) / 7 * 2 * .pi

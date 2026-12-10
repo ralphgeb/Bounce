@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   shots:
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 40
     defaults:
       run:
@@ -56,7 +56,7 @@ jobs:
           app=$(ls -d build/Build/Products/Debug-iphonesimulator/Tama.app)
           xcrun simctl install "$UDID" "$app"
           mkdir -p shots
-          for scene in egg baby child teen adult senior night dirty sick hatch evolve death visit tutorial feed play shop album friends settings walk unicorn ja g_guess g_catcher g_maze g_bounce g_match g_hue g_memory g_hop h_bounce h_memory h_hue coins tut5 tut8; do
+          for scene in adult night dirty play shop hats coins album walk settings tutorial tut8 ja g_guess g_catcher g_maze g_bounce g_match g_stack g_memory g_hop h_stack h_bounce h_maze e_bounce x_maze widget widget_night; do
             xcrun simctl terminate "$UDID" com.ralphgeb.bounce 2>/dev/null || true
             xcrun simctl launch "$UDID" com.ralphgeb.bounce -demo "$scene" >/dev/null
             sleep 6

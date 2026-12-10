@@ -512,6 +512,24 @@ ICONS = {
     "hat_cap": [
         "..kkkk..", ".kaaaak.", "kaaaaaak", "kkkkkkkkkk",
     ],
+    "bolt": ["....kkk", "...kyyk", "..kyyk.", ".kyyyyk", "kkkyyk.", "..kyk..", ".kyk...", ".kk...."],
+    "drink": ["..kkk..", "..kwk..", ".kmmmk.", "kmwmmmk", "kmwmmmk", "kwwwwwk", "kmmmmmk", "kmmmmmk", "kkkkkkk"],
+    "clover": ["..kk.kk.", ".keekeek", ".keeeeek", "..keeek.", ".keeeeek", ".keekeek", "..kkkkk.", "..k.....", ".k......"],
+    "drum": ["k.....k", ".k...k.", "kkkkkkk", "kwwwwwk", "krrrrrk", "krwrwrk", "krrrrrk", "kkkkkkk"],
+    "balloon": ["..kkk..", ".krrrk.", "krwrrrk", "krrrrrk", "krrrrrk", ".krrrk.", "..kkk..", "...k...", "..k....", "...k..."],
+    "hat_santa": ["....kk.", "...kwwk", "..krrk.", ".krrrk.", "krrrrrk", "kwwwwwk", "kkkkkkk"],
+    "hat_pirate": ["...kk...", ".kkkkkk.", "kkkwwkkk", "kkkwwkkk", "kkkkkkkk"],
+    "hat_cowboy": ["...kkkk...", "..knnnnk..", "..knnnnk..", "..kaaaak..", "kknnnnnnkk", ".kkkkkkkk."],
+    "hat_halo": [".kkkkk.", "ka...ak", ".kkkkk."],
+    "hat_propeller": ["rr.k.ee", "..kkk..", ".kmamk.", "kmmammk", "kkkkkkk"],
+    "hat_tophat": [".kkkkk.", ".kkkkk.", ".kkkkk.", ".krrrk.", "kkkkkkk"],
+    "hat_viking": ["k.......k", "kwk...kwk", ".kwkkkwk.", "..kgggk..", ".kgggggk.", "kkkkkkkkk"],
+    "hat_bunny": ["kk...kk", "kwk.kwk", "kpk.kpk", "kpk.kpk", "kwkkkwk", "kkkkkkk"],
+    "hat_sunhat": ["...kkk...", "..kyyyk..", "..krrrk..", "kkyyyyykk", "kkkkkkkkk"],
+    "hat_wizard": ["....k...", "...kmk..", "...kmmk.", "..kmamk.", "..kmmmk.", ".kmmmmmk", "kkkkkkkkk"],
+    "hat_sprout": ["..ke", ".kek", "kek.", ".k.."],
+    "hat_mushroom": ["..kkkk..", ".krwrrk.", "krrrrwrk", "kwrrrrrk", "kkkkkkkk"],
+    "hat_beret": ["...k....", ".krrrrk.", "krrrrrrk", "kkkkkkkk"],
 }
 
 # Preview colours (the app uses its own palette per species).

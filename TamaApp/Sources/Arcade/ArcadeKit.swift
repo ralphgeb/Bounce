@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The arcade games.
 enum ArcadeGame: String, CaseIterable, Identifiable {
-    case guess, catcher, maze, bounce, match, hue, memory, hop
+    case guess, catcher, maze, bounce, match, stack, memory, hop
     var id: String { rawValue }
 
     @MainActor var title: String { L.t("g." + rawValue) }
@@ -20,7 +20,7 @@ enum ArcadeGame: String, CaseIterable, Identifiable {
         case .maze: return Theme.mint
         case .bounce: return Theme.pink
         case .match: return Theme.peach
-        case .hue: return Theme.sky
+        case .stack: return Theme.sky
         case .memory: return Theme.lavender
         case .hop: return Color(hex: 0xB8E986)
         }
@@ -30,13 +30,25 @@ enum ArcadeGame: String, CaseIterable, Identifiable {
     var song: String {
         switch self {
         case .maze: return "loop_maze"
-        case .match, .hue, .memory: return "loop_calm"
+        case .match, .memory: return "loop_calm"
+        case .stack: return "loop_arcade"
         default: return "loop_arcade"
         }
     }
 
     /// Whether the best is a level reached rather than a score.
-    var byLevel: Bool { self == .maze || self == .hue }
+    var byLevel: Bool { self == .maze }
+
+    /// Coins for a win. Playing costs half of it (and one energy box).
+    var prize: Int {
+        switch self {
+        case .guess: return 10
+        case .match, .memory, .stack: return 30
+        default: return 20
+        }
+    }
+
+    var fee: Int { prize / 2 }
 
     /// The little picture on the game's card (10 × 10, icon colours).
     var art: [String] { ArcadeArt.cards[rawValue] ?? [] }
@@ -260,6 +272,9 @@ struct ArcadeScreen: View {
     @State private var result: ArcadeResult?
     @State private var round = 0
     @State private var howTo = false
+    /// Paid for this round (the fee and an energy box), and coins picked up during it.
+    @State private var paid = false
+    @State private var picked = 0
 
     var body: some View {
         ZStack {
@@ -272,7 +287,14 @@ struct ArcadeScreen: View {
                         Sound.shared.play("select")
                         HowToCard.markSeen(kind)
                         withAnimation(.snappy) { howTo = false }
-                        round += 1
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+                } else if !paid {
+                    EntryCard(game: game, kind: kind, pay: pay) {
+                        Game.shared.requestedShopTab = 3
+                        Game.shared.requestedSheet = .shop
+                        dismiss()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.scale(scale: 0.9).combined(with: .opacity))
@@ -297,6 +319,11 @@ struct ArcadeScreen: View {
         .onAppear {
             Sound.shared.music(kind.song)
             if !HowToCard.seen(kind) { howTo = true }
+            if game.demoAutoPay && !howTo {
+                game.addCoins(kind.fee)
+                game.addBoxes(1)
+                pay()
+            }
         }
         .onDisappear { Sound.shared.music(nil) }
         .onChange(of: result) { _, r in
@@ -319,7 +346,7 @@ struct ArcadeScreen: View {
             Button {
                 Sound.shared.play("tap", volume: 0.6)
                 withAnimation(.snappy) { howTo.toggle() }
-                if !howTo { round += 1 }
+                if !howTo && paid { round += 1 }
             } label: {
                 Text("?").font(Theme.label(20)).frame(width: 40, height: 40)
             }
@@ -340,17 +367,26 @@ struct ArcadeScreen: View {
         case .guess: GuessGame(pet: p, finish: finish)
         case .catcher: CatchGame(pet: p, finish: finish)
         case .maze: MazeGame(pet: p, level: game.level("maze"), finish: finish)
-        case .bounce: BounceGame(pet: p, finish: finish)
+        case .bounce: BounceGame(pet: p, finish: finish, picked: { picked += $0 })
         case .match: MatchGame(finish: finish)
-        case .hue: HueGame(level: game.level("hue"), finish: finish)
+        case .stack: StackGame(pet: p, finish: finish)
         case .memory: MemoryGame(finish: finish)
         case .hop: HopGame(pet: p, finish: finish)
         }
     }
 
+    private func pay() {
+        guard game.enterArcade(kind) else { return }
+        picked = 0
+        withAnimation(.snappy) { paid = true }
+        round += 1
+    }
+
     private func finish(_ won: Bool, _ score: Int) {
         guard result == nil else { return }
-        let r = game.finishArcade(kind.rawValue, won: won, score: score)
+        let r = game.finishArcade(kind.rawValue, won: won, score: score, picked: picked)
+        paid = false
+        picked = 0
         Sound.shared.play(won ? "win" : "sad")
         if won { Haptics.notify(.success) }
         Task { @MainActor in
@@ -387,10 +423,18 @@ struct ArcadeScreen: View {
                 Button {
                     Sound.shared.play("tap")
                     result = nil
-                    round += 1
+                    if game.entry(kind) == .ok { pay() }
                 } label: {
-                    Text(r.won && kind.byLevel ? L.t("next") : L.t("again"))
-                        .font(Theme.label(17)).frame(maxWidth: .infinity).padding(.vertical, 13)
+                    VStack(spacing: 3) {
+                        Text(r.won && kind.byLevel ? L.t("next") : L.t("again")).font(Theme.label(17))
+                        HStack(spacing: 4) {
+                            Icon("coin", dot: 1.5)
+                            Text("\(kind.fee)").font(Theme.label(12))
+                            Icon("bolt", dot: 1.5)
+                            Text("1").font(Theme.label(12))
+                        }
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 8)
                 }
                 .buttonStyle(RetroButtonStyle(fill: Theme.yellow))
                 .disabled(!game.canPlay)
@@ -403,10 +447,7 @@ struct ArcadeScreen: View {
                 }
                 .buttonStyle(RetroButtonStyle(fill: Theme.white))
             }
-            if !game.canPlay {
-                Text(game.pet.asleep ? L.t("sleeping_now") : L.t("too_tired"))
-                    .font(Theme.label(13)).foregroundStyle(Theme.muted)
-            }
+            EnergyRow(boxes: game.boxes, dot: 2)
         }
         .padding(20)
         .frame(maxWidth: 380)
@@ -429,9 +470,9 @@ struct HowToCard: View {
         case .guess: return ["ball", "bang", "heart"]
         case .catcher: return ["star", "ball", "skull"]
         case .maze: return ["bulb", "foot", "book"]
-        case .bounce: return ["ball", "sparkle", "heart"]
+        case .bounce: return ["ball", "sparkle", "coin"]
         case .match: return ["apple", "candy", "sparkle"]
-        case .hue: return ["sparkle", "ball", "star"]
+        case .stack: return ["bang", "rock", "sparkle"]
         case .memory: return ["cookie", "donut", "bang"]
         case .hop: return ["foot", "poop", "coin"]
         }
@@ -450,7 +491,7 @@ struct HowToCard: View {
                     }
                 }
                 ForEach(0..<3, id: \.self) { i in
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(alignment: .center, spacing: 12) {
                         ZStack {
                             Circle().fill(Theme.paper)
                             Icon(icons[i], dot: 2.5)
@@ -462,7 +503,7 @@ struct HowToCard: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .center, spacing: 10) {
                     Icon("star", dot: 2.5)
                     Text(L.t("g.\(kind.rawValue).goal")).font(Theme.label(15))
                         .fixedSize(horizontal: false, vertical: true)
@@ -470,9 +511,9 @@ struct HowToCard: View {
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .chunky(Theme.yellow, radius: 14, shadow: 3)
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .center, spacing: 10) {
                     Icon("coin", dot: 2.5)
-                    Text(L.t("g.reward", Game.winCoins)).font(Theme.body(13)).foregroundStyle(Theme.ink.opacity(0.8))
+                    Text(L.t("g.reward", kind.fee, kind.prize)).font(Theme.body(13)).foregroundStyle(Theme.ink.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button(action: play) {
@@ -512,9 +553,9 @@ enum ArcadeArt {
             ".kk..kk...", "krrkkrrk..", "krrkkrrk..", ".kk..kk...", "...kk..kk.",
             "..kyykkeek", "..kyykkeek", "...kk..kk.", ".kk..kk...", "kllkkllk..",
         ],
-        "hue": [
-            "kkkkkkkkkk", "krrkaakyyk", "krrkaakyyk", "kkkkkkkkkk", "kppkmmkeek",
-            "kppkmmkeek", "kkkkkkkkkk", "kllkmmkeek", "kllkmmkeek", "kkkkkkkkkk",
+        "stack": [
+            "....kk....", "...kwwk...", "...kkkk...", "..kkkkkk..", "..kyyyyk..",
+            "..kkkkkk..", ".kkkkkkk..", ".kppppppk.", "kkkkkkkkkk", "kmmmmmmmmk",
         ],
         "memory": [
             "kkkk..kkkk", "klllk.kwwk", "kl.lk.kwrk", "kll.k.kwwk", "kl.lk.kwwk",
@@ -525,4 +566,144 @@ enum ArcadeArt {
             "..........", ".......k..", "......kak.", ".....kaaak", "kkkkkkkkkk",
         ],
     ]
+}
+
+/// Energy boxes: one bolt per box, lit or empty.
+struct EnergyRow: View {
+    let boxes: Int
+    var dot: CGFloat = 2
+
+    var body: some View {
+        HStack(spacing: dot * 2) {
+            ForEach(0..<Game.maxBoxes, id: \.self) { i in
+                Icon("bolt", dot: dot)
+                    .padding(dot * 1.5)
+                    .background(RoundedRectangle(cornerRadius: dot * 2.5).fill(i < boxes ? Theme.yellow : Theme.paper))
+                    .overlay(RoundedRectangle(cornerRadius: dot * 2.5).strokeBorder(Theme.ink, lineWidth: max(1.5, dot * 0.9)))
+                    .opacity(i < boxes ? 1 : 0.45)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(L.t("energy_boxes")): \(boxes)/\(Game.maxBoxes)")
+    }
+}
+
+/// Before each game: what it costs (coins and an energy box) and what a win pays. Out of energy,
+/// vitamins or electrolytes can be bought and given right here; out of coins, the coin shop.
+struct EntryCard: View {
+    @Bindable var game: Game
+    let kind: ArcadeGame
+    let pay: () -> Void
+    let getCoins: () -> Void
+
+    var body: some View {
+        let entry = game.entry(kind)
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 16) {
+                PixelArt(rows: kind.art, colors: Art.iconColors(accent: Theme.yellow, second: Theme.sky), pixel: 7)
+                    .padding(14)
+                    .chunky(kind.color, radius: 18)
+                Text(kind.title).font(Theme.label(26))
+                HStack(spacing: 12) {
+                    priceBox(L.t("entry_cost")) {
+                        HStack(spacing: 6) {
+                            Icon("coin", dot: 2.5)
+                            PixelText("\(kind.fee)", dot: 2.5)
+                            Text("+").font(Theme.label(16))
+                            Icon("bolt", dot: 2.5)
+                            PixelText("1", dot: 2.5)
+                        }
+                    }
+                    priceBox(L.t("entry_win")) {
+                        HStack(spacing: 6) {
+                            Icon("coin", dot: 2.5)
+                            PixelText("\(kind.prize)", dot: 2.5)
+                        }
+                    }
+                }
+                VStack(spacing: 8) {
+                    EnergyRow(boxes: game.boxes, dot: 2.5)
+                    HStack(spacing: 6) {
+                        Icon("coin", dot: 2)
+                        PixelText("\(game.coins)", dot: 2)
+                    }
+                }
+                switch entry {
+                case .ok:
+                    Button(action: pay) {
+                        Text(L.t("play_now")).font(Theme.label(20)).frame(maxWidth: .infinity).padding(.vertical, 16)
+                    }
+                    .buttonStyle(ChunkyStyle(fill: Theme.mint))
+                case .asleep:
+                    note(game.pet.asleep ? L.t("sleeping_now") : L.t("too_tired"), Theme.peach)
+                case .noEnergy:
+                    note(L.t("no_energy"), Theme.peach)
+                    HStack(spacing: 10) {
+                        refill("vitamin")
+                        refill("drink")
+                    }
+                case .noCoins:
+                    note(L.t("no_coins"), Theme.peach)
+                    Button(action: getCoins) {
+                        Text(L.t("get_coins")).font(Theme.label(18)).frame(maxWidth: .infinity).padding(.vertical, 15)
+                    }
+                    .buttonStyle(ChunkyStyle(fill: Theme.yellow))
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity)
+            .chunky(Theme.white, radius: 24)
+            .padding(.bottom, 8)
+        }
+        .foregroundStyle(Theme.ink)
+    }
+
+    private func priceBox<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(spacing: 8) {
+            Text(title).font(Theme.label(12)).foregroundStyle(Theme.muted)
+            content()
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .chunky(Theme.paper, radius: 14, shadow: 3)
+    }
+
+    private func note(_ text: String, _ fill: Color) -> some View {
+        Text(text).font(Theme.label(14)).multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(12)
+            .chunky(fill, radius: 14, shadow: 3)
+    }
+
+    /// Buy vitamins or electrolytes and give them now (or use one you already have).
+    private func refill(_ id: String) -> some View {
+        let item = Item.find(id)
+        let have = game.count(id)
+        return Button {
+            if have > 0, let item { game.feed(item) } else { game.buyAndUse(id) }
+            Haptics.notify(.success)
+        } label: {
+            VStack(spacing: 5) {
+                Icon(id, dot: 3.5).frame(height: 36)
+                Text(L.t("item." + id)).font(Theme.label(13)).lineLimit(1).minimumScaleFactor(0.7)
+                HStack(spacing: 3) {
+                    Icon("bolt", dot: 1.5)
+                    Text("+\(item?.boxes ?? 0)").font(Theme.label(12))
+                }
+                if have > 0 {
+                    Text(L.t("use_one", have)).font(Theme.label(12))
+                } else {
+                    HStack(spacing: 3) {
+                        Icon("coin", dot: 1.5)
+                        Text("\(item?.price ?? 0)").font(Theme.label(12))
+                    }
+                    .opacity(game.coins >= (item?.price ?? 0) ? 1 : 0.45)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+        }
+        .buttonStyle(ChunkyStyle(fill: Theme.white))
+    }
 }

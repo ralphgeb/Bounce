@@ -66,6 +66,15 @@ struct HomeView: View {
             }
             .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 10))
             .accessibilityLabel("\(L.t("coins")): \(game.coins)")
+            Button { sheet = .play } label: {
+                HStack(spacing: 4) {
+                    Icon("bolt", dot: 2)
+                    PixelText("\(game.boxes)", dot: 2)
+                }
+                .padding(.horizontal, 9).frame(height: 38)
+            }
+            .buttonStyle(ChunkyStyle(fill: game.boxes == 0 ? Theme.peach : Theme.white, radius: 10))
+            .accessibilityLabel("\(L.t("energy_boxes")): \(game.boxes)/\(Game.maxBoxes)")
             iconButton("book", L.t("album")) { sheet = .album }
             iconButton("gear", L.t("settings")) { sheet = .settings }
         }
@@ -185,7 +194,7 @@ struct HomeView: View {
                 VStack(spacing: tight ? 5 : 7) {
                     bar("hunger", p.hunger, Theme.yellow)
                     bar("happy", p.happy, Theme.pink)
-                    bar("energy", p.energy, Theme.lilac)
+                    bar("rest", p.energy, Theme.lilac)
                 }
                 VStack(spacing: tight ? 5 : 7) {
                     bar("clean", p.hygiene, Theme.mint)

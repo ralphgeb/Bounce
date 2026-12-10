@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Hop: your pet runs along; tap to jump over the poops and rocks (hold for a higher jump).
-/// It gets faster as you go. Clear 15 to win, then keep going for a high score.
+/// Hop: a runner, like the little dinosaur game when you're offline. Your pet runs along; tap
+/// to jump the poops and rocks (a big, high jump; hold to float a little longer). Later on they
+/// come in pairs, and it keeps getting faster. Clear 15 to win, then keep going for a high score.
 struct HopGame: View {
     let pet: Pet
     let finish: (Bool, Int) -> Void
@@ -10,7 +11,9 @@ struct HopGame: View {
         let id = UUID()
         var x: Double
         let kind: String     // poop, rock, coin
+        var pair = false     // two side by side: a longer jump
         var scored = false
+        var width: Double { pair ? 15 : 8 }
     }
 
     private static let goal = 15
@@ -53,7 +56,11 @@ struct HopGame: View {
                         .offset(y: geo.size.height - ground)
                     ForEach(things) { t in
                         Icon(t.kind, dot: u * (t.kind == "coin" ? 0.8 : 1))
-                            .offset(x: t.x * u, y: t.kind == "coin" ? geo.size.height - ground - 30 * u : geo.size.height - ground - 8 * u + u)
+                            .offset(x: t.x * u, y: t.kind == "coin" ? geo.size.height - ground - 34 * u : geo.size.height - ground - 8 * u + u)
+                        if t.pair {
+                            Icon(t.kind == "rock" ? "poop" : "rock", dot: u)
+                                .offset(x: (t.x + 7) * u, y: geo.size.height - ground - 8 * u + u)
+                        }
                     }
                     let lift = (y / 1).rounded() * u
                     PetSprite(species: pet.species, stage: pet.stage, mood: hurt ? .sad : (y > 0 ? .happy : (frame % 2 == 0 ? .idle : .blink)),
@@ -91,7 +98,7 @@ struct HopGame: View {
 
     private func jump() {
         guard running, !over, y == 0 else { return }
-        vy = 62
+        vy = 92
         Sound.shared.play("jump", volume: 0.6)
     }
 
@@ -101,7 +108,7 @@ struct HopGame: View {
         frame = Int(scroll / 3)
         scroll += speed * dt
         // Holding makes the jump floatier.
-        vy -= (held && vy > 0 ? 95 : 180) * dt
+        vy -= (held && vy > 0 ? 150 : 210) * dt
         y = max(0, y + vy * dt)
         if y == 0 && vy < 0 {
             if vy < -20 { Sound.shared.play("land", volume: 0.4) }
@@ -110,20 +117,22 @@ struct HopGame: View {
         nextIn -= dt
         if nextIn <= 0 {
             let r = Double.random(in: 0..<1)
-            things.append(Thing(x: 70, kind: r < 0.18 ? "coin" : (r < 0.6 ? "poop" : "rock")))
-            nextIn = Double.random(in: 1.0...1.8) * 22 / speed + 0.45
+            let kind = r < 0.18 ? "coin" : (r < 0.6 ? "poop" : "rock")
+            let pair = kind != "coin" && score >= 5 && Double.random(in: 0..<1) < min(0.45, 0.1 + Double(score) * 0.02)
+            things.append(Thing(x: 70, kind: kind, pair: pair))
+            nextIn = Double.random(in: 1.0...1.9) * 22 / speed + 0.5
         }
         var keep: [Thing] = []
         for var t in things {
             t.x -= speed * dt
             if t.kind == "coin" {
-                if abs(t.x + 3 - petX - 5) < 5 && y > 16 {
+                if abs(t.x + 3 - petX - 5) < 5 && y > 18 {
                     coins += 1
                     Sound.shared.play("coin", volume: 0.5)
                     continue
                 }
             } else {
-                if abs(t.x + 4 - (petX + 5)) < 4.5 && y < 5 {
+                if t.x < petX + 8.5 && t.x + t.width > petX + 1.5 && y < 6.5 {
                     over = true
                     hurt = true
                     Sound.shared.play("bump")
@@ -136,7 +145,7 @@ struct HopGame: View {
                     }
                     return
                 }
-                if !t.scored && t.x + 8 < petX {
+                if !t.scored && t.x + t.width < petX {
                     t.scored = true
                     score += 1
                     speed = min(48, speed + 1.2)

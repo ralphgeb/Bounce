@@ -5,7 +5,6 @@ struct SettingsSheet: View {
     @Bindable var game: Game
     @Environment(\.dismiss) private var dismiss
     @State private var prefs = Prefs.shared
-    @State private var plus = Plus.shared
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -33,7 +32,6 @@ struct SettingsSheet: View {
                     Text(L.t("tutorial_again")).font(Theme.label(16)).frame(maxWidth: .infinity).padding(.vertical, 14)
                 }
                 .buttonStyle(ChunkyStyle(fill: Theme.white))
-                PlusCard()
                 if Distribution.isTestFlight { testFlight }
                 Text("Tama \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
                     .font(Theme.body(12)).foregroundStyle(Theme.muted)
@@ -102,7 +100,8 @@ struct SettingsSheet: View {
                 tool("make_lonely") { game.debug("lonely") }
                 tool("give_coins") { game.addCoins(500) }
                 tool("add_steps") { game.addSteps(2000) }
-                tool("plus_reset") { plus.resetPurchase() }
+                tool("refill_energy") { game.addBoxes(5); game.save() }
+                tool("drain_energy") { game.addBoxes(-5); game.save() }
             }
             Button("Send a test notification in 5 s") { Notify.test(name: game.pet.name) }
                 .font(Theme.label(14))

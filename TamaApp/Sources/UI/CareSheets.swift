@@ -68,6 +68,17 @@ struct PlaySheet: View {
     var body: some View {
         VStack(spacing: 14) {
             SheetHeader(title: L.t("arcade")) { dismiss() }
+            HStack(spacing: 10) {
+                EnergyRow(boxes: game.boxes, dot: 2)
+                Spacer(minLength: 4)
+                HStack(spacing: 5) {
+                    Icon("coin", dot: 2)
+                    PixelText("\(game.coins)", dot: 2)
+                }
+            }
+            Text(L.t("arcade_line")).font(Theme.body(12)).foregroundStyle(Theme.muted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
             if !game.canPlay {
                 Text(game.pet.asleep ? L.t("sleeping_now") : L.t("too_tired"))
                     .font(Theme.label(15))
@@ -120,6 +131,14 @@ struct PlaySheet: View {
                 Text(g.title).font(Theme.label(16)).lineLimit(1).minimumScaleFactor(0.7)
                 Text(g.line).font(Theme.body(11)).foregroundStyle(Theme.ink.opacity(0.7))
                     .lineLimit(3, reservesSpace: true).multilineTextAlignment(.leading)
+                HStack(spacing: 4) {
+                    Icon("coin", dot: 1.5)
+                    Text("\(g.fee)").font(Theme.label(11))
+                    Icon("bolt", dot: 1.5)
+                    Text("1").font(Theme.label(11))
+                    Spacer(minLength: 2)
+                    Text(L.t("win_short", g.prize)).font(Theme.label(11))
+                }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -184,15 +203,15 @@ struct WalkSheet: View {
                 .chunky(Theme.mint, radius: 18)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(L.t("walk_next", game.nextStepTreat)).font(Theme.label(14))
+                        Text(steps >= Game.stepCap ? L.t("walk_capped") : L.t("walk_next", game.nextStepCoins)).font(Theme.label(14))
                         Spacer()
-                        Text("\(steps % 2000)/2000").font(Theme.label(12)).foregroundStyle(Theme.muted)
+                        Text("\(steps % Game.stepLot)/\(Game.stepLot)").font(Theme.label(12)).foregroundStyle(Theme.muted)
                     }
-                    PixelBar(value: Double(steps % 2000) / 20, fill: Theme.mint, segments: 10)
+                    PixelBar(value: steps >= Game.stepCap ? 100 : Double(steps % Game.stepLot) / Double(Game.stepLot) * 100, fill: Theme.yellow, segments: 10)
                 }
                 Text(L.t("walk_how")).font(Theme.label(17))
                 VStack(spacing: 0) {
-                    reward("coin", L.t("walk_r1_t"), L.t("walk_r1_b"), L.t("walk_r1_s", min(steps, 15_000) / 100), done: steps >= 15_000)
+                    reward("coin", L.t("walk_r1_t"), L.t("walk_r1_b"), L.t("walk_r1_s", min(steps, Game.stepCap) / Game.stepLot * Game.lotCoins), done: steps >= Game.stepCap)
                     Divider()
                     reward("heart", L.t("walk_r2_t"), L.t("walk_r2_b"), L.t("walk_r2_s", steps / 2000), done: false)
                     Divider()

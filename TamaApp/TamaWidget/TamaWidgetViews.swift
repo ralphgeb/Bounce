@@ -1,0 +1,613 @@
+// Compiled into the widget, and into the app's debug builds only (to draw the widget in screenshots).
+#if WIDGET || DEBUG
+import AppIntents
+import SwiftUI
+import WidgetKit
+
+// The pet on the home screen, just like in the app: its little sky window with the grid, the
+// pet wandering about in pixel steps, its poops, what it's calling for, night and the lights,
+// the care bars, and buttons that look after it right there (iOS 17 interactive widgets).
+// A press is played back in the app at the moment it happened, so nothing is lost.
+
+// MARK: Time
+
+enum PetClock {
+    /// Runs a pet forward on the game clock from `from` (real time) to `to`. No random illness in
+    /// the widget: the app decides that when it catches up.
+    static func advance(_ p: inout Pet, _ sim: inout Date, from: Date, to: Date, speed: Double) {
+        let behind = max(0, to.timeIntervalSince(from)) * max(1, speed)
+        var steps = min(Int(behind / 60), 3 * 24 * 60)
+        while steps > 0 {
+            sim = sim.addingTimeInterval(60)
+            _ = Sim.step(&p, now: sim, random: { 1 })
+            steps -= 1
+        }
+    }
+}
+
+// MARK: The buttons
+
+struct CareIntent: AppIntent {
+    static var title: LocalizedStringResource { "Look after your pet" }
+    static var isDiscoverable: Bool { false }
+
+    @Parameter(title: "Care") var action: String
+
+    init() {}
+    init(_ a: CareAction) { action = a.rawValue }
+
+    func perform() async throws -> some IntentResult {
+        guard let a = CareAction(rawValue: action), var s = Shared.loadSnapshot() else { return .result() }
+        let now = Date()
+        var p = s.pet
+        var sim = s.simNow
+        PetClock.advance(&p, &sim, from: s.real, to: now, speed: s.speed)
+        let did = p.care(a, now: sim)
+        s.pet = p
+        s.simNow = sim
+        s.real = now
+        s.reaction = did ? a.rawValue : "nope"
+        s.reactionAt = now
+        Shared.saveSnapshot(s)
+        if did { Shared.addAction(WidgetAction(action: a, at: now)) }
+        return .result()
+    }
+}
+
+// MARK: Timeline
+
+struct PetEntry: TimelineEntry {
+    let date: Date
+    let pet: Pet?
+    let simNow: Date
+    let japanese: Bool
+    var coins: Int?
+    var boxes: Int?
+    /// Which way it's wandering (a few cells either side), and a step of its little dance.
+    var wander = 0
+    var beat = 0
+    var reaction: String?
+}
+
+struct PetProvider: TimelineProvider {
+    func placeholder(in context: Context) -> PetEntry {
+        var p = Pet(species: .cat, generation: 1, now: Date())
+        p.stage = .teen
+        p.name = "Tama"
+        p.hatched = Date().addingTimeInterval(-2 * 86400)
+        p.poops = 1
+        return PetEntry(date: Date(), pet: p, simNow: Date(), japanese: false, coins: 120, boxes: 3)
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (PetEntry) -> Void) {
+        completion(context.isPreview ? placeholder(in: context) : (entries().first ?? placeholder(in: context)))
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<PetEntry>) -> Void) {
+        let list = entries()
+        completion(Timeline(entries: list.isEmpty ? [placeholder(in: context)] : list, policy: .atEnd))
+    }
+
+    /// Now (with a reaction to the last press, if it was just now), then every ten minutes for
+    /// three hours, the pet run forward each time and wandering to a new spot.
+    private func entries() -> [PetEntry] {
+        guard let s = Shared.loadSnapshot() else { return [] }
+        var p = s.pet
+        var sim = s.simNow
+        let now = Date()
+        PetClock.advance(&p, &sim, from: s.real, to: now, speed: s.speed)
+        var out: [PetEntry] = []
+        let spots = [0, 2, -1, 3, -3, 1, -2, 0, 2, -1, 1, -3, 3, 0, -2, 1, 2, -1, 0]
+        var start = now
+        if let r = s.reaction, let at = s.reactionAt, now.timeIntervalSince(at) < 40 {
+            out.append(PetEntry(date: now, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
+                                wander: 0, beat: 0, reaction: r))
+            start = at.addingTimeInterval(40)
+        }
+        var t = start
+        for i in 0..<18 {
+            out.append(PetEntry(date: t, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
+                                wander: spots[i % spots.count], beat: i))
+            let next = start.addingTimeInterval(Double(i + 1) * 600)
+            PetClock.advance(&p, &sim, from: t, to: next, speed: s.speed)
+            t = next
+        }
+        return out
+    }
+}
+
+// MARK: Look
+
+enum W {
+    static let ink = Color(hex: 0x2B2440)
+    static let paper = Color(hex: 0xFFF6EA)
+    static let sky = Color(hex: 0xCFE6FF)
+    static let skyGrid = Color(hex: 0xBCDAFA)
+    static let night = Color(hex: 0x413C78)
+    static let nightGrid = Color(hex: 0x4C478A)
+    static let mint = Color(hex: 0x9FE2C4)
+    static let yellow = Color(hex: 0xFFD45C)
+    static let pink = Color(hex: 0xF7A8BD)
+    static let peach = Color(hex: 0xFFC49B)
+    static let lilac = Color(hex: 0x8F7EF2)
+    static let lavender = Color(hex: 0xDCD5FF)
+    static let muted = Color(hex: 0x8A84A3)
+
+    static func font(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .rounded) }
+}
+
+/// Pixel art drawn into an image (widgets draw images most reliably).
+struct WidgetPixels: View {
+    let rows: [String]
+    let colors: [Character: Color]
+    var flipped = false
+
+    var body: some View {
+        let w = rows.map(\.count).max() ?? 1
+        let h = max(1, rows.count)
+        let scale = 8
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: w * scale, height: h * scale))
+        let img = renderer.image { ctx in
+            for (y, row) in rows.enumerated() {
+                for (x, ch) in row.enumerated() where ch != "." {
+                    guard let c = colors[ch] else { continue }
+                    UIColor(c).setFill()
+                    let px = flipped ? (w - 1 - x) : x
+                    ctx.fill(CGRect(x: px * scale, y: y * scale, width: scale, height: scale))
+                }
+            }
+        }
+        Image(uiImage: img)
+            .interpolation(.none)
+            .resizable()
+            .aspectRatio(CGFloat(w) / CGFloat(h), contentMode: .fit)
+    }
+}
+
+/// The grid lines of the pet's sky.
+struct WidgetGrid: Shape {
+    let cell: CGFloat
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        var x = r.minX
+        while x <= r.maxX { p.addRect(CGRect(x: x, y: r.minY, width: 1, height: r.height)); x += cell }
+        var y = r.minY
+        while y <= r.maxY { p.addRect(CGRect(x: r.minX, y: y, width: r.width, height: 1)); y += cell }
+        return p
+    }
+}
+
+/// A chunky card: a fill, an ink outline and a hard shadow below, like the app's buttons.
+struct WidgetCard: ViewModifier {
+    let fill: Color
+    var radius: CGFloat = 10
+    func body(content: Content) -> some View {
+        content
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(W.ink).offset(y: 2.5)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(W.ink, lineWidth: 2)
+                }
+            )
+    }
+}
+
+extension View {
+    func widgetCard(_ fill: Color, radius: CGFloat = 10) -> some View { modifier(WidgetCard(fill: fill, radius: radius)) }
+}
+
+// MARK: The widget
+
+struct TamaWidgetView: View {
+    let entry: PetEntry
+    /// Set to draw a given size outside a widget (the app's screenshots).
+    var size: WidgetFamily?
+    @Environment(\.widgetFamily) private var envFamily
+    private var family: WidgetFamily { size ?? envFamily }
+
+    var body: some View {
+        Group {
+            if let p = entry.pet {
+                switch family {
+                case .systemSmall: small(p)
+                case .systemMedium: medium(p)
+                case .systemLarge: large(p)
+                case .accessoryCircular: circular(p)
+                case .accessoryRectangular: rectangular(p)
+                case .accessoryInline: Text("\(name(p)) · \(status(p))")
+                default: small(p)
+                }
+            } else {
+                VStack(spacing: 6) {
+                    WidgetPixels(rows: Art.icon("egg"), colors: Art.iconColors()).frame(height: 46)
+                    Text(entry.japanese ? "Tamaをひらいてね" : "Open Tama").font(W.font(13)).foregroundStyle(W.ink)
+                }
+            }
+        }
+        .widgetURL(URL(string: "tama://home"))
+        .containerBackground(for: .widget) {
+            if family == .accessoryCircular || family == .accessoryRectangular || family == .accessoryInline {
+                Color.clear
+            } else {
+                W.paper
+            }
+        }
+    }
+
+    // MARK: Sizes
+
+    private func small(_ p: Pet) -> some View {
+        VStack(spacing: 6) {
+            header(p, compact: true)
+            window(p, pixel: 4)
+            buttons(p, count: 3, labels: false)
+        }
+    }
+
+    private func medium(_ p: Pet) -> some View {
+        HStack(spacing: 10) {
+            window(p, pixel: 5)
+                .frame(width: 132)
+            VStack(alignment: .leading, spacing: 5) {
+                header(p, compact: false)
+                bar(t("Hunger", "おなか"), p.hunger, W.yellow)
+                bar(t("Happy", "ごきげん"), p.happy, W.pink)
+                bar(t("Health", "けんこう"), p.health, W.peach)
+                Spacer(minLength: 0)
+                buttons(p, count: 4, labels: false)
+            }
+        }
+    }
+
+    private func large(_ p: Pet) -> some View {
+        VStack(spacing: 8) {
+            header(p, compact: false)
+            window(p, pixel: 7)
+            HStack(alignment: .top, spacing: 12) {
+                VStack(spacing: 4) {
+                    bar(t("Hunger", "おなか"), p.hunger, W.yellow)
+                    bar(t("Happy", "ごきげん"), p.happy, W.pink)
+                    bar(t("Rest", "やすみ"), p.energy, W.lilac)
+                }
+                VStack(spacing: 4) {
+                    bar(t("Clean", "きれい"), p.hygiene, W.mint)
+                    bar(t("Health", "けんこう"), p.health, W.peach)
+                    bar(t("Discipline", "しつけ"), p.discipline, W.sky)
+                }
+            }
+            VStack(spacing: 7) {
+                HStack(spacing: 7) {
+                    careButton(.meal, p, label: true)
+                    careButton(.snack, p, label: true)
+                    careButton(.pat, p, label: true)
+                }
+                HStack(spacing: 7) {
+                    careButton(.clean, p, label: true)
+                    careButton(.medicine, p, label: true)
+                    careButton(.light, p, label: true)
+                }
+            }
+        }
+    }
+
+    private func circular(_ p: Pet) -> some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            sprite(p).padding(7)
+        }
+        .widgetAccentable()
+    }
+
+    private func rectangular(_ p: Pet) -> some View {
+        HStack(spacing: 8) {
+            sprite(p).frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name(p)).font(W.font(15)).lineLimit(1)
+                Text(status(p)).font(.system(size: 13, weight: .semibold, design: .rounded)).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .widgetAccentable()
+    }
+
+    // MARK: Pieces
+
+    private func header(_ p: Pet, compact: Bool) -> some View {
+        HStack(spacing: 5) {
+            Text(name(p)).font(W.font(compact ? 13 : 15)).foregroundStyle(W.ink).lineLimit(1).minimumScaleFactor(0.7)
+            if !compact {
+                Text(status(p)).font(W.font(10)).foregroundStyle(W.ink)
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(Capsule().fill(statusColor(p)))
+                    .overlay(Capsule().strokeBorder(W.ink, lineWidth: 1.5))
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if family == .systemLarge, let c = entry.coins {
+                HStack(spacing: 3) {
+                    WidgetPixels(rows: Art.icon("coin"), colors: Art.iconColors(accent: W.yellow)).frame(height: 13)
+                    Text("\(c)").font(W.font(12)).foregroundStyle(W.ink)
+                }
+                if let b = entry.boxes {
+                    HStack(spacing: 3) {
+                        WidgetPixels(rows: Art.icon("bolt"), colors: Art.iconColors()).frame(height: 13)
+                        Text("\(b)").font(W.font(12)).foregroundStyle(W.ink)
+                    }
+                }
+            } else if compact, let n = need(p) {
+                WidgetPixels(rows: Art.icon(n), colors: Art.iconColors()).frame(height: 15)
+            }
+        }
+    }
+
+    private var isNight: Bool {
+        guard let p = entry.pet else { return false }
+        return Sim.isNight(p.stage == .egg ? .child : p.stage, entry.simNow)
+    }
+
+    /// The pet's little world: sky (or night) with the grid, the ground, its poops, the pet
+    /// wandering, what it's calling for, and the dark when the light is off.
+    private func window(_ p: Pet, pixel: CGFloat) -> some View {
+        let dark = isNight || p.lightsOff
+        return GeometryReader { g in
+            let ground = max(8, pixel * 2.5)
+            let spriteH = pixel * 16
+            let maxShift = max(0, (g.size.width - spriteH) / 2 - pixel * 2)
+            let shift = min(maxShift, CGFloat(entry.wander) * pixel * 2.5)
+            ZStack(alignment: .bottom) {
+                (dark ? W.night : W.sky)
+                WidgetGrid(cell: pixel * 4).fill(dark ? W.nightGrid : W.skyGrid)
+                // Stars at night.
+                if dark {
+                    ForEach(0..<4, id: \.self) { i in
+                        Rectangle().fill(W.yellow.opacity(0.8)).frame(width: pixel * 0.8, height: pixel * 0.8)
+                            .position(x: g.size.width * [0.15, 0.4, 0.7, 0.88][i], y: g.size.height * [0.15, 0.3, 0.12, 0.35][i])
+                    }
+                }
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    Rectangle().fill(W.ink).frame(height: 2)
+                    Rectangle().fill(dark ? W.mint.opacity(0.55) : W.mint).frame(height: ground)
+                }
+                // Poops along the ground.
+                HStack(spacing: pixel) {
+                    ForEach(0..<min(p.poops, 3), id: \.self) { _ in
+                        WidgetPixels(rows: Art.icon("poop"), colors: Art.iconColors(accent: Color(hex: 0xA8714A))).frame(height: pixel * 5)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, pixel * 2)
+                .padding(.bottom, ground - pixel)
+                sprite(p)
+                    .frame(height: spriteH)
+                    .offset(x: shift, y: -ground + pixel + (entry.beat % 2 == 1 && !p.asleep ? -pixel : 0))
+                // What it needs, in a bubble up top.
+                if let n = entry.reaction.flatMap(reactionIcon) ?? need(p) {
+                    VStack {
+                        HStack {
+                            Spacer()
+                            WidgetPixels(rows: Art.icon(n), colors: Art.iconColors(accent: W.yellow))
+                                .frame(height: pixel * 4.5)
+                                .padding(pixel * 1.2)
+                                .background(RoundedRectangle(cornerRadius: pixel * 1.5).fill(.white))
+                                .overlay(RoundedRectangle(cornerRadius: pixel * 1.5).strokeBorder(W.ink, lineWidth: 1.5))
+                        }
+                        Spacer()
+                    }
+                    .padding(pixel * 1.2)
+                }
+                if p.asleep {
+                    VStack {
+                        HStack {
+                            WidgetPixels(rows: Art.icon("z"), colors: ["k": .white]).frame(height: pixel * 3)
+                                .offset(x: shift + pixel * 9, y: 0)
+                            Spacer()
+                        }
+                        Spacer()
+                    }
+                    .padding(.top, pixel * 3).padding(.leading, g.size.width / 2)
+                }
+            }
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(W.ink, lineWidth: 2.5))
+    }
+
+    private func sprite(_ p: Pet) -> some View {
+        Group {
+            if p.stage == .egg {
+                WidgetPixels(rows: Art.icon("egg"), colors: Art.iconColors())
+            } else if !p.alive {
+                WidgetPixels(rows: Art.icon("ghost"), colors: Art.iconColors())
+            } else {
+                WidgetPixels(rows: Art.pet(p.species, p.stage, mood(p)), colors: Art.colors(p.species, form: p.form),
+                           flipped: entry.wander < 0)
+                    .overlay(alignment: .top) { hat(p) }
+            }
+        }
+    }
+
+    @ViewBuilder private func hat(_ p: Pet) -> some View {
+        if let h = p.hat {
+            // The hat sits on the head; sprites are 16 cells, the head top depends on the stage.
+            let rows = Art.icon(h)
+            GeometryReader { g in
+                let cell = g.size.height / 16
+                let top = CGFloat(headTop(p.stage) - rows.count + ((h == "hat_bow" || h == "hat_flower") ? 1 : 0))
+                WidgetPixels(rows: rows, colors: Art.iconColors(accent: W.yellow, second: W.lilac))
+                    .frame(height: cell * CGFloat(rows.count))
+                    .position(x: g.size.width / 2, y: cell * (top + CGFloat(rows.count) / 2))
+            }
+        }
+    }
+
+    /// The row where the head starts, per stage (as in the app).
+    private func headTop(_ s: Stage) -> Int {
+        switch s {
+        case .egg, .baby: return 8
+        case .child: return 7
+        case .teen: return 6
+        case .adult: return 5
+        case .senior: return 6
+        }
+    }
+
+    private func mood(_ p: Pet) -> Mood {
+        if let r = entry.reaction {
+            switch r {
+            case "meal", "snack": return .eat
+            case "nope", "scold": return .sad
+            default: return .happy
+            }
+        }
+        if !p.alive || p.sick { return .sick }
+        if p.asleep { return .sleep }
+        if p.isHungry || p.isBored || p.isWeak || p.isDirty { return .sad }
+        return entry.beat % 3 == 2 ? .blink : (entry.beat % 4 == 1 ? .happy : .idle)
+    }
+
+    private func reactionIcon(_ r: String) -> String? {
+        switch r {
+        case "meal": return "onigiri"
+        case "snack": return "cake"
+        case "pat": return "heart"
+        case "clean": return "sparkle"
+        case "medicine": return "pill"
+        case "light": return "bulb"
+        case "nope": return "bang"
+        default: return nil
+        }
+    }
+
+    private func need(_ p: Pet) -> String? {
+        if !p.alive { return "ghost" }
+        if p.stage == .egg { return nil }
+        if p.sick { return "skull" }
+        if p.asleep && !p.lightsOff && isNight { return "bulb" }
+        if p.isHungry { return "onigiri" }
+        if p.poops > 0 { return "poop" }
+        if p.tantrum { return "tantrum" }
+        if p.isBored { return "heart_empty" }
+        return nil
+    }
+
+    /// The buttons that matter most right now come first.
+    private func picks(_ p: Pet, count: Int) -> [CareAction] {
+        var out: [CareAction] = []
+        func add(_ a: CareAction) { if !out.contains(a) { out.append(a) } }
+        if p.sick { add(.medicine) }
+        if p.asleep && !p.lightsOff && isNight { add(.light) }
+        if p.poops > 0 || p.hygiene < 35 { add(.clean) }
+        if p.isHungry { add(.meal) }
+        if p.tantrum { add(.scold) }
+        if p.isBored { add(.pat) }
+        if !p.asleep && p.lightsOff && !isNight { add(.light) }
+        for a in [CareAction.meal, .pat, .clean, .light, .snack] { add(a) }
+        return Array(out.prefix(count))
+    }
+
+    private func buttons(_ p: Pet, count: Int, labels: Bool) -> some View {
+        HStack(spacing: 6) {
+            ForEach(picks(p, count: count), id: \.self) { careButton($0, p, label: labels) }
+        }
+    }
+
+    private func careButton(_ a: CareAction, _ p: Pet, label: Bool) -> some View {
+        let off = !p.alive || p.stage == .egg
+        return Button(intent: CareIntent(a)) {
+            VStack(spacing: 2) {
+                WidgetPixels(rows: Art.icon(icon(a)), colors: Art.iconColors(accent: W.yellow))
+                    .frame(height: label ? 18 : 17)
+                if label {
+                    Text(title(a)).font(W.font(10)).foregroundStyle(a == .light && p.lightsOff ? .white : W.ink).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, label ? 6 : 7)
+            .widgetCard(fill(a, p), radius: 9)
+        }
+        .buttonStyle(.plain)
+        .disabled(off)
+        .opacity(off ? 0.45 : 1)
+    }
+
+    private func icon(_ a: CareAction) -> String {
+        switch a {
+        case .meal: return "onigiri"
+        case .snack: return "cake"
+        case .clean: return "sparkle"
+        case .medicine: return "pill"
+        case .pat: return "heart"
+        case .light: return "bulb"
+        case .scold: return "bang"
+        }
+    }
+
+    private func title(_ a: CareAction) -> String {
+        switch a {
+        case .meal: return t("Meal", "ごはん")
+        case .snack: return t("Snack", "おやつ")
+        case .clean: return t("Clean", "おそうじ")
+        case .medicine: return t("Medicine", "くすり")
+        case .pat: return t("Pat", "なでる")
+        case .light: return t("Light", "でんき")
+        case .scold: return t("Scold", "しかる")
+        }
+    }
+
+    private func fill(_ a: CareAction, _ p: Pet) -> Color {
+        switch a {
+        case .meal: return W.yellow
+        case .snack: return W.pink
+        case .clean: return W.mint
+        case .medicine: return W.pink
+        case .pat: return W.lavender
+        case .light: return p.lightsOff ? W.night : .white
+        case .scold: return .white
+        }
+    }
+
+    private func bar(_ title: String, _ value: Double, _ fill: Color) -> some View {
+        let lit = Int((value / 100 * 8).rounded(.up))
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(W.font(10)).foregroundStyle(W.ink).lineLimit(1)
+            HStack(spacing: 1.5) {
+                ForEach(0..<8, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(i < lit ? fill : Color.white)
+                        .overlay(RoundedRectangle(cornerRadius: 1.5).strokeBorder(W.ink, lineWidth: 1.3))
+                        .frame(height: 7)
+                }
+            }
+        }
+    }
+
+    private func t(_ en: String, _ ja: String) -> String { entry.japanese ? ja : en }
+
+    private func name(_ p: Pet) -> String {
+        p.stage == .egg || p.name.isEmpty ? t("Egg", "たまご") : p.name
+    }
+
+    private func status(_ p: Pet) -> String {
+        let words: [String: (String, String)] = [
+            "ok": ("Ok", "げんき"), "hungry": ("Hungry", "おなかすいた"), "sad": ("Bored", "たいくつ"),
+            "sleepy": ("Sleepy", "ねむい"), "asleep": ("Asleep", "おやすみ中"), "dirty": ("Dirty", "よごれてる"),
+            "sick": ("Sick", "びょうき"), "lonely": ("Lonely", "さみしい"), "tantrum": ("Naughty", "わがまま"),
+            "weak": ("Weak", "よわってる"), "egg_status": ("Warming", "あたためちゅう"),
+        ]
+        let w = words[Sim.status(p, now: entry.simNow)] ?? ("Ok", "げんき")
+        return entry.japanese ? w.1 : w.0
+    }
+
+    private func statusColor(_ p: Pet) -> Color {
+        switch Sim.status(p, now: entry.simNow) {
+        case "ok", "asleep", "egg_status": return W.mint
+        case "sick", "weak", "hungry": return W.pink
+        default: return W.yellow
+        }
+    }
+}
+
+#endif

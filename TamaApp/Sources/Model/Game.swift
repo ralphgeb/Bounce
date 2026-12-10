@@ -31,6 +31,15 @@ struct SaveData: Codable {
     /// Looking after a pet together (iCloud), and your own pet waiting aside meanwhile.
     var share: PetShare?
     var waiting: Pet?
+    /// Energy boxes for the arcade (one per game), the days in a row you've opened the app, and
+    /// the day the phone last charged the pet.
+    var boxes: Int?
+    var streak: Int?
+    var chargeDay: String?
+    /// The furthest stage each animal has reached (1 baby … 5 senior).
+    var reached: [String: Int]?
+    /// Steps already turned into coins today, in 5,000-step lots.
+    var stepLots: Int?
 }
 
 /// One line of a pet's story: "Day 3 · Grew into a teen".
@@ -85,8 +94,16 @@ final class Game {
     /// The shop tab to open on (screenshots).
     @ObservationIgnored var requestedShopTab: Int?
     @ObservationIgnored var requestedTutorialPage: Int?
+    /// Screenshots: start games straight away, already paid for.
+    @ObservationIgnored var demoAutoPay = false
+    /// Screenshots: draw the widget in every size.
+    var showWidgets = false
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored private var lastPat = Date.distantPast
+    @ObservationIgnored private var lastWidgetCheck = Date.distantPast
+
+    /// Looks for widget presses on the next tick (when the app comes back).
+    func checkWidget() { lastWidgetCheck = .distantPast }
 
     var pet: Pet { data.pet }
     var coins: Int { data.coins }
@@ -99,8 +116,9 @@ final class Game {
            let saved = try? JSONDecoder().decode(SaveData.self, from: raw) {
             data = saved
         } else {
-            data = SaveData(pet: Pet(species: Self.randomSpecies(plus: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
+            data = SaveData(pet: Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
         }
+        backfillReached()
         tick()
         restoreOverlay()
     }
@@ -110,6 +128,15 @@ final class Game {
     /// Runs the game clock up to now (it runs faster in TestFlight when the speed is turned up).
     func tick() {
         let real = Date()
+        // Buttons pressed on the widget while the app was closed, placed on the game clock.
+        var presses: [WidgetAction] = []
+        if real.timeIntervalSince(lastWidgetCheck) > 20 {
+            lastWidgetCheck = real
+            presses = Shared.takeActions()
+        }
+        var pending: [(at: Date, action: CareAction)] = presses.map { p in
+            (data.simNow.addingTimeInterval(max(0, min(p.at, real).timeIntervalSince(data.lastReal)) * data.speed), p.action)
+        }
         let dt = max(0, real.timeIntervalSince(data.lastReal))
         data.lastReal = real
         let target = data.simNow.addingTimeInterval(dt * data.speed)
@@ -120,11 +147,20 @@ final class Game {
         var events: [SimEvent] = []
         while data.stepped.addingTimeInterval(60) <= target && n < limit {
             let t = data.stepped.addingTimeInterval(60)
+            while let first = pending.first, first.at <= t {
+                data.pet.care(first.action, now: first.at)
+                pending.removeFirst()
+            }
             data.stepped = t
             events += Sim.step(&data.pet, now: t)
             n += 1
         }
         if n >= limit { data.stepped = target }
+        for p in pending { data.pet.care(p.action, now: min(p.at, target)) }
+        if !presses.isEmpty {
+            CoParent.shared.changed()
+            save()
+        }
         if !events.isEmpty { handle(events, quiet: n > 3) }
         dailyBonus()
         if n > 0 { save() }
@@ -146,6 +182,7 @@ final class Game {
         for e in events {
             switch e {
             case .hatched:
+                reach(pet.species, .baby)
                 log("j.hatched", pet.species.rawValue)
                 if !data.seen.contains(pet.species.rawValue) { data.seen.append(pet.species.rawValue) }
                 Sound.shared.play("hatch")
@@ -161,6 +198,7 @@ final class Game {
                     }
                 }()
                 data.coins += 25
+                reach(pet.species, to)
                 log("j.evolved", to.rawValue)
                 if overlay == nil { overlay = .evolve(from: from, to: to) }
                 Sound.shared.play("evolve")
@@ -220,11 +258,80 @@ final class Game {
         }
     }
 
+    /// Once a day: coins for coming back (more for each day in a row, up to a week), and one
+    /// energy box back.
     private func dailyBonus() {
-        let today = Self.day(Date())
+        let now = Date()
+        let today = Self.day(now)
         guard data.dailyDay != today else { return }
+        let yesterday = Self.day(Calendar.current.date(byAdding: .day, value: -1, to: now) ?? now)
+        let streak = data.dailyDay == yesterday ? (data.streak ?? 0) + 1 : 1
         data.dailyDay = today
-        data.coins += 10
+        data.streak = streak
+        let coins = Self.streakCoins(streak)
+        data.coins += coins
+        addBoxes(1)
+        if data.eggsLaid > 1 || streak > 1 || pet.stage != .egg {
+            say(L.t("streak_toast", streak, coins))
+        }
+    }
+
+    static func streakCoins(_ day: Int) -> Int { min(15, 5 + (max(1, day) - 1) * 2) }
+    var streak: Int { data.streak ?? 1 }
+
+    // MARK: Energy boxes
+
+    static let maxBoxes = 5
+    var boxes: Int { data.boxes ?? Self.maxBoxes }
+
+    func addBoxes(_ n: Int) {
+        data.boxes = max(0, min(Self.maxBoxes, boxes + n))
+    }
+
+    /// Plugging the phone in gives the pet a charge too: one energy box, once a day.
+    func phoneCharging() {
+        let today = Self.day(Date())
+        guard data.chargeDay != today, pet.alive, pet.stage != .egg else { return }
+        data.chargeDay = today
+        guard boxes < Self.maxBoxes else { return }
+        addBoxes(1)
+        react(.happy, "bolt", "charged", seconds: 2.4)
+        Sound.shared.play("life_up", volume: 0.7)
+        save()
+    }
+
+    // MARK: Collection
+
+    /// Notes how far an animal has grown (1 baby … 5 senior).
+    private func reach(_ sp: Species, _ st: Stage) {
+        guard let i = Self.stageLevel(st) else { return }
+        var r = data.reached ?? [:]
+        if i > (r[sp.rawValue] ?? 0) {
+            r[sp.rawValue] = i
+            data.reached = r
+        }
+    }
+
+    static func stageLevel(_ st: Stage) -> Int? {
+        switch st {
+        case .egg: return nil
+        case .baby: return 1
+        case .child: return 2
+        case .teen: return 3
+        case .adult: return 4
+        case .senior: return 5
+        }
+    }
+
+    func reached(_ sp: Species) -> Int { data.reached?[sp.rawValue] ?? 0 }
+
+    /// Saves from before the collection counted stages: work it out from the album and the pet.
+    private func backfillReached() {
+        guard data.reached == nil else { return }
+        for m in data.album { reach(m.species, m.stage) }
+        if pet.stage != .egg { reach(pet.species, pet.stage) }
+        for s in data.seen { if let sp = Species(rawValue: s), reached(sp) == 0 { reach(sp, .baby) } }
+        if data.reached == nil { data.reached = [:] }
     }
 
     static func day(_ d: Date) -> String {
@@ -245,18 +352,21 @@ final class Game {
 
     // MARK: Eggs
 
-    static func randomSpecies(plus: Bool) -> Species {
-        let odds = plus ? 250 : 1000
+    static func randomSpecies(lucky: Bool) -> Species {
+        let odds = lucky ? 50 : 1000
         if Int.random(in: 0..<odds) == 0 { return .unicorn }
         return Species.common.randomElement() ?? .cat
     }
 
-    static var unicornOdds: Int { Plus.shared.active ? 250 : 1000 }
+    static var unicornOdds: Int { 1000 }
 
     /// After a goodbye: a new egg, one generation on.
     func newEgg() {
         let gen = pet.generation + 1
-        var sp = Self.randomSpecies(plus: Plus.shared.active)
+        // The lucky clover is used up by the next egg: a unicorn is 20 times as likely.
+        let lucky = owns("clover")
+        if lucky { data.owned.removeAll { $0 == "clover" } }
+        var sp = Self.randomSpecies(lucky: lucky)
         if let forced = data.nextSpecies.flatMap(Species.init(rawValue:)) { sp = forced }
         data.pet = Pet(species: sp, generation: gen, now: data.simNow)
         data.eggsLaid += 1
@@ -354,6 +464,7 @@ final class Game {
         data.pet.happy = min(100, pet.happy + item.happy)
         data.pet.health = min(100, pet.health + item.health)
         data.pet.weight += item.grams
+        if item.boxes > 0 { addBoxes(item.boxes) }
         touched()
         react(.eat, item.icon, "yum")
         Sound.shared.play("eat")
@@ -457,7 +568,7 @@ final class Game {
         save()
     }
 
-    var canPlay: Bool { canAct && !pet.asleep && pet.energy >= 10 }
+    var canPlay: Bool { canAct && !pet.asleep }
 
     /// The guessing game's result: 3 or more of 5 wins.
     func finishGame(score: Int) {
@@ -466,37 +577,63 @@ final class Game {
         data.pet.happy = min(100, pet.happy + (won ? 35 : 15))
         data.pet.energy = max(0, pet.energy - 10)
         data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1)
-        if won {
-            data.coins += Plus.shared.active ? 20 : 10
-            data.gamesWon += 1
-        }
+        if won { data.gamesWon += 1 }
         touched()
         save()
     }
 
-    static var winCoins: Int { Plus.shared.active ? 20 : 10 }
-
     // MARK: Arcade
 
-    /// A finished arcade game: a happier, more tired, slightly lighter pet; coins for a win; the
-    /// best score kept; and in Maze and Hue, the next level.
+    enum Entry { case ok, asleep, noEnergy, noCoins }
+
+    /// Whether a game can start: the pet awake, an energy box, and the fee.
+    func entry(_ g: ArcadeGame) -> Entry {
+        if !canPlay { return .asleep }
+        if boxes < 1 { return .noEnergy }
+        if coins < g.fee { return .noCoins }
+        return .ok
+    }
+
+    /// Pays to play: the fee (half the prize) and one energy box.
     @discardableResult
-    func finishArcade(_ id: String, won: Bool, score: Int) -> (coins: Int, best: Bool) {
+    func enterArcade(_ g: ArcadeGame) -> Bool {
+        guard entry(g) == .ok else { return false }
+        data.coins -= g.fee
+        addBoxes(-1)
+        Sound.shared.play("coin", volume: 0.6)
+        save()
+        return true
+    }
+
+    /// Buys vitamins or electrolytes and gives them straight away (from the arcade, when out of energy).
+    func buyAndUse(_ id: String) {
+        guard let item = Item.find(id), buy(item) else { return }
+        data.food[id, default: 0] -= 1
+        addBoxes(item.boxes)
+        data.pet.health = min(100, pet.health + item.health)
+        data.pet.hunger = min(100, pet.hunger + item.hunger)
+        Sound.shared.play("life_up", volume: 0.7)
+        save()
+    }
+
+    /// A finished arcade game: a happier, slightly lighter pet; the prize for a win, plus any coins
+    /// picked up along the way; the best score kept; and in Maze, the next level.
+    @discardableResult
+    func finishArcade(_ id: String, won: Bool, score: Int, picked: Int = 0) -> (coins: Int, best: Bool) {
         guard canAct else { return (0, false) }
         data.pet.happy = min(100, pet.happy + (won ? 30 : 12))
-        data.pet.energy = max(0, pet.energy - 8)
         data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1)
-        var coins = 0
+        var coins = picked
         if won {
-            coins = Self.winCoins
-            data.coins += coins
+            coins += ArcadeGame(rawValue: id)?.prize ?? 0
             data.gamesWon += 1
-            if id == "maze" || id == "hue" {
+            if id == "maze" {
                 var lv = data.levels ?? [:]
                 lv[id] = (lv[id] ?? 1) + 1
                 data.levels = lv
             }
         }
+        data.coins += coins
         var bests = data.arcade ?? [:]
         let isBest = score > 0 && score > (bests[id] ?? 0)
         if isBest {
@@ -544,15 +681,15 @@ final class Game {
     /// The longest life so far, in days.
     var bestDays: Double { data.album.map(\.days).max() ?? 0 }
 
-    var toys: [String] { Item.all.filter { $0.kind == .toy && owns($0.id) }.map(\.id) }
+    var toys: [String] { Item.all.filter { $0.kind == .toy && $0.id != "clover" && owns($0.id) }.map(\.id) }
     var foods: [Item] { Item.all.filter { $0.kind == .food && count($0.id) > 0 } }
 
     // MARK: Walks
 
     var stepsToday: Int { data.stepsToday + data.stepsBonus }
 
-    /// Turns today's steps into treats: a coin per 100 (150 a day at most), a happy, lighter pet
-    /// every 2,000, and a health boost at 10,000. Walking together counts as company.
+    /// Turns today's steps into treats: 10 coins for every 5,000 (40 a day at most), a happy,
+    /// lighter pet every 2,000, and a health boost at 10,000. Walking together counts as company.
     func updateSteps() async {
         let today = Self.day(Date())
         if data.stepsDay != today {
@@ -560,6 +697,7 @@ final class Game {
             data.stepsToday = 0
             data.stepsBonus = 0
             data.stepsPaid = 0
+            data.stepLots = 0
             data.stepTreats = 0
             data.bigWalk = false
         }
@@ -569,11 +707,13 @@ final class Game {
 
     private func applySteps() {
         let steps = stepsToday
-        let paid = min(steps, 15_000) / 100
-        let newCoins = paid - data.stepsPaid
-        if newCoins > 0 {
-            data.coins += newCoins * (Plus.shared.active ? 2 : 1)
-            data.stepsPaid = paid
+        let lots = min(steps, Self.stepCap) / Self.stepLot
+        let newLots = lots - (data.stepLots ?? 0)
+        if newLots > 0 {
+            data.coins += newLots * Self.lotCoins
+            data.stepLots = lots
+            say(L.t("steps_paid", newLots * Self.lotCoins))
+            Sound.shared.play("coin", volume: 0.7)
         }
         guard canAct else { save(); return }
         let treats = steps / 2000
@@ -596,6 +736,11 @@ final class Game {
     }
 
     var nextStepTreat: Int { (stepsToday / 2000 + 1) * 2000 }
+
+    static let stepLot = 5000
+    static let lotCoins = 10
+    static let stepCap = 20_000
+    var nextStepCoins: Int { (stepsToday / Self.stepLot + 1) * Self.stepLot }
 
     // MARK: Friends
 
@@ -636,7 +781,7 @@ final class Game {
             data.pet.happy = min(100, pet.happy + 40)
             touched()
         }
-        if firstToday { data.coins += 15 }
+        if firstToday { data.coins += 5 }
         log("j.visit", name)
         overlay = .visit(f)
         Sound.shared.play("win")
@@ -762,7 +907,7 @@ final class Game {
     /// Wipes everything, like a first launch.
     func startOver() {
         let now = Date()
-        var fresh = SaveData(pet: Pet(species: Self.randomSpecies(plus: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
+        var fresh = SaveData(pet: Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
         fresh.speed = data.speed
         fresh.nextSpecies = data.nextSpecies
         if let s = fresh.nextSpecies.flatMap(Species.init(rawValue:)) { fresh.pet.species = s }

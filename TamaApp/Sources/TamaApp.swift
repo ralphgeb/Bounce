@@ -40,6 +40,9 @@ struct TamaApp: App {
                         .transition(.opacity)
                         .id(o.id)
                 }
+                #if DEBUG
+                if game.showWidgets { WidgetGallery(game: game) }
+                #endif
             }
             .animation(.easeOut(duration: 0.2), value: game.overlay)
             .animation(.spring(response: 0.3, dampingFraction: 0.8), value: game.toast)
@@ -64,8 +67,10 @@ struct TamaApp: App {
                 switch now {
                 case .active:
                     Notify.clear()
+                    game.checkWidget()
                     game.tick()
                     co.startPolling()
+                    Phone.check()
                     Task { if Steps.allowed || Prefs.shared.stepsAsked { await game.updateSteps() } }
                 case .background:
                     co.stopPolling()
@@ -83,6 +88,7 @@ struct TamaApp: App {
                 #endif
                 Sound.shared.prepare()
                 co.startPolling()
+                Phone.start()
             }
         }
     }

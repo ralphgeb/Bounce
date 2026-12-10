@@ -1,0 +1,166 @@
+import Foundation
+import Security
+
+/// What the app and the home-screen widget share: the pet and the game clock (the app writes it),
+/// and the care buttons pressed on the widget while the app was closed (the widget writes them,
+/// and the app plays them back at the moment they happened).
+///
+/// They're kept in a shared keychain group rather than an App Group: the keychain group comes
+/// with the team's signing for free, so nothing has to be registered by hand.
+struct Snapshot: Codable {
+    var pet: Pet
+    var simNow: Date
+    var real: Date
+    var speed: Double
+    var japanese: Bool
+    var coins: Int?
+    var boxes: Int?
+    /// The last button pressed on the widget, for a moment's reaction there.
+    var reaction: String?
+    var reactionAt: Date?
+}
+
+/// A button pressed on the widget.
+struct WidgetAction: Codable {
+    var action: CareAction
+    var at: Date
+}
+
+/// The care the widget can give, the same as the buttons in the app.
+enum CareAction: String, Codable, CaseIterable {
+    case meal, snack, clean, medicine, pat, light, scold
+}
+
+extension Pet {
+    /// Gives care, the way the app's buttons do. False if there was nothing to do (asleep,
+    /// full, already clean, not sick).
+    @discardableResult
+    mutating func care(_ a: CareAction, now: Date) -> Bool {
+        guard alive, stage != .egg else { return false }
+        switch a {
+        case .meal:
+            guard !asleep, hunger < 95 else { return false }
+            hunger = min(100, hunger + 25)
+            weight += 1
+        case .snack:
+            guard !asleep else { return false }
+            happy = min(100, happy + 20)
+            hunger = min(100, hunger + 5)
+            weight += 2
+        case .clean:
+            guard poops > 0 || hygiene <= 80 else { return false }
+            poops = 0
+            hygiene = 100
+        case .medicine:
+            guard sick else { return false }
+            doses -= 1
+            if doses <= 0 { sick = false; doses = 0 }
+            health = min(100, health + 10)
+        case .pat:
+            guard !asleep else { return false }
+            happy = min(100, happy + 6)
+        case .light:
+            lightsOff.toggle()
+            if lightsOff && !asleep && energy < 60 {
+                asleep = true
+            } else if !lightsOff && asleep && !Sim.isNight(stage, now) && energy > 70 {
+                asleep = false
+            }
+        case .scold:
+            guard !asleep else { return false }
+            if tantrum {
+                tantrum = false
+                discipline = min(100, discipline + 25)
+            } else {
+                happy = max(0, happy - 15)
+            }
+        }
+        if a != .light { lastTouched = now }
+        return true
+    }
+}
+
+enum Shared {
+    private static let snapshotKey = "tama.snapshot"
+    private static let actionsKey = "tama.actions"
+
+    /// The keychain group both the app and the widget are signed into (from Info.plist).
+    private static var group: String? {
+        guard let g = Bundle.main.object(forInfoDictionaryKey: "TamaKeychainGroup") as? String,
+              !g.isEmpty, !g.hasPrefix("$"), !g.hasPrefix(".") else { return nil }
+        return g
+    }
+
+    static func loadSnapshot() -> Snapshot? {
+        guard let raw = read(snapshotKey) else { return nil }
+        return try? JSONDecoder().decode(Snapshot.self, from: raw)
+    }
+
+    static func saveSnapshot(_ s: Snapshot) {
+        if let raw = try? JSONEncoder().encode(s) { write(snapshotKey, raw) }
+    }
+
+    static func pendingActions() -> [WidgetAction] {
+        guard let raw = read(actionsKey) else { return [] }
+        return (try? JSONDecoder().decode([WidgetAction].self, from: raw)) ?? []
+    }
+
+    static func addAction(_ a: WidgetAction) {
+        var list = pendingActions()
+        list.append(a)
+        if let raw = try? JSONEncoder().encode(Array(list.suffix(200))) { write(actionsKey, raw) }
+    }
+
+    /// The widget's presses so far, oldest first, and clears them.
+    static func takeActions() -> [WidgetAction] {
+        let list = pendingActions()
+        if !list.isEmpty { delete(actionsKey) }
+        return list.sorted { $0.at < $1.at }
+    }
+
+    // MARK: Keychain
+
+    private static func query(_ key: String, group: String?) -> [String: Any] {
+        var q: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "com.ralphgeb.bounce.shared",
+            kSecAttrAccount as String: key,
+        ]
+        if let group { q[kSecAttrAccessGroup as String] = group }
+        return q
+    }
+
+    private static func read(_ key: String) -> Data? {
+        for g in [group, nil] {
+            var q = query(key, group: g)
+            q[kSecReturnData as String] = true
+            q[kSecMatchLimit as String] = kSecMatchLimitOne
+            var out: AnyObject?
+            if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data { return d }
+            if g == nil { break }
+        }
+        return nil
+    }
+
+    private static func write(_ key: String, _ data: Data) {
+        for g in [group, nil] {
+            let q = query(key, group: g)
+            let attrs: [String: Any] = [
+                kSecValueData as String: data,
+                kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
+            ]
+            var status = SecItemUpdate(q as CFDictionary, attrs as CFDictionary)
+            if status == errSecItemNotFound {
+                var add = q
+                for (k, v) in attrs { add[k] = v }
+                status = SecItemAdd(add as CFDictionary, nil)
+            }
+            if status == errSecSuccess || g == nil { return }
+        }
+    }
+
+    private static func delete(_ key: String) {
+        SecItemDelete(query(key, group: group) as CFDictionary)
+        if group != nil { SecItemDelete(query(key, group: nil) as CFDictionary) }
+    }
+}

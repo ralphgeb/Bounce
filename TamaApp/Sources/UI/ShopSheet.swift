@@ -95,6 +95,10 @@ struct ShopSheet: View {
                     }
                 }
                 .font(Theme.label(12))
+                if item.id == "clover" {
+                    Text(L.t("clover_line")).font(Theme.body(10)).foregroundStyle(Theme.muted).lineLimit(2).minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.center)
+                }
                 if item.kind == .food {
                     Text(effect(item)).font(Theme.body(10)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
                     if game.count(item.id) > 0 {
@@ -111,7 +115,8 @@ struct ShopSheet: View {
     /// "+40 food · +8 fun"
     private func effect(_ i: Item) -> String {
         var parts: [String] = []
-        if i.hunger > 0 { parts.append("+\(Int(i.hunger)) \(L.t("e_food"))") }
+        if i.boxes > 0 { parts.append("+\(i.boxes) \(L.t("e_energy"))") }
+        if i.hunger > 0 && i.boxes == 0 { parts.append("+\(Int(i.hunger)) \(L.t("e_food"))") }
         if i.happy > 0 { parts.append("+\(Int(i.happy)) \(L.t("e_fun"))") }
         if i.health > 0 { parts.append("+\(Int(i.health)) \(L.t("e_health"))") }
         return parts.prefix(2).joined(separator: " · ")
@@ -150,15 +155,16 @@ struct ShopSheet: View {
             if let m = store.message { Text(m).font(Theme.body(13)) }
             Text(L.t("earn_title")).font(Theme.label(16)).padding(.top, 6)
             VStack(alignment: .leading, spacing: 8) {
+                earn("bolt", "earn_energy")
                 earn("ball", "earn_games")
                 earn("foot", "earn_walk")
                 earn("star", "earn_grow")
                 earn("friends", "earn_friends")
                 earn("sparkle", "earn_daily")
+                earn("bolt", "earn_charge")
             }
             .padding(14)
             .chunky(Theme.white, radius: 14, shadow: 3)
-            PlusCard().padding(.top, 6)
         }
     }
 
@@ -176,76 +182,6 @@ struct ShopSheet: View {
         HStack(spacing: 10) {
             Icon(icon, dot: 2.5).frame(width: 28)
             Text(L.t(key)).font(Theme.body(13)).fixedSize(horizontal: false, vertical: true)
-        }
-    }
-}
-
-/// Tama Plus: what it gives, the price, buy and restore.
-struct PlusCard: View {
-    @State private var plus = Plus.shared
-    @State private var testBuy = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(L.t("plus")).font(Theme.label(22))
-                Spacer()
-                Icon("hat_crown", dot: 3)
-            }
-            Text(plus.active ? L.t("plus_have") : L.t("plus_line")).font(Theme.body(14))
-            VStack(alignment: .leading, spacing: 8) {
-                perk("coin", "plus_1")
-                perk("star", "plus_2")
-                perk("sparkle", "plus_3")
-                perk("heart", "plus_4")
-            }
-            if !plus.active {
-                Button {
-                    if plus.product == nil && Distribution.isTestFlight {
-                        testBuy = true
-                    } else {
-                        Task {
-                            if await plus.buy() { welcome() }
-                        }
-                    }
-                } label: {
-                    Text(L.t("plus_buy", plus.price)).font(Theme.label(17)).frame(maxWidth: .infinity).padding(.vertical, 15)
-                }
-                .buttonStyle(ChunkyStyle(fill: Theme.yellow))
-                .disabled(plus.busy)
-                HStack {
-                    Button(L.t("restore")) { Task { await plus.restore() } }
-                    Spacer()
-                    Link(L.t("terms"), destination: Plus.termsURL)
-                }
-                .font(Theme.label(13))
-                .foregroundStyle(Theme.ink.opacity(0.75))
-            }
-            if let m = plus.message { Text(m).font(Theme.body(13)) }
-        }
-        .padding(18)
-        .foregroundStyle(Theme.ink)
-        .chunky(Theme.lavender, radius: 20)
-        .sheet(isPresented: $testBuy) {
-            TestCheckoutSheet(title: "Tama Plus", subtitle: L.t("plus_kind"), price: plus.price) { bought in
-                if bought {
-                    plus.testUnlock()
-                    welcome()
-                }
-            }
-        }
-    }
-
-    private func welcome() {
-        Game.shared.addCoins(500)
-        Sound.shared.play("evolve")
-        Haptics.notify(.success)
-    }
-
-    private func perk(_ icon: String, _ key: String) -> some View {
-        HStack(spacing: 10) {
-            Icon(icon, dot: 2.5).frame(width: 26)
-            Text(L.t(key)).font(Theme.body(14))
         }
     }
 }

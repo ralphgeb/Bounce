@@ -1,4 +1,6 @@
 import Foundation
+import SwiftUI
+import WidgetKit
 
 #if DEBUG
 /// Set-up scenes for screenshots: launch with `-demo adult` (debug builds only).
@@ -48,7 +50,11 @@ extension Game {
         d.owned = ["ball", "hat_bow", "hat_party"]
         d.stepsToday = 6420
         d.stepTreats = 3
-        d.stepsPaid = 64
+        d.stepLots = 1
+        d.dailyDay = Game.day(Date())
+        d.streak = 4
+        d.boxes = scene.hasPrefix("x_") ? 0 : 3
+        d.reached = ["cat": 5, "rabbit": 3, "dog": 4, "chick": 2, "bear": 5]
         d.stepsDay = Game.day(Date())
         d.album = [
             Memory(name: "Pudding", species: .bear, stage: .senior, generation: 1, days: 19.4, cause: .age, careMistakes: 3, died: now.addingTimeInterval(-20 * 86400)),
@@ -58,7 +64,7 @@ extension Game {
                      Moment(day: 1, key: "j.evolved", arg: "child"), Moment(day: 2, key: "j.sick"), Moment(day: 2, key: "j.cured"),
                      Moment(day: 3, key: "j.evolved", arg: "teen"), Moment(day: 4, key: "j.visit", arg: "Kiki")]
         d.arcade = ["guess": 4, "catcher": 14, "bounce": 820, "match": 640, "memory": 176, "hop": 22]
-        d.levels = ["maze": 4, "hue": 3]
+        d.levels = ["maze": 4]
         d.friends = [Friend(id: "Kiki·rabbit", name: "Kiki", species: .rabbit, stage: .adult, hat: "hat_bow", visits: 4, lastVisit: now)]
         replace(d)
         switch scene {
@@ -86,15 +92,64 @@ extension Game {
         case "friends": requestedSheet = .friends
         case "settings": requestedSheet = .settings
         case "walk": requestedSheet = .walk
+        case "hats":
+            requestedShopTab = 2
+            requestedSheet = .shop
+        case "widget", "widget_night":
+            var q = d.pet
+            q.poops = 1
+            q.hunger = 20
+            if scene == "widget_night" { q.asleep = true; q.lightsOff = false }
+            d.pet = q
+            if scene == "widget_night" { d.simNow = lateNight }
+            replace(d)
+            showWidgets = true
         default:
             overlay = nil
-            // g_maze opens a game; h_maze opens it on its how-to-play card.
-            if scene.hasPrefix("g_") || scene.hasPrefix("h_"), let g = ArcadeGame(rawValue: String(scene.dropFirst(2))) {
-                for k in ArcadeGame.allCases { UserDefaults.standard.set(scene.hasPrefix("g_"), forKey: "howto." + k.rawValue) }
+            // g_maze opens a game (paid for); h_maze opens it on its how-to-play card; e_maze on the
+            // card before a game; x_maze on that card with no energy left.
+            let prefixes = ["g_", "h_", "e_", "x_"]
+            if let pre = prefixes.first(where: { scene.hasPrefix($0) }), let g = ArcadeGame(rawValue: String(scene.dropFirst(2))) {
+                for k in ArcadeGame.allCases { UserDefaults.standard.set(pre != "h_", forKey: "howto." + k.rawValue) }
+                demoAutoPay = pre == "g_"
                 requestedArcade = g
                 requestedSheet = .play
             }
         }
+    }
+}
+
+/// The home-screen widget in every size, drawn in the app (for screenshots).
+struct WidgetGallery: View {
+    @Bindable var game: Game
+
+    var body: some View {
+        let e = PetEntry(date: Date(), pet: game.pet, simNow: game.simNow, japanese: Prefs.shared.isJapanese,
+                         coins: game.coins, boxes: game.boxes, wander: 1, beat: 1)
+        var r = e
+        r.reaction = "meal"
+        r.wander = -2
+        return ZStack {
+            LinearGradient(colors: [Color(hex: 0x9FD3FF), Color(hex: 0xC9B8FF), Color(hex: 0xFFC9DE)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+            VStack(spacing: 18) {
+                HStack(spacing: 22) {
+                    tile(e, .systemSmall, width: 170, height: 170)
+                    tile(r, .systemSmall, width: 170, height: 170)
+                }
+                tile(e, .systemMedium, width: 362, height: 170)
+                tile(e, .systemLarge, width: 362, height: 380)
+            }
+        }
+    }
+
+    private func tile(_ e: PetEntry, _ f: WidgetFamily, width: CGFloat, height: CGFloat) -> some View {
+        TamaWidgetView(entry: e, size: f)
+            .padding(f == .systemSmall ? 14 : 16)
+            .frame(width: width, height: height)
+            .background(Color(hex: 0xFFF6EA))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
     }
 }
 #endif
