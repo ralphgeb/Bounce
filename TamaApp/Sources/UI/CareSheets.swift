@@ -89,6 +89,15 @@ struct PlaySheet: View {
         .fullScreenCover(item: $playing) { g in
             ArcadeScreen(game: game, kind: g)
         }
+        .onAppear {
+            if let g = game.requestedArcade {
+                game.requestedArcade = nil
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(500))
+                    playing = g
+                }
+            }
+        }
     }
 
     private func card(_ g: ArcadeGame) -> some View {

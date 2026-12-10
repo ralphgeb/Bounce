@@ -77,6 +77,8 @@ final class Game {
     var toast: String?
     /// A sheet to open (for screenshots).
     var requestedSheet: Sheet?
+    /// A game to open straight away in the arcade (demo scenes).
+    var requestedArcade: ArcadeGame?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored private var lastPat = Date.distantPast
 

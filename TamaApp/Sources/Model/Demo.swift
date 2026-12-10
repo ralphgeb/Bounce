@@ -57,6 +57,8 @@ extension Game {
         d.journey = [Moment(day: 1, key: "j.hatched", arg: sp.rawValue), Moment(day: 1, key: "j.named", arg: p.name),
                      Moment(day: 1, key: "j.evolved", arg: "child"), Moment(day: 2, key: "j.sick"), Moment(day: 2, key: "j.cured"),
                      Moment(day: 3, key: "j.evolved", arg: "teen"), Moment(day: 4, key: "j.visit", arg: "Kiki")]
+        d.arcade = ["guess": 4, "catcher": 14, "bounce": 820, "match": 640, "memory": 176, "hop": 22]
+        d.levels = ["maze": 4, "hue": 3]
         d.friends = [Friend(id: "Kiki·rabbit", name: "Kiki", species: .rabbit, stage: .adult, hat: "hat_bow", visits: 4, lastVisit: now)]
         replace(d)
         switch scene {
@@ -78,7 +80,12 @@ extension Game {
         case "friends": requestedSheet = .friends
         case "settings": requestedSheet = .settings
         case "walk": requestedSheet = .walk
-        default: overlay = nil
+        default:
+            overlay = nil
+            if scene.hasPrefix("g_"), let g = ArcadeGame(rawValue: String(scene.dropFirst(2))) {
+                requestedArcade = g
+                requestedSheet = .play
+            }
         }
     }
 }
