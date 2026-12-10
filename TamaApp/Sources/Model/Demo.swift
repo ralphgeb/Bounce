@@ -85,8 +85,8 @@ extension Game {
             overlay = .death(d.album[0])
         case "visit": overlay = .visit(d.friends[0])
         case "tutorial": overlay = .tutorial
-        case "tut5", "tut8":
-            requestedTutorialPage = scene == "tut5" ? 4 : 7
+        case _ where scene.hasPrefix("tut") && Int(scene.dropFirst(3)) != nil:
+            requestedTutorialPage = (Int(scene.dropFirst(3)) ?? 1) - 1
             overlay = .tutorial
         case "feed": requestedSheet = .feed
         case "play": requestedSheet = .play
