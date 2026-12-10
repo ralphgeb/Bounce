@@ -456,6 +456,7 @@ enum SpriteData {
         "p_belly": ["..k.k.k..", "...k.k...", "..kkkkk..", ".kwwwwwk.", "kwwwwwwwk", "kkkkkkkkk", "krrrrrrrk", ".krrrrrk.", "..kkkkk.."],
         "p_soap": ["......kk.", ".kk..kwwk", "kwwk.kwwk", "kwwk..kk.", ".kk......", "kkkkkkkkk", "kllllllwk", "klllllllk", "kkkkkkkkk"],
         "p_sun": [".....k.....", ".k.......k.", "....kkk....", "...kywyk...", "kk.kyyyk.kk", "...kyyyk...", "....kkk....", ".k.......k.", ".....k....."],
+        "p_youth": ["...kkk...", "...kwk...", "...kwk...", "..kkkkk..", ".klllllk.", "klwlllllk", "klwllllak", "klllllllk", ".kkkkkkk."],
         "bolt": ["....kkk", "...kyyk", "..kyyk.", ".kyyyyk", "kkkyyk.", "..kyk..", ".kyk...", ".kk...."],
         "drink": ["..kkk..", "..kwk..", ".kmmmk.", "kmwmmmk", "kmwmmmk", "kwwwwwk", "kmmmmmk", "kmmmmmk", "kkkkkkk"],
         "clover": ["..kk.kk.", ".keekeek", ".keeeeek", "..keeek.", ".keeeeek", ".keekeek", "..kkkkk.", "..k.....", ".k......"],

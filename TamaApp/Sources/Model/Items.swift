@@ -52,12 +52,14 @@ struct Item: Identifiable, Equatable {
         Item(id: "musicbox", kind: .toy, price: 600, fun: 25, tiring: 2),
         Item(id: "robot", kind: .toy, price: 800, fun: 45, tiring: 8),
         Item(id: "plush", kind: .toy, price: 1000, fun: 50, tiring: 1),
-        // Powers: each halves one need for good (every pet from then on). The clover is used up by the next egg.
+        // Powers: each halves one need for good (every pet from then on). The clover is used up by the next
+        // egg; the fountain of youth is drunk straight away (once per pet).
         Item(id: "clover", kind: .power, price: 800),
         Item(id: "p_soap", kind: .power, price: 1500),
         Item(id: "p_sun", kind: .power, price: 1500),
         Item(id: "p_shield", kind: .power, price: 2000),
         Item(id: "p_belly", kind: .power, price: 2000),
+        Item(id: "p_youth", kind: .power, price: 2000),
         // Hats
         Item(id: "hat_bow", kind: .hat, price: 250),
         Item(id: "hat_flower", kind: .hat, price: 300),

@@ -9,6 +9,7 @@ struct ShopSheet: View {
     @State private var tab = Game.shared.requestedShopTab ?? 0          // 0 food, 1 toys, 2 hats, 3 coins, 4 powers
     @State private var store = CoinStore.shared
     @State private var testPack: CoinStore.Pack?
+    @State private var youth = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -42,6 +43,17 @@ struct ShopSheet: View {
         }
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
+        .alert(L.t("youth_title"), isPresented: $youth) {
+            if game.pet.canDrinkYouth {
+                Button(L.t("youth_yes", Item.find("p_youth")?.price ?? 0)) {
+                    game.drinkYouth()
+                    if game.overlay != nil { dismiss() }
+                }
+            }
+            Button(L.t("cancel"), role: .cancel) {}
+        } message: {
+            Text(L.t(game.pet.canDrinkYouth ? "youth_body" : "youth_no"))
+        }
         .sheet(item: $testPack) { pack in
             TestCheckoutSheet(title: L.t(pack.nameKey), subtitle: L.t("pack_line", pack.coins), price: store.price(pack)) { bought in
                 if bought { store.testCredit(pack) }
@@ -74,7 +86,9 @@ struct ShopSheet: View {
         let wearing = game.pet.hat == item.id
         let afford = game.coins >= item.price
         return Button {
-            if item.kind == .hat && owned {
+            if item.id == "p_youth" {
+                youth = true
+            } else if item.kind == .hat && owned {
                 game.wear(wearing ? nil : item.id)
             } else if !owned {
                 game.buy(item)

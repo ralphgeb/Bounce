@@ -207,7 +207,7 @@ enum Sim {
             p.died = now
             p.cause = p.hunger <= 0 ? .hunger : p.sick ? .sick : p.happy <= 0 ? .sad : .dirty
             ev.append(.died)
-        } else if p.stage == .senior && p.ageDays(now) >= p.lifespan {
+        } else if p.stage == .senior && p.lifeDays(now) >= p.lifespan {
             p.alive = false
             p.died = now
             p.cause = .age

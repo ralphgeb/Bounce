@@ -55,6 +55,16 @@ struct Pet: Codable, Equatable {
 
     func has(_ power: String) -> Bool { powers?.contains(power) ?? false }
 
+    /// Days given back by the fountain of youth (once per pet): its age for growing old is its real
+    /// age minus these, so a pet that drinks it as a senior lives a whole second life.
+    var youth: Double?
+
+    /// The age that counts towards old age.
+    func lifeDays(_ now: Date) -> Double { max(0, ageDays(now) - (youth ?? 0)) }
+
+    /// The fountain works once, on a teen, adult or senior.
+    var canDrinkYouth: Bool { alive && youth == nil && (stage == .teen || stage == .adult || stage == .senior) }
+
     /// How long this one will live if all goes well (days), set when it hatches.
     var lifespan: Double = 18
 

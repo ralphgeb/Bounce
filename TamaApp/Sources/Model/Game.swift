@@ -621,6 +621,34 @@ final class Game {
     }
 
     /// Buys vitamins or electrolytes and gives them straight away (from the arcade, when out of energy).
+    /// The fountain of youth: bought and drunk at once. The pet becomes a child again (as if it had
+    /// just grown out of being a baby), keeps its name, care record and hat, and starts a new life.
+    func drinkYouth() {
+        guard pet.canDrinkYouth, let item = Item.find("p_youth"), data.coins >= item.price else {
+            if !pet.canDrinkYouth { say(L.t("youth_no")) } else { say(L.t("not_enough")); Sound.shared.play("nope") }
+            return
+        }
+        data.coins -= item.price
+        let now = data.simNow
+        let was = pet.stage
+        data.pet.youth = max(0, pet.ageDays(now) - Sim.duration(.baby) / 86400)
+        data.pet.stage = .child
+        data.pet.stageStart = now
+        data.pet.form = nil
+        data.pet.lifespan = 18
+        data.pet.weight = data.pet.idealWeight
+        data.pet.health = 100
+        data.pet.happy = min(100, pet.happy + 30)
+        data.pet.energy = 100
+        log("j.youth")
+        Sound.shared.play("evolve")
+        Haptics.notify(.success)
+        overlay = .evolve(from: was, to: .child)
+        touched()
+        save()
+        CoParent.shared.changed()
+    }
+
     func buyAndUse(_ id: String) {
         guard let item = Item.find(id), buy(item) else { return }
         data.food[id, default: 0] -= 1
@@ -881,7 +909,7 @@ final class Game {
         if pet.stage == .egg {
             data.pet.stageStart = data.simNow.addingTimeInterval(-Sim.duration(.egg))
         } else if pet.stage == .senior {
-            data.pet.lifespan = pet.ageDays(data.simNow)
+            data.pet.lifespan = pet.lifeDays(data.simNow)
         } else {
             data.pet.stageStart = data.simNow.addingTimeInterval(-Sim.duration(pet.stage))
         }
