@@ -16,8 +16,8 @@ from setup_bounce_unlock import API, BUNDLE_ID, PRODUCT_ID, S, get, post, rel
 
 NAME = "Tama Plus"
 TEXT = {
-    "en-US": ("Tama Plus", "Every hat and toy, double coins and a lucky unicorn charm."),
-    "en-GB": ("Tama Plus", "Every hat and toy, double coins and a lucky unicorn charm."),
+    "en-US": ("Tama Plus", "Every hat and toy, double coins, a unicorn charm."),
+    "en-GB": ("Tama Plus", "Every hat and toy, double coins, a unicorn charm."),
     "ja": ("Tama Plus", "ぼうしとおもちゃぜんぶ、コイン2ばい、ユニコーンのおまもり。"),
 }
 NOTE = ("A one-time purchase. It unlocks every hat and toy in the shop (Shop button, or Settings > Tama Plus), "
