@@ -1,0 +1,37 @@
+name: Tama – check the stats worker
+
+# Run by hand: checks the GitHub secrets TAMA_STATS_URL / TAMA_STATS_KEY are set and that the
+# Cloudflare worker answers, its database works and the app's key is accepted. Writes nothing and
+# never prints the secrets.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      URL: ${{ secrets.TAMA_STATS_URL }}
+      KEY: ${{ secrets.TAMA_STATS_KEY }}
+    steps:
+      - name: Secrets
+        run: |
+          [ -n "$URL" ] && echo "TAMA_STATS_URL is set" || { echo "::error::TAMA_STATS_URL is missing"; exit 1; }
+          case "$URL" in https://*) echo "  it starts with https://";; *) echo "::error::TAMA_STATS_URL must start with https://"; exit 1;; esac
+          case "$URL" in */) echo "::warning::TAMA_STATS_URL ends with / (fine, the app trims it)";; esac
+          case "$URL" in */tama*) echo "::error::TAMA_STATS_URL should be just the worker address, without /tama/...";; esac
+          [ -n "$KEY" ] && echo "TAMA_STATS_KEY is set" || echo "::notice::TAMA_STATS_KEY is empty (fine only if the worker has no APP_KEY)"
+      - name: The worker and its database
+        run: |
+          BASE="${URL%/}"
+          code=$(curl -s -o body.txt -w '%{http_code}' "$BASE/tama/health" || true)
+          echo "GET /tama/health -> $code: $(head -c 200 body.txt)"
+          [ "$code" = "200" ] || { echo "::error::The worker didn't answer /tama/health with 200"; exit 1; }
+      - name: The app's key
+        run: |
+          BASE="${URL%/}"
+          # An empty device: with the right key the worker answers 400 (bad device) and saves nothing.
+          code=$(curl -s -o body.txt -w '%{http_code}' -X POST -H 'content-type: application/json' \
+                 -H "x-tama-app: $KEY" --data '{"device":"x"}' "$BASE/tama/ping" || true)
+          echo "POST /tama/ping (test, saves nothing) -> $code: $(head -c 200 body.txt)"
+          if [ "$code" = "403" ]; then echo "::error::The worker refused the app's key: TAMA_STATS_KEY must equal the worker's APP_KEY"; exit 1; fi
+          [ "$code" = "400" ] && echo "::notice::All good: the app's key is accepted."
