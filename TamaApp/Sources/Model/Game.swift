@@ -768,7 +768,7 @@ final class Game {
             data.pet.happy = min(100, pet.happy + Double(15 * n))
             data.pet.weight = max(pet.idealWeight - 5, pet.weight - n)
             touched()
-            react(.happy, "foot", "walk")
+            react(.happy, "steps", "walk")
             Sound.shared.play("win", volume: 0.7)
         }
         if steps >= 10_000 && !data.bigWalk {
@@ -789,30 +789,51 @@ final class Game {
 
     // MARK: Friends
 
-    /// A small code for this pet: what a friend's Tama needs to show it visiting.
+    /// A short, readable card for this pet: kibi://Uni/unicorn/child (and the hat, if it wears one).
+    /// That's all a friend's Kibi needs to show it visiting; nothing about you.
     var inviteCode: String {
-        let card: [String: String] = ["n": pet.name, "s": pet.species.rawValue, "t": pet.stage.rawValue, "h": pet.hat ?? ""]
-        let raw = (try? JSONSerialization.data(withJSONObject: card, options: [.sortedKeys])) ?? Data()
-        return raw.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        let name = pet.name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "Kibi"
+        var parts = [name, pet.species.rawValue, pet.stage.rawValue]
+        if let h = pet.hat { parts.append(h.replacingOccurrences(of: "hat_", with: "")) }
+        return parts.joined(separator: "/")
     }
 
-    var inviteURL: URL { URL(string: "tama://visit?d=\(inviteCode)")! }
+    var inviteURL: URL { URL(string: "kibi://\(inviteCode)") ?? URL(string: "kibi://")! }
 
-    /// Opens a friend's card (a tama:// link, or the code on its own). False if it can't be read.
-    @discardableResult
-    func visit(from text: String) -> Bool {
-        var code = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// Reads a friend's card: kibi://Name/animal/stage[/hat], anywhere in a message, or an older
+    /// tama://visit?d= code. Nil if it can't be read.
+    static func readCard(_ text: String) -> (name: String, species: Species, stage: Stage?, hat: String?)? {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let r = t.range(of: "kibi://", options: .caseInsensitive) {
+            var rest = String(t[r.upperBound...])
+            if let end = rest.firstIndex(where: { $0.isWhitespace || $0 == "\"" || $0 == "'" }) { rest = String(rest[..<end]) }
+            let bits = rest.split(separator: "/").map { String($0).removingPercentEncoding ?? String($0) }
+            guard bits.count >= 2, !bits[0].isEmpty, let sp = Species(rawValue: bits[1].lowercased()) else { return nil }
+            let stage = bits.count > 2 ? Stage(rawValue: bits[2].lowercased()) : nil
+            let hat = bits.count > 3 && !bits[3].isEmpty ? "hat_" + bits[3].lowercased() : nil
+            return (bits[0], sp, stage, hat)
+        }
+        var code = t
         if let r = code.range(of: "?d=") { code = String(code[r.upperBound...]) }
-        if let space = code.firstIndex(where: { $0 == " " || $0 == "\n" }) { code = String(code[..<space]) }
+        if let space = code.firstIndex(where: { $0.isWhitespace }) { code = String(code[..<space]) }
         var b64 = code.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
         while b64.count % 4 != 0 { b64 += "=" }
         guard let raw = Data(base64Encoded: b64),
-              let card = try? JSONSerialization.jsonObject(with: raw) as? [String: String],
-              let name = card["n"], !name.isEmpty,
-              let sp = card["s"].flatMap(Species.init(rawValue:)) else { return false }
-        let stage = card["t"].flatMap(Stage.init(rawValue:)) ?? .child
-        let hatID = card["h"] ?? ""
-        let hat: String? = hatID.isEmpty ? nil : hatID
+              let card = (try? JSONSerialization.jsonObject(with: raw)) as? [String: Any],
+              let name = card["n"] as? String, !name.isEmpty,
+              let sp = (card["s"] as? String).flatMap(Species.init(rawValue:)) else { return nil }
+        let hat = (card["h"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        return (name, sp, (card["t"] as? String).flatMap(Stage.init(rawValue:)), hat)
+    }
+
+    /// Opens a friend's card. False if it can't be read.
+    @discardableResult
+    func visit(from text: String) -> Bool {
+        guard let card = Self.readCard(text) else { return false }
+        let name = String(card.name.prefix(24))
+        let sp = card.species
+        let stage = card.stage ?? .child
+        let hat: String? = card.hat.flatMap { h in Item.all.contains(where: { $0.id == h }) ? h : nil }
         let id = name + "·" + sp.rawValue
         var f = data.friends.first(where: { $0.id == id }) ?? Friend(id: id, name: name, species: sp, stage: stage, hat: hat, visits: 0, lastVisit: .distantPast)
         let firstToday = Self.day(f.lastVisit) != Self.day(Date())

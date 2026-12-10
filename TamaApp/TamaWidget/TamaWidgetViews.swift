@@ -53,6 +53,8 @@ struct CareIntent: AppIntent {
         s.spot = ([-3, -2, -1, 0, 1, 2, 3].filter { abs($0 - old) >= 2 }).randomElement() ?? 0
         Shared.saveSnapshot(s)
         if did { Shared.addAction(WidgetAction(action: a, at: now)) }
+        // Every Kibi widget on the home screen shows the same moment, not just the one tapped.
+        WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }
 }
@@ -555,6 +557,9 @@ struct TamaWidgetView: View {
     }
 
     private func mood(_ p: Pet) -> Mood {
+        if !p.alive { return .sick }
+        // Asleep stays asleep, whatever was just pressed (as in the app).
+        if p.asleep { return .sleep }
         if let r = entry.reaction {
             switch r {
             case "meal", "snack": return .eat
@@ -562,8 +567,7 @@ struct TamaWidgetView: View {
             default: return .happy
             }
         }
-        if !p.alive || p.sick { return .sick }
-        if p.asleep { return .sleep }
+        if p.sick { return .sick }
         if p.isHungry || p.isBored || p.isWeak || p.isDirty { return .sad }
         return entry.beat % 3 == 2 ? .blink : (entry.beat % 4 == 1 ? .happy : .idle)
     }
@@ -593,19 +597,15 @@ struct TamaWidgetView: View {
         return nil
     }
 
-    /// The buttons that matter most right now come first.
+    /// The buttons, always in the same places (so they don't jump about after a tap): meal, clean,
+    /// pat (medicine instead while it's sick), light. The one it needs most is highlighted.
     private func picks(_ p: Pet, count: Int) -> [CareAction] {
-        var out: [CareAction] = []
-        func add(_ a: CareAction) { if !out.contains(a) { out.append(a) } }
-        if p.sick { add(.medicine) }
-        if p.asleep && !p.lightsOff && isNight { add(.light) }
-        if p.poops > 0 || p.hygiene < 35 { add(.clean) }
-        if p.isHungry { add(.meal) }
-        if p.tantrum { add(.scold) }
-        if p.isBored { add(.pat) }
-        if !p.asleep && p.lightsOff && !isNight { add(.light) }
-        for a in [CareAction.meal, .pat, .clean, .light, .snack] { add(a) }
-        return Array(out.prefix(count))
+        let all: [CareAction] = [.meal, .clean, p.sick ? .medicine : .pat, .light]
+        if count >= 4 { return all }
+        // Three: drop whichever matters least right now.
+        if p.sick { return [.medicine, .meal, .clean] }
+        if p.asleep || p.lightsOff || isNight { return [.meal, .clean, .light] }
+        return [.meal, .clean, .pat]
     }
 
     private func buttons(_ p: Pet, count: Int, labels: Bool) -> some View {

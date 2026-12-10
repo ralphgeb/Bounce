@@ -151,7 +151,7 @@ struct HomeView: View {
             HStack(spacing: 10) {
                 action("pill", "medicine", Theme.pink, off) { game.medicine() }
                 action("bang", "scold", Theme.white, off) { game.scold() }
-                action("foot", "walk", Theme.mint, false) { sheet = .walk }
+                action("steps", "walk", Theme.mint, false) { sheet = .walk }
                 action("coin", "shop", Theme.yellow, false) { sheet = .shop }
             }
         }

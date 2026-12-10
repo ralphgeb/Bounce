@@ -1,5 +1,6 @@
 import AVFoundation
 import QuartzCore
+import UIKit
 
 /// Tama's sounds: soft little chiptune beeps (square and triangle waves, rounded off so they never
 /// shrill), made by tools/make_sounds.py. "Ambient": they mix with your music and go quiet with
@@ -47,8 +48,10 @@ final class Sound {
         }
     }
 
+    private static var onScreen: Bool { UIApplication.shared.applicationState == .active }
+
     private func restart() {
-        guard !engine.isRunning else { return }
+        guard !engine.isRunning, Self.onScreen else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
         try? engine.start()
     }
@@ -64,7 +67,9 @@ final class Sound {
             let i = Int.random(in: 1...n)
             if i > 1 { take = name + "\(i)" }
         }
-        guard Prefs.shared.sound, !muted, let buffer = buffers[take] else { return }
+        // Never from the background: iOS stops the audio engine there, and starting a sound on a
+        // stopped engine ends the app.
+        guard Prefs.shared.sound, !muted, Self.onScreen, let buffer = buffers[take] else { return }
         let now = CACurrentMediaTime()
         if let last = lastPlayed[name], now - last < gap { return }
         lastPlayed[name] = now
@@ -83,7 +88,7 @@ final class Sound {
         if name == song, musicVoice.isPlaying { return }
         musicVoice.stop()
         song = name
-        guard let name, Prefs.shared.sound, !muted, let buffer = buffers[name] else { return }
+        guard let name, Prefs.shared.sound, !muted, Self.onScreen, let buffer = buffers[name] else { return }
         if !engine.isRunning { restart() }
         guard engine.isRunning else { return }
         musicVoice.volume = volume

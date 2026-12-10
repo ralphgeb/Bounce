@@ -65,6 +65,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: Kibi
             CFBundleURLSchemes:
+              - kibi
               - tama
     settings:
       base:

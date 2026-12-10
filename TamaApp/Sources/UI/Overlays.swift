@@ -324,7 +324,7 @@ struct TutorialCard: View {
             HStack(alignment: .bottom, spacing: 12) {
                 PetSprite(species: .chick, stage: .teen, mood: .happy, pixel: 7).offset(y: up)
                 VStack(spacing: 8) {
-                    Icon("foot", dot: 4).offset(x: beat % 2 == 0 ? -4 : 4)
+                    Icon("steps", dot: 4).offset(y: beat % 2 == 0 ? -3 : 3)
                     Icon("coin", dot: 4)
                 }
                 .offset(y: -40)

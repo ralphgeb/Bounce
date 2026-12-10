@@ -202,7 +202,7 @@ struct WalkSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 SheetHeader(title: L.t("walk_title")) { dismiss() }
                 HStack(spacing: 14) {
-                    Icon("foot", dot: 5)
+                    Icon("steps", dot: 5)
                     VStack(alignment: .leading, spacing: 6) {
                         PixelText("\(steps)", dot: 4)
                         Text(L.t("walk_today_label")).font(Theme.label(13)).foregroundStyle(Theme.ink.opacity(0.7))

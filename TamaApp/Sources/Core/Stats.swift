@@ -51,9 +51,10 @@ final class Stats {
     func began() {
         started = Date()
         add(seconds: 0, sessions: 1)
-        WidgetCenter.shared.getCurrentConfigurations { [weak self] r in
+        // Called back on a background queue.
+        WidgetCenter.shared.getCurrentConfigurations { @Sendable r in
             let n = (try? r.get().count) ?? 0
-            Task { @MainActor in self?.widgets = n }
+            Task { @MainActor in Stats.shared.widgets = n }
         }
         timer?.cancel()
         timer = Task { @MainActor [weak self] in

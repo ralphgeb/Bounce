@@ -12,7 +12,7 @@ struct MatchGame: View {
     }
 
     private static let n = 7
-    private static let kinds = ["apple", "fish", "cookie", "candy", "strawberry", "donut"]
+    private static let kinds = ["apple", "fish", "cookie", "candy", "onigiri", "donut"]
     private static let goal = 600
     private static let moveCount = 20
 

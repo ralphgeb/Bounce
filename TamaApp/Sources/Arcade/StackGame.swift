@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Tower: a block slides from side to side above the tower; tap to drop it. Whatever hangs over
-/// the edge breaks off and falls, so the next block is narrower. Land three perfectly in a row
+/// the edge breaks off and falls, so the next block is narrower. Land two perfectly in a row
 /// and the block grows back a little. Your pet rides on top. Build 12 floors to win.
 struct StackGame: View {
     let pet: Pet
@@ -53,7 +53,8 @@ struct StackGame: View {
     private let timer = Timer.publish(every: 1.0 / 60, on: .main, in: .common).autoconnect()
 
     private var built: Int { floors.count - 1 }
-    private var interval: Double { max(0.05, 0.17 - Double(built) * 0.0095) }
+    /// A little slower than before, speeding up gently floor by floor.
+    private var interval: Double { max(0.08, 0.21 - Double(built) * 0.009) }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -140,7 +141,7 @@ struct StackGame: View {
 
             // The pet, riding on top of the tower.
             let top = floors[floors.count - 1]
-            let p = (cell * 2.1 / 16).rounded(.down) + 0.5
+            let p = (cell * 1.7 / 16).rounded(.down) + 0.5
             let px = left + (CGFloat(top.left) + CGFloat(top.width) / 2) * cell - 8 * p
             let py = floorY(Double(floors.count - 1)) - 16 * p + p
             ctx.pixels(petRows, petColors, at: CGPoint(x: px.rounded(), y: py.rounded()), pixel: p)
@@ -152,9 +153,9 @@ struct StackGame: View {
                 sc.pixels(sp, iconColors, at: CGPoint(x: px + p * 17, y: py + p * 4), pixel: p)
             }
 
-            // The sliding block, one floor up.
+            // The sliding block, high enough to pass over the pet's head (never in front of it).
             if !over {
-                block(ctx, mover, x: left + CGFloat(mover.left) * cell, y: floorY(Double(floors.count)) - cell * 0.15,
+                block(ctx, mover, x: left + CGFloat(mover.left) * cell, y: py - bh - p * 3,
                       w: CGFloat(mover.width) * cell, h: bh, face: true)
             }
         }
@@ -194,7 +195,7 @@ struct StackGame: View {
     private func tick() {
         let dt = 1.0 / 60
         // The camera follows the tower up, keeping room for the pet and the next block.
-        let target = max(0, Double(floors.count) - 7)
+        let target = max(0, Double(floors.count) - 6)
         camera += (target - camera) * 0.12
         sparkle = max(0, sparkle - dt)
         landed = max(0, landed - dt * 5)
@@ -243,8 +244,8 @@ struct StackGame: View {
             sparkle = 0.6
             Sound.shared.play("pair", volume: 0.7)
             Haptics.tap(.medium)
-            // Three perfect in a row: the block grows back by one.
-            if streak % 3 == 0 && placed.width < 5 {
+            // Two perfect in a row: the block grows back by one.
+            if streak % 2 == 0 && placed.width < 5 {
                 if placed.left + placed.width < Self.cols { placed.width += 1 } else { placed.left -= 1; placed.width += 1 }
                 Sound.shared.play("life_up", volume: 0.6)
             }

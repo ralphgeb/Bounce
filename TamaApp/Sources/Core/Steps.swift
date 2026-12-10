@@ -20,8 +20,10 @@ enum Steps {
     static func today() async -> Int? {
         guard available, !denied else { return nil }
         let start = Calendar.current.startOfDay(for: Date())
+        let p = pedometer
         return await withCheckedContinuation { (cont: CheckedContinuation<Int?, Never>) in
-            pedometer.queryPedometerData(from: start, to: Date()) { data, _ in
+            // The answer comes on a background queue: the closure must not be tied to the main thread.
+            p.queryPedometerData(from: start, to: Date()) { @Sendable data, _ in
                 cont.resume(returning: data?.numberOfSteps.intValue)
             }
         }

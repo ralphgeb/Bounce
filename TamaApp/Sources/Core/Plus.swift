@@ -4,8 +4,8 @@ import SwiftUI
 /// Tama Plus: a monthly subscription through the App Store (StoreKit 2). Without it each arcade game
 /// can be played once a day; with it, as often as you like (each game still costs its fee and an
 /// energy box). Everything else in the game is the same for everyone. Until the subscription is
-/// live in App Store Connect, TestFlight and development builds use the test checkout, which
-/// grants a 30-day test month.
+/// live in App Store Connect the button says the store isn't reachable; TestFlight buys it in
+/// Apple's sandbox (nothing charged, renews every few minutes).
 @MainActor
 @Observable
 final class Plus {
@@ -43,8 +43,6 @@ final class Plus {
         default: return "$0.99"
         }
     }
-
-    var needsTestCheckout: Bool { product == nil && Distribution.isTestFlight }
 
     private init() {
         testUntil = defaults.object(forKey: "plus.testUntil") as? Date
@@ -117,7 +115,6 @@ final class Plus {
 /// The Tama Plus offer: what it does, the price per month, and the subscription's small print.
 struct PlusCard: View {
     @State private var plus = Plus.shared
-    @State private var testing = false
     @State private var manage = false
     var compact = false
 
@@ -147,9 +144,8 @@ struct PlusCard: View {
                 .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 12))
             } else {
                 Button {
-                    if plus.needsTestCheckout { testing = true } else {
-                        Task { if await plus.buy() { Haptics.notify(.success); Sound.shared.play("win") } }
-                    }
+                    // Apple's own subscription sheet, as for coin packs.
+                    Task { if await plus.buy() { Haptics.notify(.success); Sound.shared.play("win") } }
                 } label: {
                     VStack(spacing: 2) {
                         Text(L.t("plus_buy", plus.price)).font(Theme.label(17))
@@ -174,11 +170,6 @@ struct PlusCard: View {
         .padding(16)
         .chunky(Theme.white, radius: 18)
         .manageSubscriptionsSheet(isPresented: $manage)
-        .sheet(isPresented: $testing) {
-            TestCheckoutSheet(title: "Kibi Plus", subtitle: L.t("plus_month"), price: plus.price) { ok in
-                if ok { plus.testSubscribe(); Sound.shared.play("win") }
-            }
-        }
     }
 
     private func perk(_ icon: String, _ key: String) -> some View {

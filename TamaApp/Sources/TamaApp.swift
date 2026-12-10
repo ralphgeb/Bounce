@@ -50,7 +50,7 @@ struct TamaApp: App {
             .preferredColorScheme(.light)
             .onReceive(clock) { _ in game.tick() }
             .onOpenURL { url in
-                if url.scheme == "tama" {
+                if url.scheme == "kibi" || url.scheme == "tama" {
                     game.visit(from: url.absoluteString)
                 } else if url.absoluteString.contains("icloud.com/share") {
                     Task { await co.open(url: url) }

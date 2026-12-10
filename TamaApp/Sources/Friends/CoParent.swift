@@ -277,15 +277,26 @@ final class CoParent {
         return p
     }
 
+    /// What went wrong, in words, with Apple's error number at the end so a tester can report it.
     private func describe(_ error: Error) -> String {
-        if let e = error as? CKError {
-            switch e.code {
-            case .notAuthenticated: return L.t("share_icloud")
-            case .networkUnavailable, .networkFailure: return L.t("share_offline")
-            case .serverRejectedRequest, .invalidArguments, .badContainer, .missingEntitlement: return L.t("share_setup")
-            default: break
-            }
+        var e = error as? CKError
+        // A batch that failed reports the first item's own error inside.
+        if let p = e, p.code == .partialFailure,
+           let inner = p.partialErrorsByItemID?.values.first(where: { ($0 as? CKError)?.code != .batchRequestFailed }) as? CKError {
+            e = inner
         }
-        return L.t("share_failed")
+        guard let e else { return L.t("share_failed") + " (\((error as NSError).domain) \((error as NSError).code))" }
+        let words: String
+        switch e.code {
+        case .notAuthenticated: words = L.t("share_icloud")
+        case .networkUnavailable, .networkFailure, .serviceUnavailable, .requestRateLimited, .zoneBusy:
+            words = L.t("share_offline")
+        case .serverRejectedRequest, .invalidArguments, .badContainer, .missingEntitlement, .permissionFailure,
+             .unknownItem, .constraintViolation:
+            words = L.t("share_setup")
+        case .quotaExceeded: words = L.t("share_full")
+        default: words = L.t("share_failed")
+        }
+        return words + " (iCloud \(e.code.rawValue))"
     }
 }

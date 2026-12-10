@@ -412,6 +412,7 @@ enum SpriteData {
         "sparkle": ["...k...", "...a...", ".kaaak.", "kaawaak", ".kaaak.", "...a...", "...k..."],
         "ball": ["..kkkk..", ".kaawwk.", "kaawwwwk", "kawwwaak", "kwwwaaak", "kwwaaawk", ".kwaawk.", "..kkkk.."],
         "foot": [".kk..kk.", ".kk..kk.", "........", "kk.kk.kk", "kk.kk.kk", "..kkkk..", ".kkkkkk.", ".kkkkkk.", "..kkkk.."],
+        "steps": ["........kkk.", ".......kaaak", ".......kaaak", ".......kaaak", ".kkk....kak.", "kaaak...kkk.", "kaaak.......", "kaaak...kkk.", ".kak...kaaak", ".kkk....kkk.", "............", ".kkk........", "kaaak.......", ".kkk........"],
         "bubble": [".kkkkkkkkkk.", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", ".kkkkkwkkkk.", ".....kk....."],
         "tantrum": ["k...k", ".k.k.", "..k..", ".k.k.", "k...k"],
         "star": ["....k....", "...kak...", "...kak...", "kkkaaakkk", "kawaaaaak", ".kaaaaak.", "..kaaak..", ".kaaaaak.", ".kaakaak.", "kaak.kaak", "kkk...kkk"],

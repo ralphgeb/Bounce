@@ -100,8 +100,17 @@ struct ShopSheet: View {
                 Group {
                     if item.kind == .hat && owned {
                         Text(wearing ? L.t("take_off") : L.t("wear"))
+                    } else if owned && item.kind == .power {
+                        // A charm that's working: a bold tick on a teal card.
+                        HStack(spacing: 4) {
+                            Image(systemName: "checkmark").font(.system(size: 10, weight: .black))
+                            Text(L.t("power_on"))
+                        }
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Capsule().fill(Theme.white))
+                        .overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 1.5))
                     } else if owned {
-                        Text(L.t(item.kind == .power ? "power_on" : "have_it")).opacity(0.6)
+                        Text(L.t("have_it")).opacity(0.6)
                     } else {
                         HStack(spacing: 3) {
                             Icon("coin", dot: 1.5)
@@ -112,7 +121,7 @@ struct ShopSheet: View {
                 }
                 .font(Theme.label(12))
                 if item.kind == .power {
-                    Text(L.t("power." + item.id)).font(Theme.body(10)).foregroundStyle(Theme.muted).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(L.t("power." + item.id)).font(Theme.body(10)).foregroundStyle(owned ? Theme.ink.opacity(0.75) : Theme.muted).lineLimit(2).minimumScaleFactor(0.7)
                         .multilineTextAlignment(.center)
                 }
                 if item.kind == .food {
@@ -125,7 +134,7 @@ struct ShopSheet: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10).padding(.horizontal, 4)
         }
-        .buttonStyle(ChunkyStyle(fill: wearing ? Theme.yellow : Theme.white))
+        .buttonStyle(ChunkyStyle(fill: wearing ? Theme.yellow : (owned && item.kind == .power ? Theme.mint : Theme.white)))
     }
 
     /// "+40 food · +8 fun"
@@ -173,7 +182,7 @@ struct ShopSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 earn("bolt", "earn_energy")
                 earn("ball", "earn_games")
-                earn("foot", "earn_walk")
+                earn("steps", "earn_walk")
                 earn("star", "earn_grow")
                 earn("friends", "earn_friends")
                 earn("sparkle", "earn_daily")

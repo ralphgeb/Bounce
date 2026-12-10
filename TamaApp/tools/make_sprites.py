@@ -433,6 +433,11 @@ ICONS = {
     "foot": [
         ".kk..kk.", ".kk..kk.", "........", "kk.kk.kk", "kk.kk.kk", "..kkkk..", ".kkkkkk.", ".kkkkkk.", "..kkkk..",
     ],
+    # Footprints: a left and a right shoe print, one step apart.
+    "steps": [
+        "........kkk.", ".......kaaak", ".......kaaak", ".......kaaak", ".kkk....kak.", "kaaak...kkk.", "kaaak.......",
+        "kaaak...kkk.", ".kak...kaaak", ".kkk....kkk.", "............", ".kkk........", "kaaak.......", ".kkk........",
+    ],
     "bubble": [
         ".kkkkkkkkkk.", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk",
         "kwwwwwwwwwwk", "kwwwwwwwwwwk", ".kkkkkwkkkk.", ".....kk.....",

@@ -54,8 +54,8 @@ struct FriendsSheet: View {
         if game.pet.stage != .egg && game.pet.alive {
             codeCard(text: game.inviteURL.absoluteString, caption: L.t("my_code"))
             let p = game.pet
-            ShareLink(item: game.inviteURL, subject: Text("Kibi"),
-                      message: Text(L.t("invite_text", p.name, L.species(p.species), game.inviteURL.absoluteString))) {
+            ShareLink(item: L.t("invite_text", p.name, L.species(p.species).lowercased(), game.inviteURL.absoluteString),
+                      subject: Text("Kibi"), preview: SharePreview(L.t("invite_title", p.name))) {
                 HStack(spacing: 10) {
                     Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .bold))
                     Text(L.t("invite")).font(Theme.label(16))
@@ -86,7 +86,7 @@ struct FriendsSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L.t("enter_code")).font(Theme.label(14)).foregroundStyle(Theme.muted)
             HStack(spacing: 10) {
-                TextField("tama://visit?d=…", text: $code)
+                TextField("kibi://…", text: $code)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .font(Theme.body(14))
