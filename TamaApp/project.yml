@@ -16,12 +16,11 @@ targets:
     platform: iOS
     sources:
       - Sources
-    dependencies:
-      - target: TamaWidget                 # the home-screen widget, embedded in the app
-    entitlements:
-      path: Sources/Tama.entitlements
-      properties:
-        com.apple.security.application-groups: [group.com.ralphgeb.bounce]
+    # The home-screen widget (TamaWidget, below) is ready but not embedded yet: it shares the pet
+    # through the App Group group.com.ralphgeb.bounce, which has to be registered once by hand
+    # (developer.apple.com > Identifiers > App Groups). Then add back to this target:
+    #   dependencies: [{target: TamaWidget}]
+    #   entitlements: {path: Sources/Tama.entitlements, properties: {com.apple.security.application-groups: [group.com.ralphgeb.bounce]}}
     info:
       path: Sources/Info.plist
       properties:
