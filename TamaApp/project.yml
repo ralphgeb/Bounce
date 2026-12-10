@@ -22,14 +22,15 @@ targets:
     #   dependencies: [{target: TamaWidget}]
     #   entitlements: {path: Sources/Tama.entitlements, properties: {com.apple.security.application-groups: [group.com.ralphgeb.bounce]}}
     #
-    # Looking after a pet together (Friends > Together) uses iCloud (CloudKit sharing). It is ready
-    # but off until the iCloud container iCloud.com.ralphgeb.bounce is registered once by hand
-    # (developer.apple.com > Identifiers > iCloud Containers, then tick iCloud > CloudKit on the
-    # com.ralphgeb.bounce App ID and pick that container). Then set TamaCloudKit below to true and
-    # add these to the entitlements:
-    #   com.apple.developer.icloud-container-identifiers: [iCloud.com.ralphgeb.bounce]
-    #   com.apple.developer.icloud-services: [CloudKit]
-    #   com.apple.developer.icloud-container-environment: Development   (so the record types appear on first use)
+    # Looking after a pet together (Friends > Together) uses iCloud (CloudKit sharing) in the
+    # container iCloud.com.ralphgeb.bounce, registered by hand on the App ID. TestFlight and the App
+    # Store use the Production database, so the record type SharedPet (fields: snapshot = Bytes,
+    # updated = Date/Time) must be created in the CloudKit Console and deployed to Production once.
+    entitlements:
+      path: Sources/Tama.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers: [iCloud.com.ralphgeb.bounce]
+        com.apple.developer.icloud-services: [CloudKit]
     info:
       path: Sources/Info.plist
       properties:
@@ -46,7 +47,7 @@ targets:
         NSFaceIDUsageDescription: Tama's test checkout in TestFlight confirms it's you before a pretend purchase. Nothing is charged.
         NSCameraUsageDescription: Tama uses the camera to scan a friend's pet code.
         CKSharingSupported: true
-        TamaCloudKit: false
+        TamaCloudKit: true
         NSMotionUsageDescription: Tama reads your step count so your walks can feed, cheer up and slim down your pet. Your steps stay on your iPhone.
         CFBundleURLTypes:
           - CFBundleURLName: Tama

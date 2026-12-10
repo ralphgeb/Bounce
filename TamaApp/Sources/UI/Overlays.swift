@@ -229,35 +229,46 @@ struct VisitCard: View {
     }
 }
 
-/// How to play, in five cards.
+/// How to play, in ten cards: the egg, feeding, cleaning and medicine, day and night, calls and
+/// care mistakes, growing up, walks, the arcade, the shop, and friends.
 struct TutorialCard: View {
     @Bindable var game: Game
     @State private var page = 0
     @State private var beat = 0
     private let timer = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
+    static let pages = 10
 
     var body: some View {
         VStack(spacing: 16) {
-            SkyWindow(night: page == 2) {
+            SkyWindow(night: page == 3) {
                 picture.frame(maxWidth: .infinity)
             }
-            HStack(spacing: 6) {
-                ForEach(0..<5, id: \.self) { i in
-                    Rectangle().fill(i == page ? Theme.ink : Theme.ink.opacity(0.2)).frame(width: i == page ? 18 : 8, height: 8)
+            HStack(spacing: 5) {
+                ForEach(0..<Self.pages, id: \.self) { i in
+                    Rectangle().fill(i == page ? Theme.ink : Theme.ink.opacity(0.2)).frame(width: i == page ? 16 : 7, height: 7)
                 }
             }
             Text(L.t("tut\(page + 1)_t")).font(Theme.label(22))
             Text(L.t("tut\(page + 1)_b")).font(Theme.body(15)).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 84, alignment: .top)
+                .frame(minHeight: 104, alignment: .top)
             HStack(spacing: 12) {
-                if page < 4 {
+                if page > 0 {
+                    Button {
+                        Sound.shared.play("tap", volume: 0.6)
+                        withAnimation(.easeOut(duration: 0.2)) { page -= 1 }
+                    } label: {
+                        Image(systemName: "chevron.left").font(.system(size: 16, weight: .black)).frame(width: 48, height: 48)
+                    }
+                    .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 14))
+                    .accessibilityLabel("Back")
+                } else {
                     Button(L.t("skip")) { game.finishTutorial() }
                         .font(Theme.label(15)).foregroundStyle(Theme.muted).padding(.horizontal, 8)
                 }
-                BigButton(title: page < 4 ? L.t("next") : L.t("start")) {
+                BigButton(title: page < Self.pages - 1 ? L.t("next") : L.t("start")) {
                     Sound.shared.play("tap")
-                    if page < 4 { withAnimation(.easeOut(duration: 0.2)) { page += 1 } } else { game.finishTutorial() }
+                    if page < Self.pages - 1 { withAnimation(.easeOut(duration: 0.2)) { page += 1 } } else { game.finishTutorial() }
                 }
             }
         }
@@ -278,21 +289,64 @@ struct TutorialCard: View {
             }
         case 1:
             HStack(alignment: .bottom, spacing: 10) {
-                Icon("onigiri", dot: 5).offset(y: -40)
+                Icon(beat % 4 < 2 ? "onigiri" : "burger", dot: 5).offset(y: -40)
                 PetSprite(species: .rabbit, stage: .child, mood: beat % 4 < 2 ? .eat : .happy, pixel: 8).offset(y: up)
-                Icon("poop", dot: 4)
+                Icon("cake", dot: 4).offset(y: -20)
             }
         case 2:
+            HStack(alignment: .bottom, spacing: 10) {
+                Icon(beat % 4 < 2 ? "poop" : "sparkle", dot: 4)
+                PetSprite(species: .fox, stage: .child, mood: beat % 4 < 2 ? .sick : .happy, pixel: 8).offset(y: up)
+                Icon("pill", dot: 4).offset(y: -50)
+            }
+        case 3:
             HStack(alignment: .bottom, spacing: 10) {
                 PetSprite(species: .bear, stage: .teen, mood: .sleep, pixel: 8)
                 Icon("z", dot: 4).colorInvert().offset(y: -120 + up)
             }
-        case 3:
+        case 4:
+            HStack(alignment: .bottom, spacing: 10) {
+                PetSprite(species: .penguin, stage: .child, mood: beat % 2 == 0 ? .sad : .idle, pixel: 8)
+                VStack(spacing: 6) {
+                    Icon("bang", dot: 4).opacity(beat % 2 == 0 ? 1 : 0.3)
+                    Icon("onigiri", dot: 3)
+                }
+                .offset(y: -60)
+            }
+        case 5:
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(0..<5, id: \.self) { i in
-                    PetSprite(species: .dog, stage: Self.grownStages[i], mood: .happy, pixel: 3.6)
+                    PetSprite(species: .dog, stage: Self.grownStages[i], mood: .happy, pixel: 3.6, form: i == 3 ? 1 : nil)
                         .offset(y: beat % 5 == i ? -6 : 0)
                 }
+            }
+        case 6:
+            HStack(alignment: .bottom, spacing: 12) {
+                PetSprite(species: .chick, stage: .teen, mood: .happy, pixel: 7).offset(y: up)
+                VStack(spacing: 8) {
+                    Icon("foot", dot: 4).offset(x: beat % 2 == 0 ? -4 : 4)
+                    Icon("coin", dot: 4)
+                }
+                .offset(y: -40)
+            }
+        case 7:
+            HStack(spacing: 10) {
+                ForEach([ArcadeGame.maze, .bounce, .match, .hop], id: \.self) { g in
+                    PixelArt(rows: g.art, colors: Art.iconColors(accent: Theme.yellow, second: Theme.sky), pixel: 4)
+                        .padding(6)
+                        .chunky(g.color, radius: 10, shadow: 3)
+                        .offset(y: beat % 4 == ArcadeGame.allCases.firstIndex(of: g)! % 4 ? -6 : 0)
+                }
+            }
+            .padding(.bottom, 30)
+        case 8:
+            HStack(alignment: .bottom, spacing: 10) {
+                PetSprite(species: .cat, stage: .adult, mood: .happy, hat: ["hat_party", "hat_crown", "hat_witch", "hat_bow"][beat / 2 % 4], pixel: 6)
+                VStack(spacing: 6) {
+                    Icon("fries", dot: 3)
+                    Icon("icecream", dot: 3)
+                }
+                .offset(y: -40 + up)
             }
         default:
             HStack(alignment: .bottom, spacing: 0) {

@@ -259,6 +259,7 @@ struct ArcadeScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var result: ArcadeResult?
     @State private var round = 0
+    @State private var howTo = false
 
     var body: some View {
         ZStack {
@@ -266,9 +267,20 @@ struct ArcadeScreen: View {
             GridSky(cell: 26).opacity(0.35).ignoresSafeArea()
             VStack(spacing: 14) {
                 header
-                content
-                    .id(round)
+                if howTo {
+                    HowToCard(kind: kind) {
+                        Sound.shared.play("select")
+                        HowToCard.markSeen(kind)
+                        withAnimation(.snappy) { howTo = false }
+                        round += 1
+                    }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+                } else {
+                    content
+                        .id(round)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -282,7 +294,10 @@ struct ArcadeScreen: View {
         }
         .animation(.snappy(duration: 0.22), value: result)
         .statusBarHidden()
-        .onAppear { Sound.shared.music(kind.song) }
+        .onAppear {
+            Sound.shared.music(kind.song)
+            if !HowToCard.seen(kind) { howTo = true }
+        }
         .onDisappear { Sound.shared.music(nil) }
         .onChange(of: result) { _, r in
             Sound.shared.music(r == nil ? kind.song : nil)
@@ -301,6 +316,15 @@ struct ArcadeScreen: View {
             .accessibilityLabel(L.t("close"))
             Text(kind.title).font(Theme.label(24)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.6)
             Spacer(minLength: 0)
+            Button {
+                Sound.shared.play("tap", volume: 0.6)
+                withAnimation(.snappy) { howTo.toggle() }
+                if !howTo { round += 1 }
+            } label: {
+                Text("?").font(Theme.label(20)).frame(width: 40, height: 40)
+            }
+            .buttonStyle(ChunkyStyle(fill: howTo ? Theme.yellow : Theme.white, radius: 10))
+            .accessibilityLabel(L.t("how_to_play"))
             let best = game.arcadeBest(kind.rawValue)
             if kind.byLevel {
                 HudText("LV \(game.level(kind.rawValue))", dot: 2, color: Theme.yellow)
@@ -387,6 +411,81 @@ struct ArcadeScreen: View {
         .padding(20)
         .frame(maxWidth: 380)
         .chunky(Theme.white, radius: 24)
+    }
+}
+
+/// How to play a game: a big picture, three steps each with a little picture, the goal and the
+/// reward. Shown the first time a game opens, and from the ? button.
+struct HowToCard: View {
+    let kind: ArcadeGame
+    let play: () -> Void
+
+    static func seen(_ k: ArcadeGame) -> Bool { UserDefaults.standard.bool(forKey: "howto." + k.rawValue) }
+    static func markSeen(_ k: ArcadeGame) { UserDefaults.standard.set(true, forKey: "howto." + k.rawValue) }
+
+    /// A little picture for each step.
+    private var icons: [String] {
+        switch kind {
+        case .guess: return ["ball", "bang", "heart"]
+        case .catcher: return ["star", "ball", "skull"]
+        case .maze: return ["bulb", "foot", "book"]
+        case .bounce: return ["ball", "sparkle", "heart"]
+        case .match: return ["apple", "candy", "sparkle"]
+        case .hue: return ["sparkle", "ball", "star"]
+        case .memory: return ["cookie", "donut", "bang"]
+        case .hop: return ["foot", "poop", "coin"]
+        }
+    }
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    PixelArt(rows: kind.art, colors: Art.iconColors(accent: Theme.yellow, second: Theme.sky), pixel: 6)
+                        .padding(12)
+                        .chunky(kind.color, radius: 16)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L.t("how_to_play")).font(Theme.label(13)).foregroundStyle(Theme.muted)
+                        Text(kind.title).font(Theme.label(24))
+                    }
+                }
+                ForEach(0..<3, id: \.self) { i in
+                    HStack(alignment: .top, spacing: 12) {
+                        ZStack {
+                            Circle().fill(Theme.paper)
+                            Icon(icons[i], dot: 2.5)
+                        }
+                        .frame(width: 44, height: 44)
+                        .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2.5))
+                        Text(L.t("g.\(kind.rawValue).s\(i + 1)")).font(Theme.body(15))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                HStack(alignment: .top, spacing: 10) {
+                    Icon("star", dot: 2.5)
+                    Text(L.t("g.\(kind.rawValue).goal")).font(Theme.label(15))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .chunky(Theme.yellow, radius: 14, shadow: 3)
+                HStack(alignment: .top, spacing: 10) {
+                    Icon("coin", dot: 2.5)
+                    Text(L.t("g.reward", Game.winCoins)).font(Theme.body(13)).foregroundStyle(Theme.ink.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button(action: play) {
+                    Text(L.t("lets_play")).font(Theme.label(18)).frame(maxWidth: .infinity).padding(.vertical, 15)
+                }
+                .buttonStyle(ChunkyStyle(fill: Theme.mint))
+                .padding(.top, 4)
+            }
+            .padding(18)
+            .chunky(Theme.white, radius: 24)
+            .padding(.bottom, 8)
+        }
+        .foregroundStyle(Theme.ink)
     }
 }
 

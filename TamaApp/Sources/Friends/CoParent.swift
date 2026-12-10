@@ -282,6 +282,7 @@ final class CoParent {
             switch e.code {
             case .notAuthenticated: return L.t("share_icloud")
             case .networkUnavailable, .networkFailure: return L.t("share_offline")
+            case .serverRejectedRequest, .invalidArguments, .badContainer, .missingEntitlement: return L.t("share_setup")
             default: break
             }
         }

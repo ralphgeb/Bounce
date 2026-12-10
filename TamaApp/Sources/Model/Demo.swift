@@ -82,7 +82,9 @@ extension Game {
         case "walk": requestedSheet = .walk
         default:
             overlay = nil
-            if scene.hasPrefix("g_"), let g = ArcadeGame(rawValue: String(scene.dropFirst(2))) {
+            // g_maze opens a game; h_maze opens it on its how-to-play card.
+            if scene.hasPrefix("g_") || scene.hasPrefix("h_"), let g = ArcadeGame(rawValue: String(scene.dropFirst(2))) {
+                for k in ArcadeGame.allCases { UserDefaults.standard.set(scene.hasPrefix("g_"), forKey: "howto." + k.rawValue) }
                 requestedArcade = g
                 requestedSheet = .play
             }

@@ -1,20 +1,46 @@
 import SwiftUI
 
 /// Bounce: a brick breaker where the ball is your pet, rolled up (its head from above). Drag to
-/// move the paddle, tap to launch. Silver bricks take two hits; a heart sometimes falls out of a
-/// brick for an extra life. Every brick in a row without touching the paddle climbs the scale.
+/// move the paddle, tap to launch. The bricks are little pixel blocks with faces; silver ones take
+/// two hits, heart bricks drop an extra life, coin bricks are worth a lot. Every brick in a row
+/// without touching the paddle climbs the scale.
 struct BounceGame: View {
     let pet: Pet
     let finish: (Bool, Int) -> Void
+
+    private enum Kind { case plain, silver, heart, coin }
 
     private struct Brick: Identifiable {
         let id: Int
         let col: Int
         let row: Int
         var hp: Int
-        let color: Character
+        let kind: Kind
+        let tint: Int        // which colour, for plain bricks
         var rect: CGRect { CGRect(x: 2 + Double(col) * 5.5, y: 7 + Double(row) * 3, width: 5.5, height: 3) }
     }
+
+    /// A chip of a broken brick, flying off.
+    private struct Bit: Identifiable {
+        let id = UUID()
+        var x: Double
+        var y: Double
+        var vx: Double
+        var vy: Double
+        let color: Color
+        var life: Double
+    }
+
+    /// Fill, light edge, dark edge.
+    private static let tints: [(Color, Color, Color)] = [
+        (Color(hex: 0xF7A8BD), Color(hex: 0xFFD3DF), Color(hex: 0xD9809A)),
+        (Color(hex: 0xFFC49B), Color(hex: 0xFFE2CC), Color(hex: 0xE39A6C)),
+        (Color(hex: 0xFFD45C), Color(hex: 0xFFEBA3), Color(hex: 0xDDAA1E)),
+        (Color(hex: 0x9FE2C4), Color(hex: 0xD2F4E4), Color(hex: 0x6CC29E)),
+        (Color(hex: 0x82C8FF), Color(hex: 0xC2E4FF), Color(hex: 0x5AA6E6)),
+        (Color(hex: 0x9D8CF5), Color(hex: 0xD2C9FF), Color(hex: 0x7564D8)),
+    ]
+    private static let silver = (Color(hex: 0xD9D6E8), Color(hex: 0xF5F3FC), Color(hex: 0xA9A5C2))
 
     private struct Heart: Identifiable {
         let id = UUID()
@@ -28,6 +54,7 @@ struct BounceGame: View {
 
     @State private var bricks: [Brick] = Self.wall()
     @State private var hearts: [Heart] = []
+    @State private var bits: [Bit] = []
     @State private var bx = 24.0
     @State private var by = 40.0
     @State private var vx = 0.0
@@ -43,19 +70,34 @@ struct BounceGame: View {
     @State private var spin = 0.0
     private let timer = Timer.publish(every: 1.0 / 60, on: .main, in: .common).autoconnect()
 
+    /// The wall: a silver top row, then a rainbow, with heart and coin bricks dotted in.
     private static func wall() -> [Brick] {
-        let colors: [Character] = ["g", "r", "a", "y", "e", "m"]
+        let layout = [
+            "SSSSSSSS",
+            "0C000000",
+            "11H111C1",
+            "22222222",
+            "3C3333H3",
+            "44444444",
+            "555C5555",
+        ]
         var out: [Brick] = []
-        for row in 0..<6 {
-            for col in 0..<8 {
-                out.append(Brick(id: row * 8 + col, col: col, row: row, hp: row == 0 ? 2 : 1, color: colors[row]))
+        for (row, line) in layout.enumerated() {
+            for (col, ch) in line.enumerated() {
+                let id = row * 8 + col
+                switch ch {
+                case "S": out.append(Brick(id: id, col: col, row: row, hp: 2, kind: .silver, tint: 0))
+                case "H": out.append(Brick(id: id, col: col, row: row, hp: 1, kind: .heart, tint: 0))
+                case "C": out.append(Brick(id: id, col: col, row: row, hp: 1, kind: .coin, tint: 2))
+                default: out.append(Brick(id: id, col: col, row: row, hp: 1, kind: .plain, tint: (Int(String(ch)) ?? 0) % 6))
+                }
             }
         }
         return out
     }
 
     private var paddleY: Double { height - 6 }
-    private var speed: Double { min(46, 30 + Double(48 - bricks.count) * 0.35) }
+    private var speed: Double { min(46, 30 + Double(56 - bricks.count) * 0.3) }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -99,30 +141,22 @@ struct BounceGame: View {
             while gx < size.width { ctx.fill(Path(CGRect(x: gx, y: 0, width: 1.5, height: size.height)), with: .color(Theme.skyGrid)); gx += u * 4 }
             var gy: CGFloat = 0
             while gy < size.height { ctx.fill(Path(CGRect(x: 0, y: gy, width: size.width, height: 1.5)), with: .color(Theme.skyGrid)); gy += u * 4 }
+            let p = u / 2
             for b in bricks {
-                let r = CGRect(x: b.rect.minX * u, y: b.rect.minY * u, width: b.rect.width * u, height: b.rect.height * u)
-                let fill = colors[b.color] ?? Theme.pink
-                ctx.fill(Path(r), with: .color(Theme.ink))
-                let inner = r.insetBy(dx: u * 0.35, dy: u * 0.35)
-                ctx.fill(Path(inner), with: .color(b.hp > 1 ? Color(hex: 0xD6D3E6) : fill))
-                ctx.fill(Path(CGRect(x: inner.minX, y: inner.minY, width: inner.width, height: u * 0.5)), with: .color(.white.opacity(0.55)))
-                ctx.fill(Path(CGRect(x: inner.minX, y: inner.maxY - u * 0.5, width: inner.width, height: u * 0.5)), with: .color(.black.opacity(0.18)))
-                if b.color == "g" && b.hp == 1 {
-                    // Cracked.
-                    ctx.fill(Path(CGRect(x: inner.midX - u * 0.5, y: inner.minY + u * 0.5, width: u * 0.5, height: u)), with: .color(Theme.ink))
-                    ctx.fill(Path(CGRect(x: inner.midX, y: inner.minY + u * 1.3, width: u * 0.5, height: u * 0.6)), with: .color(Theme.ink))
-                }
+                Self.drawBrick(ctx, b, at: CGPoint(x: b.rect.minX * u + p * 0.5, y: b.rect.minY * u + p * 0.5), p: p)
+            }
+            for bit in bits {
+                var c = ctx
+                c.opacity = min(1, bit.life * 3)
+                c.fill(Path(CGRect(x: ((bit.x * u) / p).rounded() * p, y: ((bit.y * u) / p).rounded() * p, width: p, height: p)),
+                       with: .color(bit.color))
             }
             for h in hearts {
                 ctx.pixels(heart, colors, at: CGPoint(x: (h.x - 2) * u, y: (h.y - 2) * u), pixel: u * 0.55)
             }
-            // The paddle: a chunky bar with stepped ends.
-            let px = (paddle - Self.paddleW / 2) * u
-            let py = paddleY * u
-            let pr = CGRect(x: px, y: py, width: Self.paddleW * u, height: 2 * u)
-            ctx.fill(Notched(step: u * 0.6).path(in: pr), with: .color(Theme.ink))
-            ctx.fill(Notched(step: u * 0.4).path(in: pr.insetBy(dx: u * 0.4, dy: u * 0.4)), with: .color(Theme.yellow))
-            ctx.fill(Path(CGRect(x: pr.minX + u, y: pr.minY + u * 0.4, width: pr.width - 2 * u, height: u * 0.4)), with: .color(.white.opacity(0.6)))
+            // The paddle: a pixel bar like the bricks, yellow with a shine.
+            Self.drawPaddle(ctx, at: CGPoint(x: (paddle - Self.paddleW / 2) * u, y: paddleY * u), p: p,
+                            width: Int((Self.paddleW * 2).rounded()))
             // The ball: the pet, curled up, spinning in quarter turns.
             let snap = u / 2
             let cx = ((bx * u) / snap).rounded() * snap
@@ -133,6 +167,58 @@ struct BounceGame: View {
             bc.rotate(by: .degrees((spin / 90).rounded() * 90))
             bc.pixels(top, petColors, at: CGPoint(x: -d / 2, y: -d / 2), pixel: d / 14)
         }
+    }
+
+    /// One brick, 10 × 5 pixels: an ink outline with the corners cut, a light top edge with a
+    /// shine, a darker bottom edge, and a face (or a heart, or a coin).
+    private static func drawBrick(_ ctx: GraphicsContext, _ b: Brick, at o: CGPoint, p: CGFloat) {
+        func px(_ x: Int, _ y: Int, _ w: Int = 1, _ h: Int = 1, _ c: Color) {
+            ctx.fill(Path(CGRect(x: o.x + CGFloat(x) * p, y: o.y + CGFloat(y) * p, width: CGFloat(w) * p + 0.3, height: CGFloat(h) * p + 0.3)),
+                     with: .color(c))
+        }
+        let ink = Theme.ink
+        let set: (Color, Color, Color)
+        switch b.kind {
+        case .silver: set = silver
+        case .heart: set = (.white, .white, Color(hex: 0xE8E2F0))
+        case .coin: set = tints[2]
+        case .plain: set = tints[b.tint]
+        }
+        let (fill, light, dark) = set
+        px(1, 0, 8, 1, ink); px(1, 4, 8, 1, ink); px(0, 1, 1, 3, ink); px(9, 1, 1, 3, ink)
+        px(1, 1, 8, 3, fill)
+        px(1, 1, 8, 1, light)
+        px(1, 3, 8, 1, dark)
+        px(8, 2, 1, 1, dark)
+        px(1, 1, 2, 1, .white)
+        switch b.kind {
+        case .plain:
+            px(3, 2, 1, 1, ink); px(6, 2, 1, 1, ink)
+            px(2, 3, 1, 1, Color(hex: 0xF4A3B8).opacity(0.9)); px(7, 3, 1, 1, Color(hex: 0xF4A3B8).opacity(0.9))
+        case .silver:
+            px(2, 2, 1, 1, dark); px(7, 2, 1, 1, dark)
+            if b.hp == 1 { px(4, 1, 1, 1, ink); px(5, 2, 1, 1, ink); px(4, 3, 1, 1, ink) }
+        case .heart:
+            let pink = Color(hex: 0xEE6B8E)
+            px(3, 1, 1, 1, pink); px(6, 1, 1, 1, pink); px(3, 2, 4, 1, pink); px(4, 3, 2, 1, pink)
+        case .coin:
+            let ring = Color(hex: 0xC98E00)
+            px(4, 1, 2, 1, ring); px(3, 2, 1, 1, ring); px(6, 2, 1, 1, ring); px(4, 3, 2, 1, ring)
+            px(4, 2, 2, 1, .white)
+        }
+    }
+
+    private static func drawPaddle(_ ctx: GraphicsContext, at o: CGPoint, p: CGFloat, width w: Int) {
+        func px(_ x: Int, _ y: Int, _ ww: Int, _ h: Int, _ c: Color) {
+            ctx.fill(Path(CGRect(x: o.x + CGFloat(x) * p, y: o.y + CGFloat(y) * p, width: CGFloat(ww) * p + 0.3, height: CGFloat(h) * p + 0.3)),
+                     with: .color(c))
+        }
+        px(1, 0, w - 2, 1, Theme.ink); px(1, 3, w - 2, 1, Theme.ink); px(0, 1, 1, 2, Theme.ink); px(w - 1, 1, 1, 2, Theme.ink)
+        px(1, 1, w - 2, 2, Theme.yellow)
+        px(1, 1, w - 2, 1, Color(hex: 0xFFEBA3))
+        px(2, 1, 3, 1, .white)
+        px(1, 2, w - 2, 1, Color(hex: 0xDDAA1E))
+        px(w / 2 - 1, 1, 2, 1, Theme.pink)
     }
 
     // MARK: Play
@@ -189,6 +275,15 @@ struct BounceGame: View {
                 return
             }
         }
+        // Flying chips.
+        bits = bits.compactMap { b in
+            var b = b
+            b.x += b.vx / 60
+            b.y += b.vy / 60
+            b.vy += 50.0 / 60
+            b.life -= 1.0 / 60
+            return b.life > 0 ? b : nil
+        }
         // Falling hearts.
         var keep: [Heart] = []
         for var h in hearts {
@@ -219,8 +314,24 @@ struct BounceGame: View {
         score += 10 * combo
         Sound.shared.play("brick\(min(8, combo))", volume: 0.6, gap: 0.02)
         Haptics.tap(.light, intensity: 0.4)
-        if Int.random(in: 0..<100) < 8 {
+        let color: Color
+        switch b.kind {
+        case .heart:
             hearts.append(Heart(x: b.rect.midX, y: b.rect.midY))
+            color = Theme.pink
+        case .coin:
+            score += 50
+            Sound.shared.play("coin", volume: 0.5)
+            color = Theme.yellow
+        case .silver: color = Self.silver.0
+        case .plain:
+            color = Self.tints[b.tint].0
+            if Int.random(in: 0..<100) < 4 { hearts.append(Heart(x: b.rect.midX, y: b.rect.midY)) }
+        }
+        for k in 0..<7 {
+            let a = Double(k) / 7 * 2 * .pi
+            bits.append(Bit(x: b.rect.midX, y: b.rect.midY, vx: cos(a) * Double.random(in: 6...14), vy: sin(a) * 8 - 6,
+                            color: k % 3 == 0 ? Theme.ink : color, life: Double.random(in: 0.35...0.6)))
         }
         if bricks.isEmpty {
             over = true
