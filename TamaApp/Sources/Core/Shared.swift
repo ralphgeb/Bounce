@@ -120,6 +120,12 @@ enum Shared {
         return list.sorted { $0.at < $1.at }
     }
 
+    /// Settings › Delete all my data: the widget's copy of the pet and its button presses.
+    static func eraseAll() {
+        delete(snapshotKey)
+        delete(actionsKey)
+    }
+
     // MARK: Keychain
 
     private static func query(_ key: String, group: String?) -> [String: Any] {

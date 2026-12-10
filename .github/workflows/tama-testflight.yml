@@ -22,6 +22,8 @@ jobs:
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      TAMA_STATS_URL: ${{ secrets.TAMA_STATS_URL }}
+      TAMA_STATS_KEY: ${{ secrets.TAMA_STATS_KEY }}
 
     steps:
       - name: Checkout
@@ -90,6 +92,8 @@ jobs:
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="$((100 + ${{ github.run_number }}))" \
+            TAMA_STATS_URL="$TAMA_STATS_URL" \
+            TAMA_STATS_KEY="$TAMA_STATS_KEY" \
             2>&1 | tee build/archive.log || {
               # Show the real reasons as red annotations at the top of the run page
               grep -E -A2 "error:|ARCHIVE FAILED|No profiles|requires a provisioning|Provisioning profile|No Accounts|not registered" build/archive.log \

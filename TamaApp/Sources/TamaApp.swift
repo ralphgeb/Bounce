@@ -68,6 +68,7 @@ struct TamaApp: App {
                 switch now {
                 case .active:
                     Notify.clear()
+                    Stats.shared.began()
                     game.checkWidget()
                     game.tick()
                     co.startPolling()
@@ -77,6 +78,7 @@ struct TamaApp: App {
                     co.stopPolling()
                     game.tick()
                     game.save()
+                    Stats.shared.ended()
                     Notify.schedule(pet: game.pet, simNow: game.simNow, speed: game.speed)
                     WidgetLink.write(pet: game.pet, simNow: game.simNow, speed: game.speed, reload: true)
                 default:

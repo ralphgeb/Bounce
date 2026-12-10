@@ -949,6 +949,25 @@ final class Game {
         remember()
     }
 
+    /// Settings › Delete all my data: everything this app keeps about you goes, here and online
+    /// (the shared pet is stopped, the stats worker deletes this phone's rows, the widget's copy is
+    /// wiped), and the app starts again like a fresh install. Purchases stay with Apple.
+    func eraseAll() async -> Bool {
+        if data.share != nil { await CoParent.shared.leave() }
+        let online = await Stats.shared.forget()
+        Shared.eraseAll()
+        Notify.clear()
+        if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
+        Prefs.shared.resetAll()
+        let now = Date()
+        data = SaveData(pet: Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
+        save()
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: true)
+        overlay = .tutorial
+        Stats.shared.began()
+        return online
+    }
+
     /// Wipes everything, like a first launch.
     func startOver() {
         let now = Date()

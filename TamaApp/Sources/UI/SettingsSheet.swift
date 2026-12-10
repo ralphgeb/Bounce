@@ -5,6 +5,9 @@ struct SettingsSheet: View {
     @Bindable var game: Game
     @Environment(\.dismiss) private var dismiss
     @State private var prefs = Prefs.shared
+    @State private var sharing = Stats.shared.sharing
+    @State private var confirmErase = false
+    @State private var erasing = false
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -33,6 +36,7 @@ struct SettingsSheet: View {
                 }
                 .buttonStyle(ChunkyStyle(fill: Theme.white))
                 PlusCard()
+                yourData
                 if Distribution.isTestFlight { testFlight }
                 Text("Tama \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
                     .font(Theme.body(12)).foregroundStyle(Theme.muted)
@@ -42,6 +46,21 @@ struct SettingsSheet: View {
         }
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
+        .alert(L.t("erase_title"), isPresented: $confirmErase) {
+            Button(L.t("erase_yes"), role: .destructive) {
+                erasing = true
+                Task {
+                    let online = await game.eraseAll()
+                    erasing = false
+                    game.say(L.t(online ? "erase_done" : "erase_offline"))
+                    dismiss()
+                }
+            }
+            Button(L.t("cancel"), role: .cancel) {}
+        } message: {
+            Text(L.t("erase_body"))
+        }
+        .onChange(of: sharing) { _, on in Stats.shared.sharing = on }
         .onChange(of: prefs.notifications) { _, on in
             if on { Task { _ = await Notify.ask() } }
         }
@@ -66,6 +85,30 @@ struct SettingsSheet: View {
         Toggle(isOn: on) { Text(title).font(Theme.label(15)) }
             .tint(Theme.lilac)
             .frame(minHeight: 52)
+    }
+
+    // MARK: Your data
+
+    private var yourData: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L.t("your_data")).font(Theme.label(18))
+            group {
+                toggle(L.t("share_stats"), $sharing)
+            }
+            Text(L.t("share_stats_line")).font(Theme.body(12)).foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { confirmErase = true } label: {
+                HStack(spacing: 8) {
+                    if erasing { ProgressView().tint(Theme.ink) }
+                    Text(L.t("erase_button")).font(Theme.label(15))
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 13)
+            }
+            .buttonStyle(ChunkyStyle(fill: Theme.pink))
+            .disabled(erasing)
+            Link(L.t("privacy"), destination: Plus.privacyURL)
+                .font(Theme.label(12)).tint(Theme.ink)
+        }
     }
 
     // MARK: TestFlight tools

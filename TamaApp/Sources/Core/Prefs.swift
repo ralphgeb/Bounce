@@ -29,6 +29,16 @@ final class Prefs {
         stepsAsked = d.bool(forKey: "stepsAsked")
     }
 
+    /// Back to how a new install starts (Delete all my data).
+    func resetAll() {
+        language = .system
+        sound = true
+        haptics = true
+        notifications = true
+        tutorialSeen = false
+        stepsAsked = false
+    }
+
     /// English or Japanese, for the text.
     var isJapanese: Bool {
         switch language {
