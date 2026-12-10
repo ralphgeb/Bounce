@@ -4,3 +4,4 @@ DerivedData/
 Sources/Info.plist
 TamaWidget/Info.plist
 *.entitlements
+tools/__pycache__/
