@@ -156,7 +156,7 @@ final class Game {
     private func remember() {
         let p = pet
         let m = Memory(name: p.name.isEmpty ? "?" : p.name, species: p.species, stage: p.stage, generation: p.generation,
-                       days: p.ageDays(data.simNow), cause: p.cause ?? .sick, careMistakes: p.careMistakes, died: p.died ?? data.simNow)
+                       days: p.ageDays(data.simNow), cause: p.cause ?? .sick, careMistakes: p.careMistakes, died: p.died ?? data.simNow, form: p.form)
         if let last = data.album.last, last.generation == m.generation, last.name == m.name {
             overlay = .death(last)
         } else {
@@ -438,6 +438,9 @@ final class Game {
         Sound.shared.play("tap")
         save()
     }
+
+    /// The longest life so far, in days.
+    var bestDays: Double { data.album.map(\.days).max() ?? 0 }
 
     var toys: [String] { Item.all.filter { $0.kind == .toy && owns($0.id) }.map(\.id) }
     var foods: [Item] { Item.all.filter { $0.kind == .food && count($0.id) > 0 } }

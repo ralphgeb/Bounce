@@ -47,6 +47,8 @@ struct Pet: Codable, Equatable {
     var died: Date?
     var cause: Cause?
     var hat: String?
+    /// The grown-up look, decided by care when it becomes an adult: 1 star (great care), 2 scruffy (neglected).
+    var form: Int?
 
     /// How long this one will live if all goes well (days), set when it hatches.
     var lifespan: Double = 18
@@ -101,6 +103,7 @@ struct Memory: Codable, Identifiable, Equatable {
     var cause: Cause
     var careMistakes: Int
     var died: Date
+    var form: Int?
 }
 
 /// A friend's pet that came to play.

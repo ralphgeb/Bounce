@@ -72,9 +72,20 @@ enum Art {
     static let grey = Color(hex: 0xAAA8BE)
 
     /// The colours for a pet's letters.
-    static func colors(_ s: Species) -> [Character: Color] {
+    /// The colours for a pet's letters. Form 1 (great care) turns its markings gold; form 2 (neglect)
+    /// makes it a bit grubby.
+    static func colors(_ s: Species, form: Int? = nil) -> [Character: Color] {
         let p = s.palette
-        return ["k": ink, "w": .white, "b": p.body, "s": p.shade, "p": pink, "a": p.accent, "m": p.second, "g": grey]
+        var c: [Character: Color] = ["k": ink, "w": .white, "b": p.body, "s": p.shade, "p": pink, "a": p.accent, "m": p.second, "g": grey]
+        if form == 1 {
+            c["a"] = Color(hex: 0xFFC83D)
+            c["m"] = Color(hex: 0xFFE680)
+        } else if form == 2 {
+            c["b"] = p.shade
+            c["s"] = grey
+            c["p"] = Color(hex: 0xC9A6B0)
+        }
+        return c
     }
 
     /// Colours for the small things (food, poop, egg…), which use their own fixed colours.

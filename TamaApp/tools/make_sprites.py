@@ -318,7 +318,7 @@ ICONS = {
         "...a....", "...k....", ".kkkkkk.", "kppppppk", "kwwwwwwk", "kppppppk", "kwwwwwwk", "kkkkkkkk",
     ],
     "pill": [
-        "..kkkk..", ".kppppk.", ".kppppk.", ".kkkkkk.", ".kwwwwk.", ".kwwwwk.", "..kkkk..",
+        "....kkk.", "...kpppk", "..kpppwk", ".kwkppk.", "kwwwkk..", "kwwwk...", ".kkk....",
     ],
     "z": [
         "kkkk", "...k", "..k.", ".k..", "kkkk",
@@ -336,7 +336,7 @@ ICONS = {
         "..kkkk..", ".kaawwk.", "kaawwwwk", "kawwwaak", "kwwwaaak", "kwwaaawk", ".kwaawk.", "..kkkk..",
     ],
     "foot": [
-        ".k.k.k", ".kkkkk", "kkkkk.", "kkkkk.", ".kkk..",
+        ".kk..kk.", ".kk..kk.", "........", "kk.kk.kk", "kk.kk.kk", "..kkkk..", ".kkkkkk.", ".kkkkkk.", "..kkkk..",
     ],
     "bubble": [
         ".kkkkkkkkkk.", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk",

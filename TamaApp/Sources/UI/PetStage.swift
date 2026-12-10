@@ -9,6 +9,7 @@ struct PetSprite: View {
     var pixel: CGFloat
     var flipped = false
     var cracking = false
+    var form: Int?
 
     /// The top row of the head, in cells (the head sits at the bottom of the 16 × 16 sprite).
     static func headTop(_ stage: Stage) -> Int {
@@ -26,7 +27,11 @@ struct PetSprite: View {
                 .frame(width: 16 * pixel, height: 16 * pixel, alignment: .bottom)
         } else {
             ZStack(alignment: .topLeading) {
-                PixelArt(rows: Art.pet(species, stage, mood), colors: Art.colors(species), pixel: pixel, flipped: flipped)
+                PixelArt(rows: Art.pet(species, stage, mood), colors: Art.colors(species, form: form), pixel: pixel, flipped: flipped)
+                if form == 1 {
+                    Icon("sparkle", dot: pixel * 0.4)
+                        .offset(x: pixel * 13, y: CGFloat(Self.headTop(stage)) * pixel)
+                }
                 if let hat {
                     let rows = Art.icon(hat)
                     let w = rows.map(\.count).max() ?? 0
@@ -108,8 +113,9 @@ struct PetStage: View {
     @ViewBuilder private var pet: some View {
         let p = game.pet
         PetSprite(species: p.species, stage: p.stage, mood: mood, hat: p.hat, pixel: pixel,
-                  flipped: facingLeft, cracking: p.stage == .egg && game.simNow.timeIntervalSince(p.stageStart) > Sim.duration(.egg) * 0.6)
-            .rotationEffect(.degrees(p.stage == .egg ? (beat % 2 == 0 ? -4 : 4) : 0), anchor: .bottom)
+                  flipped: facingLeft, cracking: p.stage == .egg && game.simNow.timeIntervalSince(p.stageStart) > Sim.duration(.egg) * 0.6,
+                  form: p.form)
+            .offset(x: p.stage == .egg ? (beat % 4 == 0 ? -pixel : beat % 4 == 2 ? pixel : 0) : 0)
             .contentShape(Rectangle())
     }
 
@@ -122,13 +128,14 @@ struct PetStage: View {
         guard p.alive, p.stage != .egg, !p.asleep, !p.lightsOff else { hop = false; return }
         if game.reaction != nil { hop = beat % 2 == 0 && game.reaction?.mood == .happy; return }
         let limit = p.stage == .baby ? 9 : p.stage == .child ? 7 : 5
+        let right = p.poops > 0 ? max(0, limit - 2 * p.poops) : limit
         let slow = p.isWeak || p.sick || p.isTired
         let r = Int.random(in: 0..<100)
         hop = false
         if slow && r < 70 { return }
         if r < 45 {
             x += facingLeft ? -1 : 1
-            if abs(x) > limit { x = facingLeft ? -limit : limit; facingLeft.toggle() }
+            if x > right { x = right; facingLeft = true } else if x < -limit { x = -limit; facingLeft = false }
         } else if r < 60 {
             facingLeft.toggle()
         } else if r < 72 && p.happy > 50 {
@@ -146,7 +153,7 @@ struct PetStage: View {
     private func poops(_ size: CGSize) -> some View {
         HStack(alignment: .bottom, spacing: pixel * 0.5) {
             ForEach(0..<game.pet.poops, id: \.self) { i in
-                Icon("poop", dot: pixel * 0.6)
+                Icon("poop", dot: pixel * 0.45)
                     .offset(y: beat % 4 == i % 4 ? -1 : 0)
             }
         }

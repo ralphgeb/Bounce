@@ -92,6 +92,9 @@ enum Sim {
             p.stageStart = now
             if next == .senior { p.lifespan = lifespan(mistakes: p.careMistakes) }
             p.weight = max(p.weight, p.idealWeight - 4)
+            if next == .adult {
+                p.form = p.careMistakes <= 2 ? 1 : p.careMistakes >= 8 ? 2 : 0
+            }
             ev.append(.evolved(next))
         }
 

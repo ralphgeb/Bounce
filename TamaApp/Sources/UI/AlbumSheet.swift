@@ -23,16 +23,20 @@ struct AlbumSheet: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
-                        .chunky(seen ? (sp == .unicorn ? Theme.lilac.opacity(0.35) : Theme.white) : Theme.paper, radius: 14, shadow: 3)
+                        .chunky(seen ? (sp == .unicorn ? Theme.lavender : Theme.white) : Theme.paper, radius: 14, shadow: 3)
                     }
                 }
-                Text(L.t("album")).font(Theme.label(17))
+                HStack {
+                    Text(L.t("album")).font(Theme.label(17))
+                    Spacer()
+                    if game.bestDays > 0 { Chip(text: L.t("best", lived(game.bestDays)), fill: Theme.yellow, icon: "star") }
+                }
                 if game.data.album.isEmpty {
                     Text(L.t("album_empty")).font(Theme.body(14)).foregroundStyle(Theme.muted)
                 } else {
                     ForEach(Array(game.data.album.reversed())) { m in
                         HStack(spacing: 14) {
-                            PetSprite(species: m.species, stage: m.stage, mood: m.cause == .age ? .happy : .sleep, pixel: 3.5)
+                            PetSprite(species: m.species, stage: m.stage, mood: m.cause == .age ? .happy : .sleep, pixel: 3.5, form: m.form)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(m.name).font(Theme.label(17))
                                 Text("\(L.species(m.species)) · \(L.stage(m.stage)) · \(L.t("gen", m.generation))").font(Theme.body(12))

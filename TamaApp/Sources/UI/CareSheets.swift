@@ -67,14 +67,25 @@ struct PlaySheet: View {
     @State private var side = 0           // -1 left, 1 right, 0 middle
     @State private var picked: Int?
     @State private var over = false
+    @State private var mode = 0           // 0 left or right, 1 catch
 
     var body: some View {
         VStack(spacing: 16) {
-            SheetHeader(title: L.t("game_title")) { dismiss() }
-            if !game.canPlay {
+            SheetHeader(title: L.t("play")) { dismiss() }
+            if game.canPlay && round == 0 && !over {
+                HStack(spacing: 10) {
+                    modeButton(0, L.t("guess"))
+                    modeButton(1, L.t("catch_title"))
+                }
+            }
+            if !game.canPlay && !over {
                 Text(game.pet.asleep ? L.t("sleeping_now") : L.t("too_tired"))
                     .font(Theme.label(18)).padding(.top, 30)
                 Spacer()
+            } else if mode == 1 {
+                CatchGame(game: game)
+                if !game.toys.isEmpty { toys }
+                Spacer(minLength: 0)
             } else {
                 Text(L.t("game_line", game.pet.name))
                     .font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.75))
@@ -89,6 +100,16 @@ struct PlaySheet: View {
         .padding(20)
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
+    }
+
+    private func modeButton(_ m: Int, _ title: String) -> some View {
+        Button {
+            Sound.shared.play("tap")
+            mode = m
+        } label: {
+            Text(title).font(Theme.label(14)).frame(maxWidth: .infinity).padding(.vertical, 10)
+        }
+        .buttonStyle(ChunkyStyle(fill: mode == m ? Theme.yellow : Theme.white, radius: 12))
     }
 
     private var arena: some View {

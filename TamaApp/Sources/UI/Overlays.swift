@@ -88,12 +88,12 @@ struct HatchCard: View {
                             .transition(.scale(scale: 0.4).combined(with: .opacity))
                     } else {
                         PetSprite(species: p.species, stage: .egg, pixel: 11, cracking: beat > 2)
-                            .rotationEffect(.degrees(beat % 2 == 0 ? -8 : 8), anchor: .bottom)
+                            .offset(x: beat % 2 == 0 ? -5 : 5)
                     }
                 }
             }
             if revealed {
-                if p.species == .unicorn { Chip(text: L.t("secret"), fill: Theme.lilac.opacity(0.5), icon: "sparkle") }
+                if p.species == .unicorn { Chip(text: L.t("secret"), fill: Theme.lavender, icon: "sparkle") }
                 Text(L.t("hatched", L.species(p.species))).font(Theme.label(24)).multilineTextAlignment(.center)
                 Text(L.t("name_title")).font(Theme.label(15)).foregroundStyle(Theme.muted)
                 TextField(L.species(p.species), text: $name)
@@ -141,12 +141,17 @@ struct EvolveCard: View {
             SkyWindow {
                 ZStack(alignment: .bottom) {
                     if settled { Sparkles(beat: beat / 2) }
-                    PetSprite(species: p.species, stage: settled || beat % 2 == 1 ? to : from, mood: .happy, hat: p.hat, pixel: 11)
+                    PetSprite(species: p.species, stage: settled || beat % 2 == 1 ? to : from, mood: .happy, hat: p.hat, pixel: 11,
+                              form: settled || beat % 2 == 1 ? p.form : nil)
                         .offset(y: settled && (beat / 3) % 2 == 0 ? -6 : 0)
                 }
             }
             PixelText(L.t("level_up"), dot: 3)
             Text(L.t("evolved", L.stage(to))).font(Theme.label(22)).multilineTextAlignment(.center)
+            if to == .adult, let f = p.form, f > 0 {
+                Text(L.t(f == 1 ? "form_star" : "form_scruffy")).font(Theme.body(14)).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+            }
             Chip(text: "+25", fill: Theme.yellow, icon: "coin")
             BigButton(title: "OK") { game.overlay = nil }
         }
@@ -268,7 +273,7 @@ struct TutorialCard: View {
         switch page {
         case 0:
             HStack(alignment: .bottom, spacing: 14) {
-                PetSprite(species: .cat, stage: .egg, pixel: 6).rotationEffect(.degrees(beat % 2 == 0 ? -6 : 6), anchor: .bottom)
+                PetSprite(species: .cat, stage: .egg, pixel: 6).offset(x: beat % 2 == 0 ? -3 : 3)
                 Text("?").font(Theme.label(40)).offset(y: -40 + up)
             }
         case 1:

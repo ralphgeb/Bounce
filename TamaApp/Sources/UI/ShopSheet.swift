@@ -72,7 +72,7 @@ struct ShopSheet: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
         }
-        .buttonStyle(ChunkyStyle(fill: wearing ? Theme.yellow : (item.plusOnly && !owned ? Theme.lilac.opacity(0.35) : Theme.white)))
+        .buttonStyle(ChunkyStyle(fill: wearing ? Theme.yellow : (item.plusOnly && !owned ? Theme.lavender : Theme.white)))
         .disabled(item.plusOnly && !owned)
     }
 }
@@ -126,7 +126,7 @@ struct PlusCard: View {
         }
         .padding(18)
         .foregroundStyle(Theme.ink)
-        .chunky(Theme.lilac.opacity(0.35), radius: 20)
+        .chunky(Theme.lavender, radius: 20)
     }
 
     private func perk(_ icon: String, _ key: String) -> some View {

@@ -50,7 +50,7 @@ enum L {
         "sleeping_now": ("Shh, asleep", "しーっ、ねてるよ"), "pet_happy": ("Purr", "うれしい"),
 
         // Events
-        "hatched": ("It's a %@!", "%@がうまれた！"), "evolved": ("Grew into a %@!", "%@になった！"),
+        "hatched": ("It's a %@!", "%@がうまれた！"), "evolved": ("Now: %@!", "%@になった！"),
         "name_title": ("Name your pet", "なまえをつけよう"), "name_ok": ("That's it", "けってい"),
         "died_title": ("%@ has gone to the stars", "%@はおほしさまになった"),
         "died_line": ("Lived %@ · Gen. %d", "%@いきた · %dだいめ"),
@@ -59,6 +59,12 @@ enum L {
         "cause.sad": ("from sadness", "さみしくて"), "cause.age": ("of old age, peacefully", "じゅみょうで、おだやかに"),
         "cause.dirty": ("from neglect", "おせわされなくて"),
         "level_up": ("Evolved!", "しんか！"),
+        "best": ("Best: %@", "さいこう：%@"),
+        "form_star": ("Great care made it a star!", "おせわがよくてスターになった！"),
+        "form_scruffy": ("A bit scruffy… more care next time", "ちょっとボサボサ…つぎはもっとおせわを"),
+        "catch_title": ("Catch!", "キャッチ！"),
+        "catch_line": ("Catch stars and hearts, dodge the skulls. 8 to win.", "ほしとハートをキャッチ、ドクロはよけてね。8こでかち。"),
+        "guess": ("Left or right?", "みぎ？ひだり？"), "score": ("SCORE %d", "スコア %d"), "time": ("TIME %d", "のこり %d"),
 
         // Minigame
         "game_title": ("Left or right?", "みぎ？ひだり？"),

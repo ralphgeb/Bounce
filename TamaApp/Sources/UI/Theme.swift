@@ -13,6 +13,7 @@ enum Theme {
     static let pink = Color(hex: 0xF7A8BD)
     static let mint = Color(hex: 0x9FE2C4)
     static let peach = Color(hex: 0xFFC49B)
+    static let lavender = Color(hex: 0xDCD5FF)        // Tama Plus, secrets
     static let white = Color.white
     static let muted = Color(hex: 0x8A84A3)          // secondary text
 

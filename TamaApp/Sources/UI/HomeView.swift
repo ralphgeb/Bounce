@@ -97,7 +97,7 @@ struct HomeView: View {
                     }
                     HStack(spacing: 6) {
                         if p.stage != .egg {
-                            Chip(text: "\(L.species(p.species)) · \(L.stage(p.stage))", fill: Theme.peach)
+                            Chip(text: "\(L.species(p.species)) · \(L.stage(p.stage))", fill: p.form == 1 ? Theme.yellow : Theme.peach, icon: p.form == 1 ? "star" : nil)
                         }
                         Chip(text: L.t(Sim.status(p, now: game.simNow)), fill: statusColor)
                     }
