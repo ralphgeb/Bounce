@@ -1,10 +1,11 @@
 import Foundation
 
 /// Things in the shop, each bought one at a time with coins. Food is used up; toys and hats are
-/// yours for good. Meals and snacks from the Feed button stay free, so no pet ever goes hungry
+/// yours for good, and so are powers (charms that slow a need down by half, for every pet from
+/// then on), except the lucky clover, which the next egg uses up. Meals and snacks from the Feed button stay free, so no pet ever goes hungry
 /// for want of coins. Vitamins and electrolytes give back energy boxes for the arcade.
 struct Item: Identifiable, Equatable {
-    enum Kind: String { case food, toy, hat }
+    enum Kind: String { case food, toy, hat, power }
 
     let id: String
     let kind: Kind
@@ -42,7 +43,7 @@ struct Item: Identifiable, Equatable {
         Item(id: "pizza", kind: .food, price: 80, hunger: 50, happy: 30, grams: 3),
         Item(id: "ramen", kind: .food, price: 90, hunger: 65, happy: 20, health: 5, grams: 2),
         Item(id: "parfait", kind: .food, price: 110, hunger: 15, happy: 55, grams: 3),
-        // Toys: play with them from the Play button. The clover is used up by the next egg.
+        // Toys: play with them from the Play button.
         Item(id: "ball", kind: .toy, price: 300, fun: 30, tiring: 10),
         Item(id: "yarn", kind: .toy, price: 350, fun: 30, tiring: 6),
         Item(id: "balloon", kind: .toy, price: 400, fun: 35, tiring: 4),
@@ -51,7 +52,12 @@ struct Item: Identifiable, Equatable {
         Item(id: "musicbox", kind: .toy, price: 600, fun: 25, tiring: 2),
         Item(id: "robot", kind: .toy, price: 800, fun: 45, tiring: 8),
         Item(id: "plush", kind: .toy, price: 1000, fun: 50, tiring: 1),
-        Item(id: "clover", kind: .toy, price: 800),
+        // Powers: each halves one need for good (every pet from then on). The clover is used up by the next egg.
+        Item(id: "clover", kind: .power, price: 800),
+        Item(id: "p_soap", kind: .power, price: 1500),
+        Item(id: "p_sun", kind: .power, price: 1500),
+        Item(id: "p_shield", kind: .power, price: 2000),
+        Item(id: "p_belly", kind: .power, price: 2000),
         // Hats
         Item(id: "hat_bow", kind: .hat, price: 250),
         Item(id: "hat_flower", kind: .hat, price: 300),
@@ -78,4 +84,7 @@ struct Item: Identifiable, Equatable {
     ]
 
     static func find(_ id: String) -> Item? { all.first { $0.id == id } }
+
+    /// The charms that last (everything in Powers but the clover).
+    static let charms = ["p_shield", "p_belly", "p_soap", "p_sun"]
 }

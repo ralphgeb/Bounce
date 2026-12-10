@@ -36,9 +36,6 @@ enum ArcadeGame: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Whether the best is a level reached rather than a score.
-    var byLevel: Bool { self == .maze }
-
     /// Coins for a win. Playing costs half of it (and one energy box).
     var prize: Int {
         switch self {
@@ -241,7 +238,7 @@ extension GraphicsContext {
     }
 }
 
-/// Numbers that repeat for everyone: the same mazes and puzzles at each level.
+/// Numbers that repeat for the same seed (a fixed maze for screenshots, the same puzzles).
 struct SeededRandom: RandomNumberGenerator {
     private var state: UInt64
     init(seed: UInt64) { state = seed &+ 0x9E37_79B9_7F4A_7C15 }
@@ -278,8 +275,6 @@ struct ArcadeScreen: View {
 
     var body: some View {
         ZStack {
-            Theme.paper.ignoresSafeArea()
-            GridSky(cell: 26).opacity(0.35).ignoresSafeArea()
             VStack(spacing: 14) {
                 header
                 if howTo {
@@ -315,6 +310,7 @@ struct ArcadeScreen: View {
             }
         }
         .animation(.snappy(duration: 0.22), value: result)
+        .appColumn()
         .statusBarHidden()
         .onAppear {
             Sound.shared.music(kind.song)
@@ -353,9 +349,7 @@ struct ArcadeScreen: View {
             .buttonStyle(ChunkyStyle(fill: howTo ? Theme.yellow : Theme.white, radius: 10))
             .accessibilityLabel(L.t("how_to_play"))
             let best = game.arcadeBest(kind.rawValue)
-            if kind.byLevel {
-                HudText("LV \(game.level(kind.rawValue))", dot: 2, color: Theme.yellow)
-            } else if best > 0 {
+            if best > 0 {
                 HudText("HI \(best)", dot: 2, color: Theme.yellow)
             }
         }
@@ -366,7 +360,7 @@ struct ArcadeScreen: View {
         switch kind {
         case .guess: GuessGame(pet: p, finish: finish)
         case .catcher: CatchGame(pet: p, finish: finish)
-        case .maze: MazeGame(pet: p, level: game.level("maze"), finish: finish)
+        case .maze: MazeGame(pet: p, seed: ProcessInfo.processInfo.arguments.contains("-demo") ? 42 : UInt64.random(in: 1...UInt64.max), finish: finish)
         case .bounce: BounceGame(pet: p, finish: finish, picked: { picked += $0 })
         case .match: MatchGame(finish: finish)
         case .stack: StackGame(pet: p, finish: finish)
@@ -409,8 +403,8 @@ struct ArcadeScreen: View {
             .frame(height: 104)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
-            HudText(kind.byLevel ? "LV \(r.score)" : "SCORE \(r.score)", dot: 3, color: Theme.lavender)
-            if r.best && !kind.byLevel {
+            HudText("SCORE \(r.score)", dot: 3, color: Theme.lavender)
+            if r.best {
                 HudText(L.t("new_best"), dot: 2, color: Theme.pink)
             }
             if r.coins > 0 {
@@ -426,7 +420,7 @@ struct ArcadeScreen: View {
                     if game.entry(kind) == .ok { pay() }
                 } label: {
                     VStack(spacing: 3) {
-                        Text(r.won && kind.byLevel ? L.t("next") : L.t("again")).font(Theme.label(17))
+                        Text(L.t("again")).font(Theme.label(17))
                         HStack(spacing: 4) {
                             Icon("coin", dot: 1.5)
                             Text("\(kind.fee)").font(Theme.label(12))
@@ -640,6 +634,9 @@ struct EntryCard: View {
                     .buttonStyle(ChunkyStyle(fill: Theme.mint))
                 case .asleep:
                     note(game.pet.asleep ? L.t("sleeping_now") : L.t("too_tired"), Theme.peach)
+                case .playedToday:
+                    note(L.t("once_a_day"), Theme.sky)
+                    PlusCard(compact: true)
                 case .noEnergy:
                     note(L.t("no_energy"), Theme.peach)
                     HStack(spacing: 10) {

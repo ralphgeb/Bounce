@@ -1,12 +1,16 @@
 name: Tama – screenshots
 
-# Runs the app in an iPhone simulator in a few set-up scenes and saves screenshots (a debug build:
+# Runs the app in an iPhone simulator (and an iPad one for the scenes in `ipad`) in a few set-up scenes and saves screenshots (a debug build:
 # the scenes come from launch arguments that only debug builds read). Run by hand.
 on:
   workflow_dispatch:
     inputs:
       scenes:
         description: "Scenes to shoot (blank for all)"
+        required: false
+        default: ""
+      ipad:
+        description: "Scenes to shoot on an iPad too (blank for none)"
         required: false
         default: ""
 
@@ -68,6 +72,31 @@ jobs:
             xcrun simctl launch "$UDID" com.ralphgeb.bounce -demo "$scene" >/dev/null
             sleep 6
             xcrun simctl io "$UDID" screenshot "shots/$scene.png" >/dev/null 2>&1
+          done
+          ls shots
+
+      - name: Take iPad screenshots
+        if: ${{ inputs.ipad != '' }}
+        run: |
+          pad=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          best=None
+          for rt,devs in d.items():
+              if 'iOS' not in rt: continue
+              for x in devs:
+                  if x['name'].startswith('iPad Air') or (best is None and x['name'].startswith('iPad')):
+                      best=x['udid']
+          print(best or '')")
+          xcrun simctl boot "$pad"
+          xcrun simctl status_bar "$pad" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          app=$(ls -d build/Build/Products/Debug-iphonesimulator/Tama.app)
+          xcrun simctl install "$pad" "$app"
+          for scene in ${{ inputs.ipad }}; do
+            xcrun simctl terminate "$pad" com.ralphgeb.bounce 2>/dev/null || true
+            xcrun simctl launch "$pad" com.ralphgeb.bounce -demo "$scene" >/dev/null
+            sleep 7
+            xcrun simctl io "$pad" screenshot "shots/ipad_$scene.png" >/dev/null 2>&1
           done
           ls shots
 

@@ -118,19 +118,20 @@ enum Sim {
         let d = decay(p.stage)
         let lonely = p.isLonely(now)
         let slow = p.asleep ? 0.15 : 1
-        p.hunger = max(0, p.hunger - d.hunger * h * slow)
-        p.happy = max(0, p.happy - d.happy * h * slow * (lonely ? 2 : 1))
+        p.hunger = max(0, p.hunger - d.hunger * h * slow * (p.has("p_belly") ? 0.5 : 1))
+        p.happy = max(0, p.happy - d.happy * h * slow * (lonely ? 2 : 1) * (p.has("p_sun") ? 0.5 : 1))
         if p.asleep {
             p.energy = min(100, p.energy + (p.lightsOff ? 16 : 8) * h)
         } else {
             p.energy = max(0, p.energy - (p.stage == .baby ? 12 : 5) * h)
         }
-        if !p.asleep { p.hygiene = max(0, p.hygiene - 4 * h) }
+        let tidy = p.has("p_soap")
+        if !p.asleep { p.hygiene = max(0, p.hygiene - 4 * h * (tidy ? 0.5 : 1)) }
 
         // Poop.
         if !p.asleep {
             p.poopTimer += 1
-            if p.poopTimer >= poopEvery(p.stage) {
+            if p.poopTimer >= poopEvery(p.stage) * (tidy ? 2 : 1) {
                 p.poopTimer = 0
                 if p.poops < 4 { p.poops += 1 }
                 p.hygiene = max(0, p.hygiene - 15)
@@ -145,6 +146,7 @@ enum Sim {
             if p.hygiene < 20 { risk += 0.06 }
             if p.weight > p.idealWeight + 15 { risk += 0.05 }
             if p.hunger <= 0 { risk += 0.04 }
+            if p.has("p_shield") { risk *= 0.5 }
             if random() < risk * h {
                 p.sick = true
                 p.doses = random() < 0.5 ? 1 : 2

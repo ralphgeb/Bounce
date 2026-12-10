@@ -32,6 +32,7 @@ struct SettingsSheet: View {
                     Text(L.t("tutorial_again")).font(Theme.label(16)).frame(maxWidth: .infinity).padding(.vertical, 14)
                 }
                 .buttonStyle(ChunkyStyle(fill: Theme.white))
+                PlusCard()
                 if Distribution.isTestFlight { testFlight }
                 Text("Tama \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
                     .font(Theme.body(12)).foregroundStyle(Theme.muted)
@@ -102,6 +103,9 @@ struct SettingsSheet: View {
                 tool("add_steps") { game.addSteps(2000) }
                 tool("refill_energy") { game.addBoxes(5); game.save() }
                 tool("drain_energy") { game.addBoxes(-5); game.save() }
+            }
+            if Plus.shared.active && !Plus.shared.subscribed {
+                Button(L.t("plus_test_end")) { Plus.shared.testCancel() }.font(Theme.label(14))
             }
             Button("Send a test notification in 5 s") { Notify.test(name: game.pet.name) }
                 .font(Theme.label(14))

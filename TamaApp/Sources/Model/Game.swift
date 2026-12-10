@@ -28,6 +28,9 @@ struct SaveData: Codable {
     /// Arcade: best score per game, and how far you've got in the level games.
     var arcade: [String: Int]?
     var levels: [String: Int]?
+    /// The arcade games played today (each once a day without Tama Plus), and which day that is.
+    var played: [String]?
+    var playedDay: String?
     /// Looking after a pet together (iCloud), and your own pet waiting aside meanwhile.
     var share: PetShare?
     var waiting: Pet?
@@ -146,6 +149,7 @@ final class Game {
         let limit = 30 * 24 * 60
         var n = 0
         var events: [SimEvent] = []
+        syncPowers()
         while data.stepped.addingTimeInterval(60) <= target && n < limit {
             let t = data.stepped.addingTimeInterval(60)
             while let first = pending.first, first.at <= t {
@@ -370,6 +374,7 @@ final class Game {
         var sp = Self.randomSpecies(lucky: lucky)
         if let forced = data.nextSpecies.flatMap(Species.init(rawValue:)) { sp = forced }
         data.pet = Pet(species: sp, generation: gen, now: data.simNow)
+        syncPowers()
         data.eggsLaid += 1
         data.journey = []
         overlay = nil
@@ -585,11 +590,17 @@ final class Game {
 
     // MARK: Arcade
 
-    enum Entry { case ok, asleep, noEnergy, noCoins }
+    enum Entry { case ok, asleep, playedToday, noEnergy, noCoins }
 
-    /// Whether a game can start: the pet awake, an energy box, and the fee.
+    /// Whether a game was already played today (each game once a day, unless you have Tama Plus).
+    func playedToday(_ g: ArcadeGame) -> Bool {
+        data.playedDay == Self.day(Date()) && (data.played ?? []).contains(g.rawValue)
+    }
+
+    /// Whether a game can start: the pet awake, today's go (or Tama Plus), an energy box, and the fee.
     func entry(_ g: ArcadeGame) -> Entry {
         if !canPlay { return .asleep }
+        if playedToday(g) && !Plus.shared.active { return .playedToday }
         if boxes < 1 { return .noEnergy }
         if coins < g.fee { return .noCoins }
         return .ok
@@ -601,6 +612,9 @@ final class Game {
         guard entry(g) == .ok else { return false }
         data.coins -= g.fee
         addBoxes(-1)
+        let today = Self.day(Date())
+        if data.playedDay != today { data.playedDay = today; data.played = [] }
+        if !(data.played ?? []).contains(g.rawValue) { data.played = (data.played ?? []) + [g.rawValue] }
         Sound.shared.play("coin", volume: 0.6)
         save()
         return true
@@ -618,7 +632,7 @@ final class Game {
     }
 
     /// A finished arcade game: a happier, slightly lighter pet; the prize for a win, plus any coins
-    /// picked up along the way; the best score kept; and in Maze, the next level.
+    /// picked up along the way; and the best score kept.
     @discardableResult
     func finishArcade(_ id: String, won: Bool, score: Int, picked: Int = 0) -> (coins: Int, best: Bool) {
         guard canAct else { return (0, false) }
@@ -628,11 +642,6 @@ final class Game {
         if won {
             coins += ArcadeGame(rawValue: id)?.prize ?? 0
             data.gamesWon += 1
-            if id == "maze" {
-                var lv = data.levels ?? [:]
-                lv[id] = (lv[id] ?? 1) + 1
-                data.levels = lv
-            }
         }
         data.coins += coins
         var bests = data.arcade ?? [:]
@@ -647,7 +656,6 @@ final class Game {
     }
 
     func arcadeBest(_ id: String) -> Int { data.arcade?[id] ?? 0 }
-    func level(_ id: String) -> Int { data.levels?[id] ?? 1 }
 
     // MARK: Shop
 
@@ -667,6 +675,7 @@ final class Game {
         } else if !data.owned.contains(item.id) {
             data.owned.append(item.id)
         }
+        if item.kind == .power { syncPowers(); CoParent.shared.changed() }
         Sound.shared.play("coin")
         Haptics.tap(.light)
         save()
@@ -682,7 +691,14 @@ final class Game {
     /// The longest life so far, in days.
     var bestDays: Double { data.album.map(\.days).max() ?? 0 }
 
-    var toys: [String] { Item.all.filter { $0.kind == .toy && $0.id != "clover" && owns($0.id) }.map(\.id) }
+    var toys: [String] { Item.all.filter { $0.kind == .toy && owns($0.id) }.map(\.id) }
+
+    /// The pet carries the powers you own, so the widget's clock knows them too.
+    func syncPowers() {
+        let mine = Item.charms.filter { owns($0) }
+        let now: [String]? = mine.isEmpty ? nil : mine
+        if data.pet.powers != now { data.pet.powers = now }
+    }
     var foods: [Item] { Item.all.filter { $0.kind == .food && count($0.id) > 0 } }
 
     // MARK: Walks

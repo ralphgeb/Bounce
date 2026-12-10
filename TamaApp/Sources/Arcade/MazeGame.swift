@@ -4,10 +4,9 @@ import SwiftUI
 /// ears) has to find the star before time runs out. It's pitch dark: your pet carries a torch, so
 /// you only see a beam ahead of it (and the squares right beside it), and the light stops at
 /// walls. Squares you've walked stay faintly on the map. Swipe or use the pad: the pet slides
-/// until a wall or a turning. Every level is a bit bigger.
+/// until a wall or a turning. Every game is a new maze of the same size, so it's always as hard.
 struct MazeGame: View {
     let pet: Pet
-    let level: Int
     let finish: (Bool, Int) -> Void
 
     @State private var maze: Grid
@@ -36,13 +35,16 @@ struct MazeGame: View {
             x < 0 || y < 0 || x >= w || y >= h || wall[y * w + x]
         }
 
-        /// A winding maze for a level: rooms carved from the bottom left, the star at the room
-        /// that's the longest walk away.
-        static func make(level: Int) -> Grid {
-            let cw = min(3 + (level + 1) / 2, 8)
-            let ch = min(4 + level / 2, 11)
+        /// A winding maze: rooms carved from the bottom left, the star at the room that's the
+        /// longest walk away. The same size every time; only the layout changes.
+        static let rooms = (w: 6, h: 8)
+        static let seconds = 80.0
+
+        static func make(seed: UInt64) -> Grid {
+            let cw = rooms.w
+            let ch = rooms.h
             var g = Grid(w: cw * 2 + 1, h: ch * 2 + 1, wall: Array(repeating: true, count: (cw * 2 + 1) * (ch * 2 + 1)))
-            var rng = SeededRandom(seed: UInt64(level) &* 7919 &+ 104_729)
+            var rng = SeededRandom(seed: seed)
             var visited = Array(repeating: false, count: cw * ch)
             var stack = [(0, ch - 1)]
             visited[(ch - 1) * cw] = true
@@ -85,14 +87,13 @@ struct MazeGame: View {
         }
     }
 
-    init(pet: Pet, level: Int, finish: @escaping (Bool, Int) -> Void) {
+    init(pet: Pet, seed: UInt64 = UInt64.random(in: 1...UInt64.max), finish: @escaping (Bool, Int) -> Void) {
         self.pet = pet
-        self.level = level
         self.finish = finish
-        let g = Grid.make(level: level)
+        let g = Grid.make(seed: seed)
         _maze = State(initialValue: g)
         _pos = State(initialValue: g.start)
-        _left = State(initialValue: Double(50 + level * 9))
+        _left = State(initialValue: Grid.seconds)
     }
 
     /// How far the torch reaches.
@@ -165,7 +166,7 @@ struct MazeGame: View {
             left -= 0.25
             if left <= 0 {
                 over = true
-                finish(false, level - 1)
+                finish(false, 0)
             }
         }
     }
@@ -280,7 +281,7 @@ struct MazeGame: View {
                     over = true
                     sliding = false
                     Haptics.notify(.success)
-                    finish(true, level)
+                    finish(true, Int(left.rounded(.up)))
                     return
                 }
                 try? await Task.sleep(for: .milliseconds(55))

@@ -1,8 +1,8 @@
-name: Tama – set up purchases (coin packs)
+name: Tama – set up purchases (coin packs and Tama Plus)
 
-# Run by hand (Actions tab › this workflow › Run workflow): creates the three coin packs in App
-# Store Connect (names in English and Japanese, prices, review screenshot). Safe to run again.
-# (There's no Tama Plus any more: coins are the only purchase.)
+# Run by hand (Actions tab › this workflow › Run workflow): creates the three coin packs and the
+# Tama Plus monthly subscription in App Store Connect (names in English and Japanese, prices,
+# review screenshots). Safe to run again.
 on:
   workflow_dispatch:
 
@@ -20,3 +20,4 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet pyjwt cryptography requests
       - run: python .github/scripts/setup_tama_coins.py
+      - run: python .github/scripts/setup_tama_plus.py

@@ -50,6 +50,11 @@ struct Pet: Codable, Equatable {
     /// The grown-up look, decided by care when it becomes an adult: 1 star (great care), 2 scruffy (neglected).
     var form: Int?
 
+    /// Powers its owner has bought (Item.charms): each halves one need.
+    var powers: [String]?
+
+    func has(_ power: String) -> Bool { powers?.contains(power) ?? false }
+
     /// How long this one will live if all goes well (days), set when it hatches.
     var lifespan: Double = 18
 

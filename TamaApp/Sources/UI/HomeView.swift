@@ -13,7 +13,7 @@ struct HomeView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let width = min(geo.size.width - 32, 520)
+            let width = min(geo.size.width - 32, 520)   // the margins every row lines up with
             let tight = geo.size.height < 640
             VStack(spacing: tight ? 8 : 12) {
                 topBar
@@ -27,7 +27,6 @@ struct HomeView: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(background.ignoresSafeArea())
         .sheet(item: $sheet) { s in
             sheetView(s)
                 .presentationCornerRadius(28)
@@ -42,27 +41,27 @@ struct HomeView: View {
         }
     }
 
-    private var background: some View {
-        ZStack {
-            Theme.paper
-            GridSky(cell: 26).opacity(0.35)
-        }
-    }
-
     // MARK: Top
 
     private var topBar: some View {
         let p = game.pet
-        return HStack(spacing: 10) {
-            Badge(text: L.t("gen", p.generation), fill: Theme.yellow)
-            Badge(text: L.t("day", Int(p.ageDays(game.simNow)) + 1), fill: Theme.pink)
-            Spacer(minLength: 4)
+        return HStack(spacing: 8) {
+            // Generation and day share one tile, so the row always fits between the margins.
+            VStack(alignment: .leading, spacing: 4) {
+                PixelText(L.t("gen", p.generation), dot: 1.5)
+                PixelText(L.t("day", Int(p.ageDays(game.simNow)) + 1), dot: 1.5)
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 38)
+            .chunky(Theme.yellow, radius: 10)
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 2)
             Button { sheet = .shop } label: {
                 HStack(spacing: 5) {
                     Icon("coin", dot: 2)
                     PixelText("\(game.coins)", dot: 2)
                 }
-                .padding(.horizontal, 9).frame(height: 38)
+                .padding(.horizontal, 8).frame(height: 38)
             }
             .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 10))
             .accessibilityLabel("\(L.t("coins")): \(game.coins)")

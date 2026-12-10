@@ -166,3 +166,42 @@ struct SheetHeader: View {
         .foregroundStyle(Theme.ink)
     }
 }
+
+/// The app's screens are made for a phone. On an iPad, or the big inside screen of a foldable,
+/// they stay phone-sized in the middle with the paper background all around; when a screen is too
+/// short for them (a phone on its side, the small outside screen of a foldable) they scroll.
+struct AppColumn: ViewModifier {
+    static let maxWidth: CGFloat = 460
+    static let maxHeight: CGFloat = 960
+    static let minHeight: CGFloat = 640
+
+    func body(content: Content) -> some View {
+        GeometryReader { geo in
+            let wide = geo.size.width > 600
+            let w = wide ? min(geo.size.width - 48, Self.maxWidth) : geo.size.width
+            let h = wide ? min(geo.size.height - 24, Self.maxHeight) : geo.size.height
+            if h < Self.minHeight {
+                ScrollView(showsIndicators: false) {
+                    content
+                        .frame(width: w, height: Self.minHeight)
+                        .frame(maxWidth: .infinity)
+                }
+            } else {
+                content
+                    .frame(width: w, height: h)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .background {
+            ZStack {
+                Theme.paper
+                GridSky(cell: 26).opacity(0.35)
+            }
+            .ignoresSafeArea()
+        }
+    }
+}
+
+extension View {
+    func appColumn() -> some View { modifier(AppColumn()) }
+}

@@ -64,9 +64,15 @@ extension Game {
                      Moment(day: 1, key: "j.evolved", arg: "child"), Moment(day: 2, key: "j.sick"), Moment(day: 2, key: "j.cured"),
                      Moment(day: 3, key: "j.evolved", arg: "teen"), Moment(day: 4, key: "j.visit", arg: "Kiki")]
         d.arcade = ["guess": 4, "catcher": 14, "bounce": 820, "match": 640, "memory": 176, "hop": 22]
-        d.levels = ["maze": 4]
         d.friends = [Friend(id: "Kiki·rabbit", name: "Kiki", species: .rabbit, stage: .adult, hat: "hat_bow", visits: 4, lastVisit: now)]
+        Plus.shared.demoOff = true
+        if scene == "powers" { d.owned += ["p_shield", "clover"] }
+        if scene == "play" || scene.hasPrefix("p_") {
+            d.playedDay = Self.day(Date())
+            d.played = ["guess", "hop", "memory"]
+        }
         replace(d)
+        syncPowers()
         switch scene {
         case "hatch":
             var q = d.pet
@@ -95,6 +101,9 @@ extension Game {
         case "hats":
             requestedShopTab = 2
             requestedSheet = .shop
+        case "powers":
+            requestedShopTab = 4
+            requestedSheet = .shop
         case "widget", "widget_night", "widget_pet":
             var q = d.pet
             q.poops = 1
@@ -109,7 +118,8 @@ extension Game {
             overlay = nil
             // g_maze opens a game (paid for); h_maze opens it on its how-to-play card; e_maze on the
             // card before a game; x_maze on that card with no energy left.
-            let prefixes = ["g_", "h_", "e_", "x_"]
+            // p_hop: the card for a game already played today (without Tama Plus).
+            let prefixes = ["g_", "h_", "e_", "x_", "p_"]
             if let pre = prefixes.first(where: { scene.hasPrefix($0) }), let g = ArcadeGame(rawValue: String(scene.dropFirst(2))) {
                 for k in ArcadeGame.allCases { UserDefaults.standard.set(pre != "h_", forKey: "howto." + k.rawValue) }
                 demoAutoPay = pre == "g_"

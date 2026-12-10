@@ -91,6 +91,7 @@ struct PlaySheet: View {
                     ForEach(ArcadeGame.allCases) { g in card(g) }
                 }
                 .padding(.horizontal, 2).padding(.vertical, 6)
+                if !Plus.shared.active { PlusCard(compact: true).padding(.top, 10).padding(.horizontal, 2) }
                 if !game.toys.isEmpty { toys.padding(.top, 10) }
             }
         }
@@ -113,6 +114,7 @@ struct PlaySheet: View {
 
     private func card(_ g: ArcadeGame) -> some View {
         let best = game.arcadeBest(g.rawValue)
+        let done = game.playedToday(g) && !Plus.shared.active
         return Button {
             Sound.shared.play("select")
             Haptics.tap(.light)
@@ -122,26 +124,34 @@ struct PlaySheet: View {
                 HStack(alignment: .top) {
                     PixelArt(rows: g.art, colors: Art.iconColors(accent: Theme.yellow, second: Theme.sky), pixel: 4)
                     Spacer(minLength: 0)
-                    if g.byLevel {
-                        PixelText("LV\(game.level(g.rawValue))", dot: 1.5)
-                    } else if best > 0 {
+                    if best > 0 {
                         PixelText("HI \(best)", dot: 1.5)
                     }
                 }
                 Text(g.title).font(Theme.label(16)).lineLimit(1).minimumScaleFactor(0.7)
                 Text(g.line).font(Theme.body(11)).foregroundStyle(Theme.ink.opacity(0.7))
                     .lineLimit(3, reservesSpace: true).multilineTextAlignment(.leading)
-                HStack(spacing: 4) {
-                    Icon("coin", dot: 1.5)
-                    Text("\(g.fee)").font(Theme.label(11))
-                    Icon("bolt", dot: 1.5)
-                    Text("1").font(Theme.label(11))
-                    Spacer(minLength: 2)
-                    Text(L.t("win_short", g.prize)).font(Theme.label(11))
+                if done {
+                    HStack(spacing: 4) {
+                        Image(systemName: "checkmark").font(.system(size: 10, weight: .black))
+                        Text(L.t("played_today")).font(Theme.label(11))
+                    }
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Capsule().fill(Theme.white.opacity(0.85)))
+                } else {
+                    HStack(spacing: 4) {
+                        Icon("coin", dot: 1.5)
+                        Text("\(g.fee)").font(Theme.label(11))
+                        Icon("bolt", dot: 1.5)
+                        Text("1").font(Theme.label(11))
+                        Spacer(minLength: 2)
+                        Text(L.t("win_short", g.prize)).font(Theme.label(11))
+                    }
                 }
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .opacity(done ? 0.6 : 1)
         }
         .buttonStyle(RetroButtonStyle(fill: g.color, step: 6))
         .disabled(!game.canPlay)

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Hop: a runner, like the little dinosaur game when you're offline. Your pet runs along; tap
-/// to jump the poops and rocks (a big, high jump; hold to float a little longer). Later on they
-/// come in pairs, and it keeps getting faster. Clear 15 to win, then keep going for a high score.
+/// to jump the poops and rocks (a big, floaty jump; hold to float longer, and a tap just before
+/// landing jumps again at once). Later on they come in pairs, and it speeds up gently. Clear 15 to win, then keep going for a high score.
 struct HopGame: View {
     let pet: Pet
     let finish: (Bool, Int) -> Void
@@ -14,6 +14,9 @@ struct HopGame: View {
         var pair = false     // two side by side: a longer jump
         var scored = false
         var width: Double { pair ? 15 : 8 }
+        /// What actually hurts: a little smaller than the picture, so a near miss is a miss.
+        var hitLeft: Double { x + 1.5 }
+        var hitRight: Double { x + width - 1.5 }
     }
 
     private static let goal = 15
@@ -23,7 +26,9 @@ struct HopGame: View {
     @State private var vy = 0.0
     @State private var held = false
     @State private var scroll = 0.0
-    @State private var speed = 22.0
+    @State private var speed = 26.0
+    /// A tap just before landing still counts: it jumps the moment the feet touch down.
+    @State private var buffered = 0.0
     @State private var nextIn = 1.2
     @State private var score = 0
     @State private var coins = 0
@@ -56,7 +61,7 @@ struct HopGame: View {
                         .offset(y: geo.size.height - ground)
                     ForEach(things) { t in
                         Icon(t.kind, dot: u * (t.kind == "coin" ? 0.8 : 1))
-                            .offset(x: t.x * u, y: t.kind == "coin" ? geo.size.height - ground - 34 * u : geo.size.height - ground - 8 * u + u)
+                            .offset(x: t.x * u, y: t.kind == "coin" ? geo.size.height - ground - 31 * u : geo.size.height - ground - 8 * u + u)
                         if t.pair {
                             Icon(t.kind == "rock" ? "poop" : "rock", dot: u)
                                 .offset(x: (t.x + 7) * u, y: geo.size.height - ground - 8 * u + u)
@@ -97,8 +102,10 @@ struct HopGame: View {
     }
 
     private func jump() {
-        guard running, !over, y == 0 else { return }
-        vy = 92
+        guard running, !over else { return }
+        guard y == 0 else { buffered = 0.18; return }
+        buffered = 0
+        vy = 80
         Sound.shared.play("jump", volume: 0.6)
     }
 
@@ -108,31 +115,33 @@ struct HopGame: View {
         frame = Int(scroll / 3)
         scroll += speed * dt
         // Holding makes the jump floatier.
-        vy -= (held && vy > 0 ? 150 : 210) * dt
+        vy -= (held && vy > 0 ? 105 : 150) * dt
         y = max(0, y + vy * dt)
+        buffered = max(0, buffered - dt)
         if y == 0 && vy < 0 {
             if vy < -20 { Sound.shared.play("land", volume: 0.4) }
             vy = 0
+            if buffered > 0 { jump() }
         }
         nextIn -= dt
         if nextIn <= 0 {
             let r = Double.random(in: 0..<1)
             let kind = r < 0.18 ? "coin" : (r < 0.6 ? "poop" : "rock")
-            let pair = kind != "coin" && score >= 5 && Double.random(in: 0..<1) < min(0.45, 0.1 + Double(score) * 0.02)
+            let pair = kind != "coin" && score >= 7 && Double.random(in: 0..<1) < min(0.3, Double(score - 6) * 0.04)
             things.append(Thing(x: 70, kind: kind, pair: pair))
-            nextIn = Double.random(in: 1.0...1.9) * 22 / speed + 0.5
+            nextIn = Double.random(in: 1.1...2.0) * 26 / speed + 0.65
         }
         var keep: [Thing] = []
         for var t in things {
             t.x -= speed * dt
             if t.kind == "coin" {
-                if abs(t.x + 3 - petX - 5) < 5 && y > 18 {
+                if abs(t.x + 3 - petX - 5) < 5.5 && y > 15 {
                     coins += 1
                     Sound.shared.play("coin", volume: 0.5)
                     continue
                 }
             } else {
-                if t.x < petX + 8.5 && t.x + t.width > petX + 1.5 && y < 6.5 {
+                if t.hitLeft < petX + 7.5 && t.hitRight > petX + 2.5 && y < 5 {
                     over = true
                     hurt = true
                     Sound.shared.play("bump")
@@ -148,7 +157,7 @@ struct HopGame: View {
                 if !t.scored && t.x + t.width < petX {
                     t.scored = true
                     score += 1
-                    speed = min(48, speed + 1.2)
+                    speed = min(40, speed + 0.8)
                     Sound.shared.play(score == Self.goal ? "levelup" : "point", volume: 0.5)
                 }
             }

@@ -6,7 +6,7 @@ struct ShopSheet: View {
     @Bindable var game: Game
     var startTab: Item.Kind? = nil
     @Environment(\.dismiss) private var dismiss
-    @State private var tab = Game.shared.requestedShopTab ?? 0          // 0 food, 1 toys, 2 hats, 3 coins
+    @State private var tab = Game.shared.requestedShopTab ?? 0          // 0 food, 1 toys, 2 hats, 3 coins, 4 powers
     @State private var store = CoinStore.shared
     @State private var testPack: CoinStore.Pack?
 
@@ -27,12 +27,14 @@ struct ShopSheet: View {
                     tabButton(0, "food")
                     tabButton(1, "toys")
                     tabButton(2, "hats")
+                    tabButton(4, "powers")
                     tabButton(3, "coins")
                 }
                 switch tab {
                 case 0: grid(.food)
                 case 1: grid(.toy)
                 case 2: grid(.hat)
+                case 4: grid(.power)
                 default: coins
                 }
             }
@@ -85,7 +87,7 @@ struct ShopSheet: View {
                     if item.kind == .hat && owned {
                         Text(wearing ? L.t("take_off") : L.t("wear"))
                     } else if owned {
-                        Text(L.t("have_it")).opacity(0.6)
+                        Text(L.t(item.kind == .power ? "power_on" : "have_it")).opacity(0.6)
                     } else {
                         HStack(spacing: 3) {
                             Icon("coin", dot: 1.5)
@@ -95,8 +97,8 @@ struct ShopSheet: View {
                     }
                 }
                 .font(Theme.label(12))
-                if item.id == "clover" {
-                    Text(L.t("clover_line")).font(Theme.body(10)).foregroundStyle(Theme.muted).lineLimit(2).minimumScaleFactor(0.7)
+                if item.kind == .power {
+                    Text(L.t("power." + item.id)).font(Theme.body(10)).foregroundStyle(Theme.muted).lineLimit(2).minimumScaleFactor(0.7)
                         .multilineTextAlignment(.center)
                 }
                 if item.kind == .food {

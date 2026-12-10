@@ -44,6 +44,7 @@ struct TamaApp: App {
                 if game.showWidgets { WidgetGallery(game: game) }
                 #endif
             }
+            .appColumn()
             .animation(.easeOut(duration: 0.2), value: game.overlay)
             .animation(.spring(response: 0.3, dampingFraction: 0.8), value: game.toast)
             .preferredColorScheme(.light)
