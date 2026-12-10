@@ -20,12 +20,11 @@ struct HueGame: View {
 
     /// Corner colours for each level (top left, top right, bottom left, bottom right).
     private static let corners: [[UInt32]] = [
-        [0xFF9EBB, 0xFFD45C, 0x8F7EF2, 0x6FD6B0],
-        [0xFF7A7A, 0xFFE680, 0x5C6BC0, 0x5EC8FF],
-        [0xFFB37A, 0xB8E986, 0xB07CF5, 0x4FA9F0],
-        [0xFFF1C9, 0xF79646, 0x6A5AE0, 0x45B887],
-        [0xFFD45C, 0xF472B6, 0x4B44A8, 0x7EE0C3],
-        [0xA0E7FF, 0xFFA8D8, 0x7C6CF0, 0xFFC857],
+        [0xFF8FB1, 0xFFB86B, 0xA78BFA, 0x6CC4FF],
+        [0xFFE066, 0x7EE0B0, 0xFF7A8A, 0x9B7BF7],
+        [0x7CD3FF, 0xC2EB6E, 0xB48CF8, 0xFF8FC7],
+        [0xFFA45C, 0xFFE27A, 0xE86FD0, 0x6A8DFF],
+        [0x6EE7C8, 0x73B8FF, 0xFFD45C, 0xFF8A80],
     ]
 
     init(level: Int, finish: @escaping (Bool, Int) -> Void) {
@@ -35,18 +34,14 @@ struct HueGame: View {
         let r = min(4 + (level - 1) / 2, 8)
         cols = c
         rows = r
-        let k = Self.corners[(level - 1) % Self.corners.count].map { Self.oklab($0) }
+        let k = Self.unwrap(Self.corners[(level - 1) % Self.corners.count].map { Self.lch(Self.oklab($0)) })
         var cs: [Color] = []
         for y in 0..<r {
             for x in 0..<c {
                 let fx = Double(x) / Double(c - 1), fy = Double(y) / Double(r - 1)
-                var v = [0.0, 0.0, 0.0]
-                for i in 0..<3 {
-                    let top = k[0][i] * (1 - fx) + k[1][i] * fx
-                    let bottom = k[2][i] * (1 - fx) + k[3][i] * fx
-                    v[i] = top * (1 - fy) + bottom * fy
-                }
-                cs.append(Self.color(oklab: v))
+                let top = Self.mix(k[0], k[1], fx)
+                let bottom = Self.mix(k[2], k[3], fx)
+                cs.append(Self.color(oklab: Self.lab(Self.mix(top, bottom, fy))))
             }
         }
         colors = cs
@@ -78,6 +73,34 @@ struct HueGame: View {
         return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
                 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
                 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s]
+    }
+
+    /// Lightness, chroma and hue: blending these goes round the colour wheel, so the colours in
+    /// between stay as bright as the corners.
+    private static func lch(_ v: [Double]) -> [Double] { [v[0], hypot(v[1], v[2]), atan2(v[2], v[1])] }
+    private static func lab(_ v: [Double]) -> [Double] { [v[0], v[1] * cos(v[2]), v[1] * sin(v[2])] }
+
+    private static func wrap(_ d: Double) -> Double {
+        var d = d
+        while d > .pi { d -= 2 * .pi }
+        while d < -.pi { d += 2 * .pi }
+        return d
+    }
+
+    /// Picks each corner's hue the short way round from its neighbours once, so the whole board
+    /// blends the same way round the wheel (no sudden jumps between columns).
+    private static func unwrap(_ k: [[Double]]) -> [[Double]] {
+        var k = k
+        let h0 = k[0][2]
+        k[1][2] = h0 + wrap(k[1][2] - h0)
+        k[2][2] = h0 + wrap(k[2][2] - h0)
+        let ref = (k[1][2] + k[2][2]) / 2
+        k[3][2] = ref + wrap(k[3][2] - ref)
+        return k
+    }
+
+    private static func mix(_ a: [Double], _ b: [Double], _ t: Double) -> [Double] {
+        [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
     }
 
     private static func color(oklab v: [Double]) -> Color {

@@ -82,6 +82,9 @@ final class Game {
     var requestedSheet: Sheet?
     /// A game to open straight away in the arcade (demo scenes).
     var requestedArcade: ArcadeGame?
+    /// The shop tab to open on (screenshots).
+    @ObservationIgnored var requestedShopTab: Int?
+    @ObservationIgnored var requestedTutorialPage: Int?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored private var lastPat = Date.distantPast
 

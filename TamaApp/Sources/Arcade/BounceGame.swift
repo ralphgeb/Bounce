@@ -17,7 +17,7 @@ struct BounceGame: View {
         var hp: Int
         let kind: Kind
         let tint: Int        // which colour, for plain bricks
-        var rect: CGRect { CGRect(x: 2 + Double(col) * 5.5, y: 7 + Double(row) * 3, width: 5.5, height: 3) }
+        var rect: CGRect { CGRect(x: 1.5 + Double(col) * 7.5, y: 6 + Double(row) * 4.5, width: 7.5, height: 4.5) }
     }
 
     /// A chip of a broken brick, flying off.
@@ -73,18 +73,18 @@ struct BounceGame: View {
     /// The wall: a silver top row, then a rainbow, with heart and coin bricks dotted in.
     private static func wall() -> [Brick] {
         let layout = [
-            "SSSSSSSS",
-            "0C000000",
-            "11H111C1",
-            "22222222",
-            "3C3333H3",
-            "44444444",
-            "555C5555",
+            "SSSSSS",
+            "0C0000",
+            "1H11C1",
+            "222222",
+            "3C33H3",
+            "444444",
+            "55C555",
         ]
         var out: [Brick] = []
         for (row, line) in layout.enumerated() {
             for (col, ch) in line.enumerated() {
-                let id = row * 8 + col
+                let id = row * 6 + col
                 switch ch {
                 case "S": out.append(Brick(id: id, col: col, row: row, hp: 2, kind: .silver, tint: 0))
                 case "H": out.append(Brick(id: id, col: col, row: row, hp: 1, kind: .heart, tint: 0))
@@ -97,7 +97,7 @@ struct BounceGame: View {
     }
 
     private var paddleY: Double { height - 6 }
-    private var speed: Double { min(46, 30 + Double(56 - bricks.count) * 0.3) }
+    private var speed: Double { min(46, 30 + Double(42 - bricks.count) * 0.4) }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -169,8 +169,8 @@ struct BounceGame: View {
         }
     }
 
-    /// One brick, 10 × 5 pixels: an ink outline with the corners cut, a light top edge with a
-    /// shine, a darker bottom edge, and a face (or a heart, or a coin).
+    /// One brick, 14 × 8 pixels: an ink outline with the corners cut, a light top edge with a
+    /// shine, a darker bottom edge, and a little face (or a heart, or a coin).
     private static func drawBrick(_ ctx: GraphicsContext, _ b: Brick, at o: CGPoint, p: CGFloat) {
         func px(_ x: Int, _ y: Int, _ w: Int = 1, _ h: Int = 1, _ c: Color) {
             ctx.fill(Path(CGRect(x: o.x + CGFloat(x) * p, y: o.y + CGFloat(y) * p, width: CGFloat(w) * p + 0.3, height: CGFloat(h) * p + 0.3)),
@@ -185,26 +185,32 @@ struct BounceGame: View {
         case .plain: set = tints[b.tint]
         }
         let (fill, light, dark) = set
-        px(1, 0, 8, 1, ink); px(1, 4, 8, 1, ink); px(0, 1, 1, 3, ink); px(9, 1, 1, 3, ink)
-        px(1, 1, 8, 3, fill)
-        px(1, 1, 8, 1, light)
-        px(1, 3, 8, 1, dark)
-        px(8, 2, 1, 1, dark)
-        px(1, 1, 2, 1, .white)
+        // Outline with cut corners.
+        px(2, 0, 10, 1, ink); px(2, 7, 10, 1, ink); px(0, 2, 1, 4, ink); px(13, 2, 1, 4, ink)
+        px(1, 1, 1, 1, ink); px(12, 1, 1, 1, ink); px(1, 6, 1, 1, ink); px(12, 6, 1, 1, ink)
+        // Body, light top, dark bottom and right, and a shine.
+        px(2, 1, 10, 6, fill); px(1, 2, 12, 4, fill)
+        px(2, 1, 10, 1, light)
+        px(2, 6, 10, 1, dark); px(12, 3, 1, 3, dark)
+        px(2, 2, 2, 1, .white); px(2, 1, 1, 1, .white)
+        let blush = Color(hex: 0xF27BA0).opacity(0.75)
         switch b.kind {
         case .plain:
-            px(3, 2, 1, 1, ink); px(6, 2, 1, 1, ink)
-            px(2, 3, 1, 1, Color(hex: 0xF4A3B8).opacity(0.9)); px(7, 3, 1, 1, Color(hex: 0xF4A3B8).opacity(0.9))
+            px(4, 3, 1, 2, ink); px(9, 3, 1, 2, ink)
+            px(2, 5, 2, 1, blush); px(10, 5, 2, 1, blush)
+            px(6, 5, 1, 1, ink); px(7, 5, 1, 1, ink)
         case .silver:
-            px(2, 2, 1, 1, dark); px(7, 2, 1, 1, dark)
-            if b.hp == 1 { px(4, 1, 1, 1, ink); px(5, 2, 1, 1, ink); px(4, 3, 1, 1, ink) }
+            px(3, 3, 1, 1, dark); px(10, 3, 1, 1, dark); px(3, 4, 1, 1, light); px(10, 4, 1, 1, light)
+            if b.hp == 1 { px(6, 1, 1, 2, ink); px(7, 3, 1, 1, ink); px(6, 4, 1, 1, ink); px(7, 5, 1, 1, ink) }
         case .heart:
             let pink = Color(hex: 0xEE6B8E)
-            px(3, 1, 1, 1, pink); px(6, 1, 1, 1, pink); px(3, 2, 4, 1, pink); px(4, 3, 2, 1, pink)
+            px(4, 2, 2, 1, pink); px(8, 2, 2, 1, pink)
+            px(4, 3, 6, 1, pink); px(5, 4, 4, 1, pink); px(6, 5, 2, 1, pink)
+            px(4, 2, 1, 1, .white)
         case .coin:
             let ring = Color(hex: 0xC98E00)
-            px(4, 1, 2, 1, ring); px(3, 2, 1, 1, ring); px(6, 2, 1, 1, ring); px(4, 3, 2, 1, ring)
-            px(4, 2, 2, 1, .white)
+            px(5, 2, 4, 1, ring); px(4, 3, 1, 2, ring); px(9, 3, 1, 2, ring); px(5, 5, 4, 1, ring)
+            px(5, 3, 4, 2, Color(hex: 0xFFEBA3)); px(6, 3, 1, 2, ring)
         }
     }
 

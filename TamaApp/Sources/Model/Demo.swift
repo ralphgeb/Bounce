@@ -73,9 +73,15 @@ extension Game {
             overlay = .death(d.album[0])
         case "visit": overlay = .visit(d.friends[0])
         case "tutorial": overlay = .tutorial
+        case "tut5", "tut8":
+            requestedTutorialPage = scene == "tut5" ? 4 : 7
+            overlay = .tutorial
         case "feed": requestedSheet = .feed
         case "play": requestedSheet = .play
         case "shop": requestedSheet = .shop
+        case "coins":
+            requestedShopTab = 3
+            requestedSheet = .shop
         case "album": requestedSheet = .album
         case "friends": requestedSheet = .friends
         case "settings": requestedSheet = .settings

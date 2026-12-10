@@ -91,7 +91,7 @@ struct HopGame: View {
 
     private func jump() {
         guard running, !over, y == 0 else { return }
-        vy = 46
+        vy = 62
         Sound.shared.play("jump", volume: 0.6)
     }
 
@@ -101,7 +101,7 @@ struct HopGame: View {
         frame = Int(scroll / 3)
         scroll += speed * dt
         // Holding makes the jump floatier.
-        vy -= (held && vy > 0 ? 95 : 190) * dt
+        vy -= (held && vy > 0 ? 95 : 180) * dt
         y = max(0, y + vy * dt)
         if y == 0 && vy < 0 {
             if vy < -20 { Sound.shared.play("land", volume: 0.4) }
@@ -111,7 +111,7 @@ struct HopGame: View {
         if nextIn <= 0 {
             let r = Double.random(in: 0..<1)
             things.append(Thing(x: 70, kind: r < 0.18 ? "coin" : (r < 0.6 ? "poop" : "rock")))
-            nextIn = Double.random(in: 0.9...1.7) * 22 / speed + 0.25
+            nextIn = Double.random(in: 1.0...1.8) * 22 / speed + 0.45
         }
         var keep: [Thing] = []
         for var t in things {
@@ -123,7 +123,7 @@ struct HopGame: View {
                     continue
                 }
             } else {
-                if abs(t.x + 4 - (petX + 5)) < 6 && y < 6 {
+                if abs(t.x + 4 - (petX + 5)) < 4.5 && y < 5 {
                     over = true
                     hurt = true
                     Sound.shared.play("bump")

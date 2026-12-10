@@ -6,7 +6,7 @@ struct ShopSheet: View {
     @Bindable var game: Game
     var startTab: Item.Kind? = nil
     @Environment(\.dismiss) private var dismiss
-    @State private var tab = 0          // 0 food, 1 toys, 2 hats, 3 coins
+    @State private var tab = Game.shared.requestedShopTab ?? 0          // 0 food, 1 toys, 2 hats, 3 coins
     @State private var store = CoinStore.shared
     @State private var testPack: CoinStore.Pack?
 

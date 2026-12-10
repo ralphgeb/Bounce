@@ -233,7 +233,7 @@ struct VisitCard: View {
 /// care mistakes, growing up, walks, the arcade, the shop, and friends.
 struct TutorialCard: View {
     @Bindable var game: Game
-    @State private var page = 0
+    @State private var page = Game.shared.requestedTutorialPage ?? 0
     @State private var beat = 0
     private let timer = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
     static let pages = 10
