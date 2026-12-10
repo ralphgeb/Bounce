@@ -1,4 +1,4 @@
-name: Tama – set up Tama Plus
+name: Tama – set up purchases (Tama Plus, coin packs)
 
 # Run by hand (Actions tab › this workflow › Run workflow): names the one-time in-app purchase
 # "Tama Plus" in App Store Connect (English and Japanese). Safe to run again.
@@ -19,3 +19,4 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet pyjwt cryptography requests
       - run: python .github/scripts/setup_tama_plus.py
+      - run: python .github/scripts/setup_tama_coins.py

@@ -17,7 +17,8 @@ struct PetSprite: View {
         case .egg, .baby: return 8
         case .child: return 7
         case .teen: return 6
-        case .adult, .senior: return 5
+        case .adult: return 5
+        case .senior: return 6
         }
     }
 

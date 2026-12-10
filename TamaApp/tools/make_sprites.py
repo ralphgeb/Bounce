@@ -18,7 +18,7 @@ OUT_SWIFT = os.path.join(HERE, "..", "Sources", "Art", "Sprites.swift")
 OUT_PNG = os.environ.get("SPRITE_PREVIEW", "/tmp/tama-sprites.png")
 N = 16
 
-SPECIES = ["cat", "rabbit", "dog", "bear", "chick", "unicorn"]
+SPECIES = ["cat", "rabbit", "dog", "bear", "chick", "fox", "penguin", "unicorn"]
 STAGES = ["baby", "child", "teen", "adult", "senior"]
 MOODS = ["idle", "blink", "happy", "sad", "sleep", "eat", "sick"]
 
@@ -28,7 +28,7 @@ PROFILE = {
     "child":  [6, 8, 10, 10, 10, 10, 10, 8],
     "teen":   [6, 10, 12, 12, 12, 12, 12, 11, 9],
     "adult":  [8, 12, 14, 14, 14, 14, 14, 14, 13, 10],
-    "senior": [8, 12, 14, 14, 14, 14, 14, 14, 13, 10],
+    "senior": [7, 11, 13, 13, 13, 13, 13, 12, 9],
 }
 SIZE_CLASS = {"baby": "S", "child": "M", "teen": "M", "adult": "L", "senior": "L"}
 
@@ -59,6 +59,16 @@ EARS = {
         "S": ([".k", "kb"], 3, 2),
         "M": (["..k", ".kb", "kb."], 3, 2),
         "L": (["..k.", ".kbk", "kbk."], 4, 2),
+    },
+    "fox": {
+        "S": (["k..", "kk.", "kwk"], 0, 2),
+        "M": (["k...", "kk..", "kwk.", "kwwk"], 0, 3),
+        "L": (["k....", "kk...", "kwk..", "kwwk.", "kwwwk"], 0, 4),
+    },
+    "penguin": {
+        "S": (["."], 0, 0),
+        "M": (["."], 0, 0),
+        "L": (["."], 0, 0),
     },
     "unicorn": {
         "S": (["k.", "kk"], 1, 1),
@@ -156,12 +166,12 @@ def face(g, sp, stage, mood, x0, y0, w, h):
     by = ey + 2
     if mood != "sick":
         for x in (lx - 1, lx, rx, rx + 1):
-            if g[by][x] in "bs":
+            if g[by][x] in "bs" or (sp == "penguin" and g[by][x] == "w"):
                 g[by][x] = "p"
     if mood == "sad":
         put(g, lx, ey + 2, "a" if sp not in ("chick", "cat") else "m")
     my = ey + (2 if small else 3)
-    if sp == "chick":
+    if sp in ("chick", "penguin"):
         put(g, mx, my - 1, "a"); put(g, mx + 1, my - 1, "a")
         if mood == "eat":
             put(g, mx, my, "a"); put(g, mx + 1, my, "a")
@@ -198,6 +208,28 @@ def marks(g, sp, stage, x0, y0, w, h, cells):
     def inside(x, y):
         return (x, y) in cells and g[y][x] in "bs"
 
+    if sp == "penguin":
+        # a white face under a dark cap; grown-ups get yellow brows like a rockhopper
+        for yy in range(ey, y0 + h - 1):
+            edge = 1
+            for xx in range(x0 + edge, x0 + w - edge):
+                if inside(xx, yy):
+                    g[yy][xx] = "w"
+        if teen:
+            for xx in (lx - 1, lx, rx, rx + 1):
+                put(g, xx, ey - 2, "m")
+            if adult:
+                put(g, lx - 2, ey - 3, "m"); put(g, rx + 2, ey - 3, "m")
+    if sp == "fox":
+        # white cheeks and chin; a dark-tipped tuft on the forehead when grown
+        for yy in range(ey + 2, y0 + h - 1):
+            for xx in range(x0 + 1, x0 + w - 1):
+                if inside(xx, yy):
+                    g[yy][xx] = "w"
+        if teen:
+            put(g, cx, y0 + 1, "s"); put(g, cx + 1, y0 + 1, "s")
+            if adult:
+                put(g, cx, y0 + 2, "s"); put(g, cx + 1, y0 + 2, "s")
     if sp == "cat" and order >= 1:
         # tabby stripes on the forehead: one, then three
         put(g, cx, y0 + 1, "a"); put(g, cx + 1, y0 + 1, "a")
@@ -349,7 +381,7 @@ ICONS = {
         "...k...", "..kak..", "kkaaakk", ".kaaak.", ".kakak.", "kk...kk",
     ],
     "apple": [
-        "....k...", "...k.kk.", ".kkkkk..", "kppwpppk", "kpwppppk", "kppppppk", ".kppppk.", "..kkkk..",
+        "....k...", "...k.kk.", ".kkkkk..", "krrwrrrk", "krwrrrrk", "krrrrrrk", ".krrrrk.", "..kkkk..",
     ],
     "fish": [
         "..kkkk...k", ".kmmmmk.kk", "kmwkmmmkmk", "kmmmmmmmmk", ".kmmmmk.kk", "..kkkk...k",
@@ -381,6 +413,27 @@ ICONS = {
     "friends": [
         ".kk.kk.....", "kppkppk....", "kpppppk.kk.", ".kpppkk.kk.", "..kpkmmkmmk", "...kkmmmmmk", ".....kmmmk.", "......kmk..", ".......k...",
     ],
+    "fries": ["..y.y.y.", ".yy.yyy.", ".yyyyyy.", "krrrrrrk", "krrwwrrk", "krrrrrrk", ".krrrrk.", ".kkkkkk."],
+    "burger": ["..kkkk..", ".kaaaak.", "kawaawak", "keeeeeek", "knnnnnnk", "kyyyyyyk", "kaaaaaak", ".kkkkkk."],
+    "donut": ["..kkkk..", ".kppppk.", "kpwkkppk", "kpk..kpk", "kpk..kpk", "kppkkppk", ".kppppk.", "..kkkk.."],
+    "icecream": ["..kkkk..", ".kppppk.", "kpwppppk", "kppppppk", ".kkkkkk.", ".kaaaak.", "..kaak..", "...kk..."],
+    "sushi": ["..kkkk..", ".kaaaak.", "kawaaaak", "kwwwwwwk", "kwwwwwwk", ".kkkkkk."],
+    "pizza": ["kkkkkkkk", "kaaaaaak", ".kyryyk.", ".kyyyrk.", "..kryk..", "..kyyk..", "...kk..."],
+    "cookie": ["..kkkk..", ".kaaank.", "kanaaaak", "kaaanaak", "kanaaaak", ".kaanak.", "..kkkk.."],
+    "milk": ["..kkk..", "..kwk..", ".kwwwk.", "kwmmmwk", "kwmwmwk", "kwwwwwk", "kkkkkkk"],
+    "strawberry": ["..kek..", ".keeek.", "krrrrrk", "krwrrrk", "krrrwrk", ".krrrk.", "..kkk.."],
+    "candy": ["kk.kkk.kk", "kpkpppkpk", "kppwppppk", "kpkpppkpk", "kk.kkk.kk"],
+    "cupcake": ["...rk...", "..kppk..", ".kppppk.", "kppwpppk", "kkkkkkkk", ".klklkk.", ".kllllk.", "..kkkk.."],
+    "ramen": [".k.k....", ".k.k....", "kkkkkkkk", "kyyyyyyk", "kwyeyywk", "kaaaaaak", ".kaaaak.", "..kkkk.."],
+    "taiyaki": ["...kkk...", ".kkaaak.k", "kaawaaakk", "kaaaaaaak", ".kkaaak.k", "...kkk..."],
+    "yarn": ["..kkkk..", ".klllkk.", "kllkllk.", "kkllkllk", "klkllkk.", ".kllllk.", "..kkkkkk"],
+    "kite": ["...k...", "..kyk..", ".kyyrk.", "kyyrrrk", ".krrrk.", "..krk..", "...k...", "...k...", "..k...."],
+    "robot": ["...k...", "..kkk..", "kkkkkkk", "kmwmwmk", "kmmmmmk", "kmkmkmk", "kkkkkkk", ".k...k."],
+    "plush": [".kk.kk.", "knnknnk", "knnnnnk", "knknknk", "knnwnnk", ".knnnk.", "..kkk.."],
+    "hat_beanie": ["...k....", "..kek...", ".keeeek.", "keeeeeek", "kmmmmmmk", "kkkkkkkk"],
+    "hat_witch": ["....k...", "...klk..", "...kllk.", "..klllk.", "..kyyyk.", "kkkkkkkkk"],
+    "hat_chef": [".kk.kk.", "kwwkwwk", "kwwwwwk", ".kwwwk.", ".kwwwk.", ".kkkkk."],
+    "hat_tiara": ["k..k..k", "kmkykmk", "kyyyyyk", "kkkkkkk"],
     "hat_party": [
         "...a...", "...k...", "..kak..", "..kmk..", ".kaaak.", ".kmmmk.", "kkkkkkk",
     ],
@@ -408,6 +461,8 @@ BODY = {
     "dog": ((232, 182, 128), (205, 148, 96), (110, 190, 255), (244, 163, 184)),
     "bear": ((196, 150, 112), (168, 122, 88), (110, 190, 255), (244, 163, 184)),
     "chick": ((255, 224, 102), (240, 196, 72), (247, 140, 60), (255, 180, 80)),
+    "fox": ((247, 150, 70), (222, 120, 50), (255, 255, 255), (255, 210, 120)),
+    "penguin": ((84, 96, 130), (64, 74, 106), (247, 160, 77), (255, 212, 92)),
     "unicorn": ((255, 255, 255), (236, 230, 248), (255, 205, 90), (180, 160, 255)),
 }
 

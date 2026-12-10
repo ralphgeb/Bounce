@@ -97,6 +97,12 @@ final class Plus {
         }
     }
 
+    /// The test checkout's purchase (TestFlight and development builds, while the App Store has no product).
+    func testUnlock() {
+        owned = true
+        reset = false
+    }
+
     /// TestFlight: act as a new customer on this iPhone (the sandbox purchase stays).
     func resetPurchase() {
         reset = true

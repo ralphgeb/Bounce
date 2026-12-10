@@ -15,7 +15,7 @@ enum L {
     static let table: [String: (String, String)] = [
         // Animals and stages
         "sp.cat": ("Cat", "ねこ"), "sp.rabbit": ("Rabbit", "うさぎ"), "sp.dog": ("Dog", "いぬ"),
-        "sp.bear": ("Bear", "くま"), "sp.chick": ("Chick", "ひよこ"), "sp.unicorn": ("Unicorn", "ユニコーン"),
+        "sp.bear": ("Bear", "くま"), "sp.chick": ("Chick", "ひよこ"), "sp.fox": ("Fox", "きつね"), "sp.penguin": ("Penguin", "ペンギン"), "sp.unicorn": ("Unicorn", "ユニコーン"),
         "st.egg": ("Egg", "たまご"), "st.baby": ("Baby", "ベビー"), "st.child": ("Child", "こども"),
         "st.teen": ("Teen", "ヤング"), "st.adult": ("Adult", "おとな"), "st.senior": ("Senior", "シニア"),
 
@@ -96,6 +96,23 @@ enum L {
         "wear": ("Wear", "つける"), "worn": ("Wearing", "つけてる"), "take_off": ("Take off", "はずす"),
         "not_enough": ("Not enough coins", "コインがたりない"), "plus_only": ("Tama Plus", "Tama Plus"),
         "food": ("Food", "たべもの"), "toys": ("Toys", "おもちゃ"), "hats": ("Hats", "ぼうし"),
+        "get_coins": ("Get coins", "コインをえる"), "have_it": ("Yours", "もってる"),
+        "e_food": ("food", "おなか"), "e_fun": ("fun", "ごきげん"), "e_health": ("health", "けんこう"),
+        "shop_line_food": ("Treats from the shop. Meals and snacks on the Feed button are always free.", "おみせのおやつ。ごはんボタンのごはんとおやつはいつでもむりょう。"),
+        "shop_line_toy": ("Toys are yours for good: play with them from the Play button.", "おもちゃはずっとつかえる。あそぶボタンからあそぼう。"),
+        "shop_line_hat": ("Hats are yours for good. Tap one you own to put it on.", "ぼうしはずっとつかえる。タップでかぶせよう。"),
+        "coins_line": ("Earn coins by playing, or get a bag from the App Store. Every pack is a one-off purchase, never a subscription.", "あそんでコインをためよう。App Storeでコインのふくろもかえます。サブスクではなく、1回ずつのおかいものです。"),
+        "pack_small": ("Bag of coins", "コインのふくろ"), "pack_medium": ("Chest of coins", "コインのはこ"), "pack_large": ("Mountain of coins", "コインのやま"),
+        "pack_line": ("%d coins", "%dコイン"),
+        "earn_title": ("Ways to earn coins", "コインのため方"),
+        "earn_games": ("Win a game: 10 coins", "ゲームにかつ：10コイン"),
+        "earn_walk": ("Walk: 1 coin every 100 steps (150 a day)", "あるく：100歩で1コイン（1日150まで）"),
+        "earn_grow": ("Your pet grows up: 25 coins", "せいちょう：25コイン"),
+        "earn_friends": ("A friend visits: 15 coins a day", "ともだちがくる：1日15コイン"),
+        "earn_daily": ("Open Tama each day: 10 coins", "まいにちひらく：10コイン"),
+        "store_down": ("The App Store isn't answering right now. Please try again in a moment.", "App Storeにつながりません。しばらくしてからもういちど。"),
+        "store_pending": ("Your purchase is waiting for approval.", "しょうにんまちです。"),
+        "plus_kind": ("In-App Purchase", "App内課金"),
 
         // Album
         "album": ("Album", "アルバム"), "album_empty": ("Pets that have gone to the stars will be remembered here.",
@@ -132,7 +149,7 @@ enum L {
         // Plus
         "plus": ("Tama Plus", "Tama Plus"),
         "plus_line": ("One payment, yours for good.", "いちどのおしはらいで、ずっと。"),
-        "plus_1": ("Every hat and toy in the shop", "おみせのぼうしとおもちゃぜんぶ"),
+        "plus_1": ("500 coins straight away", "すぐに500コイン"),
         "plus_2": ("Double coins from games and walks", "ゲームとおさんぽのコインが2ばい"),
         "plus_3": ("A lucky charm: unicorns 4× more often", "ラッキーチャーム：ユニコーンが4ばいでやすく"),
         "plus_4": ("Supports a small independent game", "ちいさなインディーゲームのおうえんに"),
@@ -142,8 +159,8 @@ enum L {
 
         // Tutorial
         "tut1_t": ("Welcome to Tama", "Tamaへようこそ"),
-        "tut1_b": ("An egg is waiting for you. Keep it warm and see who hatches. It could be a cat, a rabbit, a dog, a bear or a chick… and people say there's a secret one.",
-                   "たまごがまっています。あたためて、だれがうまれるかみてみよう。ねこ、うさぎ、いぬ、くま、ひよこ…ひみつのなかまもいるらしい。"),
+        "tut1_b": ("An egg is waiting for you. Keep it warm and see who hatches. It could be a cat, a rabbit, a dog, a bear, a chick, a fox or a penguin… and people say there's a secret one.",
+                   "たまごがまっています。あたためて、だれがうまれるかみてみよう。ねこ、うさぎ、いぬ、くま、ひよこ、きつね、ペンギン…ひみつのなかまもいるらしい。"),
         "tut2_t": ("Look after it", "おせわしよう"),
         "tut2_b": ("Watch the bars. Feed it when it's hungry, play when it's bored, clean up the mess and give medicine when it's sick.",
                    "バーをチェック。おなかがすいたらごはん、たいくつならあそぶ、うんちはおそうじ、びょうきならくすり。"),
@@ -175,5 +192,12 @@ extension L {
         "item.vitamin": ("Vitamins", "ビタミン"), "item.ball": ("Ball", "ボール"), "item.musicbox": ("Music box", "オルゴール"),
         "item.hat_bow": ("Bow", "リボン"), "item.hat_flower": ("Flower", "おはな"), "item.hat_cap": ("Cap", "キャップ"),
         "item.hat_party": ("Party hat", "パーティー"), "item.hat_crown": ("Crown", "おうかん"),
+        "item.milk": ("Milk", "ミルク"), "item.cookie": ("Cookie", "クッキー"), "item.strawberry": ("Strawberry", "いちご"),
+        "item.candy": ("Candy", "キャンディ"), "item.donut": ("Donut", "ドーナツ"), "item.fries": ("Fries", "ポテト"),
+        "item.taiyaki": ("Taiyaki", "たいやき"), "item.icecream": ("Ice cream", "アイス"), "item.cupcake": ("Cupcake", "カップケーキ"),
+        "item.sushi": ("Sushi", "おすし"), "item.burger": ("Burger", "ハンバーガー"), "item.pizza": ("Pizza", "ピザ"),
+        "item.ramen": ("Ramen", "ラーメン"), "item.yarn": ("Yarn", "けいと"), "item.kite": ("Kite", "たこ"),
+        "item.robot": ("Robot", "ロボット"), "item.plush": ("Teddy", "ぬいぐるみ"), "item.hat_beanie": ("Beanie", "ニットぼう"),
+        "item.hat_witch": ("Witch hat", "まじょのぼうし"), "item.hat_chef": ("Chef hat", "コックぼう"), "item.hat_tiara": ("Tiara", "ティアラ"),
     ]
 }

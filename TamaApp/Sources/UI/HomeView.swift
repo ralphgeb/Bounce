@@ -14,7 +14,7 @@ struct HomeView: View {
     var body: some View {
         GeometryReader { geo in
             let width = min(geo.size.width - 32, 520)
-            let pixel = max(8, ((width - 28) * 0.52 / 14).rounded(.down))
+            let pixel = max(7, ((width - 28) * 0.43 / 14).rounded(.down))
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 18) {
                     topBar

@@ -430,13 +430,13 @@ final class Game {
 
     /// Plays with a toy instead of the guessing game.
     func playToy(_ id: String) {
-        guard canAct, awake() else { return }
+        guard canAct, awake(), let toy = Item.find(id) else { return }
         guard pet.energy >= 10 else { react(.sad, nil, "too_tired"); return }
-        data.pet.happy = min(100, pet.happy + (id == "musicbox" ? 20 : 30))
-        data.pet.energy = max(0, pet.energy - (id == "musicbox" ? 2 : 10))
-        if id == "ball" { data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1) }
+        data.pet.happy = min(100, pet.happy + toy.fun)
+        data.pet.energy = max(0, pet.energy - toy.tiring)
+        if toy.tiring >= 10 { data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1) }
         touched()
-        react(.happy, id == "musicbox" ? "note" : "ball", "pet_happy")
+        react(.happy, id == "musicbox" ? "note" : id, "pet_happy")
         Sound.shared.play(id == "musicbox" ? "music" : "win")
         save()
     }
@@ -463,11 +463,10 @@ final class Game {
     // MARK: Shop
 
     func count(_ id: String) -> Int { data.food[id] ?? 0 }
-    func owns(_ id: String) -> Bool { data.owned.contains(id) || (Plus.shared.active && Item.find(id)?.kind != .food) }
+    func owns(_ id: String) -> Bool { data.owned.contains(id) }
 
     @discardableResult
     func buy(_ item: Item) -> Bool {
-        if item.plusOnly && !Plus.shared.active { return false }
         guard data.coins >= item.price else {
             say(L.t("not_enough"))
             Sound.shared.play("nope")

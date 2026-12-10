@@ -34,6 +34,8 @@ targets:
           - UIInterfaceOrientationPortrait
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: Tama's test checkout in TestFlight confirms it's you before a pretend purchase. Nothing is charged.
+        NSCameraUsageDescription: Tama uses the camera to scan a friend's pet code.
         NSMotionUsageDescription: Tama reads your step count so your walks can feed, cheer up and slim down your pet. Your steps stay on your iPhone.
         CFBundleURLTypes:
           - CFBundleURLName: Tama

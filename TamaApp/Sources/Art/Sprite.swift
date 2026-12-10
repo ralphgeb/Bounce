@@ -3,10 +3,10 @@ import SwiftUI
 /// The animals. You don't choose: an egg hatches into one of the five at random, and once in a
 /// thousand eggs, the secret unicorn.
 enum Species: String, Codable, CaseIterable, Identifiable {
-    case cat, rabbit, dog, bear, chick, unicorn
+    case cat, rabbit, dog, bear, chick, fox, penguin, unicorn
     var id: String { rawValue }
 
-    static let common: [Species] = [.cat, .rabbit, .dog, .bear, .chick]
+    static let common: [Species] = [.cat, .rabbit, .dog, .bear, .chick, .fox, .penguin]
 
     /// Body, body shade, accent, second accent.
     var palette: (body: Color, shade: Color, accent: Color, second: Color) {
@@ -16,6 +16,8 @@ enum Species: String, Codable, CaseIterable, Identifiable {
         case .dog: return (Color(hex: 0xE8B680), Color(hex: 0xCD9460), Color(hex: 0x6EBEFF), Color(hex: 0xF4A3B8))
         case .bear: return (Color(hex: 0xC49670), Color(hex: 0xA87A58), Color(hex: 0x6EBEFF), Color(hex: 0xF4A3B8))
         case .chick: return (Color(hex: 0xFFE066), Color(hex: 0xF0C448), Color(hex: 0xF78C3C), Color(hex: 0xFFB450))
+        case .fox: return (Color(hex: 0xF79646), Color(hex: 0xDE7832), Color(hex: 0xFFFFFF), Color(hex: 0xFFD278))
+        case .penguin: return (Color(hex: 0x546082), Color(hex: 0x404A6A), Color(hex: 0xF7A04D), Color(hex: 0xFFD45C))
         case .unicorn: return (Color(hex: 0xFFFFFF), Color(hex: 0xECE6F8), Color(hex: 0xFFCD5A), Color(hex: 0xB4A0FF))
         }
     }
@@ -90,7 +92,9 @@ enum Art {
 
     /// Colours for the small things (food, poop, egg…), which use their own fixed colours.
     static func iconColors(accent: Color = Color(hex: 0xF7A04D), second: Color = Color(hex: 0x82C8FF)) -> [Character: Color] {
-        ["k": ink, "w": .white, "p": pink, "a": accent, "m": second, "g": grey, "b": .white, "s": Color(hex: 0xE8E2F0)]
+        ["k": ink, "w": .white, "p": pink, "a": accent, "m": second, "g": grey, "b": .white, "s": Color(hex: 0xE8E2F0),
+         "y": Color(hex: 0xFFD45C), "r": Color(hex: 0xEE6B6E), "n": Color(hex: 0xA8714A), "e": Color(hex: 0x7CCB7A),
+         "l": Color(hex: 0x9D8CF5)]
     }
 
     static func pet(_ s: Species, _ stage: Stage, _ mood: Mood) -> [String] {
