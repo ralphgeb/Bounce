@@ -260,6 +260,10 @@ final class Game {
         overlay = nil
         if !Prefs.shared.tutorialSeen { overlay = .tutorial }
         log("j.named", data.pet.name)
+        // Ask for notifications now that there's someone to call you (only the first time it matters).
+        if Prefs.shared.notifications && UserDefaults.standard.string(forKey: "demo") == nil {
+            Task { _ = await Notify.ask() }
+        }
         save()
     }
 

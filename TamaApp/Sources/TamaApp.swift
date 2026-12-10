@@ -43,7 +43,6 @@ struct TamaApp: App {
                 if let scene = UserDefaults.standard.string(forKey: "demo") { game.demo(scene) }
                 #endif
                 Sound.shared.prepare()
-                if Prefs.shared.notifications && UserDefaults.standard.string(forKey: "demo") == nil { _ = await Notify.ask() }
             }
         }
     }

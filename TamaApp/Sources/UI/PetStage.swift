@@ -128,7 +128,14 @@ struct PetStage: View {
         guard p.alive, p.stage != .egg, !p.asleep, !p.lightsOff else { hop = false; return }
         if game.reaction != nil { hop = beat % 2 == 0 && game.reaction?.mood == .happy; return }
         let limit = p.stage == .baby ? 9 : p.stage == .child ? 7 : 5
-        let right = p.poops > 0 ? max(0, limit - 2 * p.poops) : limit
+        // Keeps clear of its mess in the corner.
+        let right = p.poops > 0 ? max(-limit, limit - 3 * p.poops) : limit
+        if x > right {
+            facingLeft = true
+            x -= 1
+            hop = false
+            return
+        }
         let slow = p.isWeak || p.sick || p.isTired
         let r = Int.random(in: 0..<100)
         hop = false

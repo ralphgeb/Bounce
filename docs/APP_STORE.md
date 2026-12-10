@@ -1,0 +1,50 @@
+# Tama: App Store listing (draft)
+
+Set these in App Store Connect (the record is still named "Bounce: A Simple Game"; rename it to Tama
+or, if the name is taken, "Tama: Pixel Pet").
+
+## English (US and UK)
+
+**Name:** Tama: Pixel Pet
+**Subtitle:** Hatch, raise and walk a tiny friend
+**Keywords:** virtual pet,tamagotchi,pixel,retro,90s,egg,hatch,cute,walk,steps,care,kawaii,widget
+
+**Description**
+
+An egg is waiting for you. Keep it warm and see who hatches: a cat, a rabbit, a dog, a bear or a
+chick, and once in a thousand eggs, a secret unicorn.
+
+Raise it the way you did in the 90s, without the tiny screen. Feed it, play with it, clean up after
+it, give it medicine, turn the light off at bedtime and scold it when it misbehaves. Every call you
+miss is a care mistake, and good care shows: great carers raise star adults with golden markings.
+
+- Five stages, baby to senior, each with its own look
+- Two minigames: Left or Right, and Catch
+- Your real steps help: every 2,000 cheer it up and keep it trim
+- Send your pet's card to a friend for a play date (no account needed)
+- A home-screen widget that shows how it's doing
+- A journal of its whole life, and an album of every pet you've raised
+- In English and Japanese
+- No ads. One optional purchase, Tama Plus, for every hat and toy and double coins
+
+## 日本語
+
+**名前:** Tama：ドットのペット
+**サブタイトル:** たまごからそだてる、ちいさなともだち
+**キーワード:** 育成,たまご,ペット,ドット絵,レトロ,平成,かわいい,歩数,散歩,ウィジェット
+
+**説明**
+
+たまごがあなたをまっています。あたためて、だれがうまれるかみてみよう。ねこ、うさぎ、いぬ、くま、ひよこ…
+そして1000こに1こ、ひみつのユニコーン。
+
+ごはん、あそび、おそうじ、くすり、でんき、しつけ。90年代のあの育成ゲームを、いまのスマホで。
+よびだしをむしするとおせわミスに。じょうずにそだてると、きんいろのスターになるよ。
+
+- ベビーからシニアまで、5つのすがた
+- ミニゲーム2つ：みぎ？ひだり？とキャッチ
+- あなたの歩数がペットのげんきに
+- ともだちにペットのカードをおくってあそぼう（アカウントふよう）
+- ホーム画面ウィジェット
+- ペットのものがたりと、アルバム
+- 広告なし。Tama Plus（買い切り）でぼうしとおもちゃぜんぶ＆コイン2ばい
