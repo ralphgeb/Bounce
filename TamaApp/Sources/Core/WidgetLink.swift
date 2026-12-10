@@ -8,7 +8,7 @@ enum WidgetLink {
 
     static func write(pet: Pet, simNow: Date, speed: Double, reload: Bool) {
         let g = Game.shared
-        var s = Snapshot(pet: pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
+        var s = WidgetSnapshot(pet: pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
                          coins: g.coins, boxes: g.boxes)
         // Keep the widget's own little reaction showing if it's very recent.
         if let old = Shared.loadSnapshot(), let at = old.reactionAt, Date().timeIntervalSince(at) < 60 {

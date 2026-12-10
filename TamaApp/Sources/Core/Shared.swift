@@ -7,7 +7,7 @@ import Security
 ///
 /// They're kept in a shared keychain group rather than an App Group: the keychain group comes
 /// with the team's signing for free, so nothing has to be registered by hand.
-struct Snapshot: Codable {
+struct WidgetSnapshot: Codable {
     var pet: Pet
     var simNow: Date
     var real: Date
@@ -91,12 +91,12 @@ enum Shared {
         return g
     }
 
-    static func loadSnapshot() -> Snapshot? {
+    static func loadSnapshot() -> WidgetSnapshot? {
         guard let raw = read(snapshotKey) else { return nil }
-        return try? JSONDecoder().decode(Snapshot.self, from: raw)
+        return try? JSONDecoder().decode(WidgetSnapshot.self, from: raw)
     }
 
-    static func saveSnapshot(_ s: Snapshot) {
+    static func saveSnapshot(_ s: WidgetSnapshot) {
         if let raw = try? JSONEncoder().encode(s) { write(snapshotKey, raw) }
     }
 
