@@ -25,7 +25,8 @@ extension Game {
         p.hunger = 70; p.happy = 85; p.energy = 64; p.hygiene = 90; p.health = 95; p.discipline = 50
         p.weight = p.idealWeight + 1
         p.lastTouched = now
-        if st == .adult { p.hat = "hat_party" }
+        if st == .adult { p.hat = "hat_party"; p.form = 1 }
+        if scene == "senior" { p.form = 2 }
         if scene == "unicorn" { p.hat = "hat_crown" }
         switch scene {
         case "night":
