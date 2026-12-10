@@ -343,7 +343,7 @@ struct TamaWidgetView: View {
                 header(p, compact: false)
                 bar(t("Hunger", "おなか"), p.hunger, W.yellow)
                 bar(t("Happy", "ごきげん"), p.happy, W.pink)
-                bar(t("Health", "けんこう"), p.health, W.peach)
+                bar(t("Health", "けんこう"), p.health, Color(hex: 0x8FCB6B))
                 Spacer(minLength: 0)
                 buttons(p, count: 4, labels: false)
             }
@@ -362,8 +362,8 @@ struct TamaWidgetView: View {
                 }
                 VStack(spacing: 4) {
                     bar(t("Clean", "きれい"), p.hygiene, W.mint)
-                    bar(t("Health", "けんこう"), p.health, W.peach)
-                    bar(t("Discipline", "しつけ"), p.discipline, W.sky)
+                    bar(t("Health", "けんこう"), p.health, Color(hex: 0x8FCB6B))
+                    bar(t("Discipline", "しつけ"), p.discipline, W.ink.opacity(0.55))
                 }
             }
             VStack(spacing: 7) {
