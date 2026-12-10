@@ -18,6 +18,8 @@ struct WidgetSnapshot: Codable {
     /// The last button pressed on the widget, for a moment's reaction there.
     var reaction: String?
     var reactionAt: Date?
+    /// Where the pet hopped to after the last press (cells from the middle).
+    var spot: Int?
 }
 
 /// A button pressed on the widget.

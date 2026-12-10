@@ -4,6 +4,11 @@ name: Tama – screenshots
 # the scenes come from launch arguments that only debug builds read). Run by hand.
 on:
   workflow_dispatch:
+    inputs:
+      scenes:
+        description: "Scenes to shoot (blank for all)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -56,7 +61,9 @@ jobs:
           app=$(ls -d build/Build/Products/Debug-iphonesimulator/Tama.app)
           xcrun simctl install "$UDID" "$app"
           mkdir -p shots
-          for scene in adult night dirty play shop hats coins album walk settings tutorial tut8 ja g_guess g_catcher g_maze g_bounce g_match g_stack g_memory g_hop h_stack h_bounce h_maze e_bounce x_maze widget widget_night; do
+          all="adult night dirty play shop hats coins album walk settings tutorial tut8 ja g_guess g_catcher g_maze g_bounce g_match g_stack g_memory g_hop h_stack h_bounce h_maze e_bounce x_maze widget widget_night widget_pet"
+          list="${{ inputs.scenes }}"; [ -z "$list" ] && list="$all"
+          for scene in $list; do
             xcrun simctl terminate "$UDID" com.ralphgeb.bounce 2>/dev/null || true
             xcrun simctl launch "$UDID" com.ralphgeb.bounce -demo "$scene" >/dev/null
             sleep 6

@@ -48,6 +48,9 @@ struct CareIntent: AppIntent {
         s.real = now
         s.reaction = did ? a.rawValue : "nope"
         s.reactionAt = now
+        // Every press sends the pet hopping somewhere new.
+        let old = s.spot ?? 0
+        s.spot = ([-3, -2, -1, 0, 1, 2, 3].filter { abs($0 - old) >= 2 }).randomElement() ?? 0
         Shared.saveSnapshot(s)
         if did { Shared.addAction(WidgetAction(action: a, at: now)) }
         return .result()
@@ -88,8 +91,15 @@ struct PetProvider: TimelineProvider {
         completion(Timeline(entries: list.isEmpty ? [placeholder(in: context)] : list, policy: .atEnd))
     }
 
-    /// Now (with a reaction to the last press, if it was just now), then every ten minutes for
-    /// three hours, the pet run forward each time and wandering to a new spot.
+    /// Where the pet stands in a given minute: it wanders to a new spot every minute, the same
+    /// spot for the same minute however often the timeline is rebuilt.
+    static func spot(_ minute: Int) -> Int {
+        let walk = [0, 2, -1, 3, 1, -2, -3, -1, 2, 0, 3, -2, 1, -3, 2, -1]
+        return walk[((minute % walk.count) + walk.count) % walk.count]
+    }
+
+    /// Now (with a reaction to the last press, if it was just now), then a new spot every minute
+    /// for an hour, then every five minutes for two more hours. The pet is run forward each time.
     private func entries() -> [PetEntry] {
         guard let s = Shared.loadSnapshot() else { return [] }
         var p = s.pet
@@ -97,20 +107,38 @@ struct PetProvider: TimelineProvider {
         let now = Date()
         PetClock.advance(&p, &sim, from: s.real, to: now, speed: s.speed)
         var out: [PetEntry] = []
-        let spots = [0, 2, -1, 3, -3, 1, -2, 0, 2, -1, 1, -3, 3, 0, -2, 1, 2, -1, 0]
-        var start = now
-        if let r = s.reaction, let at = s.reactionAt, now.timeIntervalSince(at) < 40 {
-            out.append(PetEntry(date: now, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
-                                wander: 0, beat: 0, reaction: r))
-            start = at.addingTimeInterval(40)
+        func entry(_ d: Date, spot: Int, beat: Int, reaction: String? = nil) -> PetEntry {
+            PetEntry(date: d, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
+                     wander: spot, beat: beat, reaction: reaction)
         }
-        var t = start
-        for i in 0..<18 {
-            out.append(PetEntry(date: t, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
-                                wander: spots[i % spots.count], beat: i))
-            let next = start.addingTimeInterval(Double(i + 1) * 600)
+        var t = now
+        let minuteNow = Int(now.timeIntervalSince1970 / 60)
+        var lastSpot = Self.spot(minuteNow)
+        if let at = s.reactionAt, now.timeIntervalSince(at) < 40 {
+            // The reaction, then it settles where it hopped to.
+            lastSpot = s.spot ?? lastSpot
+            out.append(entry(now, spot: lastSpot, beat: 1, reaction: s.reaction))
+            let calm = at.addingTimeInterval(40)
+            PetClock.advance(&p, &sim, from: t, to: calm, speed: s.speed)
+            t = calm
+            out.append(entry(t, spot: lastSpot, beat: 0))
+        } else {
+            out.append(entry(now, spot: lastSpot, beat: 0))
+        }
+        var next = Date(timeIntervalSince1970: Double(minuteNow + 1) * 60)
+        if next <= t { next = next.addingTimeInterval(60) }
+        var i = 0
+        while out.count < 96 {
+            let gap: Double = i < 60 ? 60 : 300
             PetClock.advance(&p, &sim, from: t, to: next, speed: s.speed)
             t = next
+            let m = Int(t.timeIntervalSince1970 / 60)
+            var sp = Self.spot(m)
+            if sp == lastSpot { sp = Self.spot(m + 5) }
+            lastSpot = sp
+            out.append(entry(t, spot: sp, beat: m))
+            next = t.addingTimeInterval(gap)
+            i += 1
         }
         return out
     }
@@ -243,12 +271,16 @@ struct TamaWidgetView: View {
     let entry: PetEntry
     /// Set to draw a given size outside a widget (the app's screenshots).
     var size: WidgetFamily?
+    /// Just the pet in its window, no buttons or bars (the second widget).
+    var petOnly = false
     @Environment(\.widgetFamily) private var envFamily
     private var family: WidgetFamily { size ?? envFamily }
 
     var body: some View {
         Group {
-            if let p = entry.pet {
+            if let p = entry.pet, petOnly {
+                bare(p)
+            } else if let p = entry.pet {
                 switch family {
                 case .systemSmall: small(p)
                 case .systemMedium: medium(p)
@@ -269,6 +301,8 @@ struct TamaWidgetView: View {
         .containerBackground(for: .widget) {
             if family == .accessoryCircular || family == .accessoryRectangular || family == .accessoryInline {
                 Color.clear
+            } else if petOnly {
+                (isNight || entry.pet?.lightsOff == true) ? W.night : W.sky
             } else {
                 W.paper
             }
@@ -276,6 +310,19 @@ struct TamaWidgetView: View {
     }
 
     // MARK: Sizes
+
+    /// The pet alone, filling the widget edge to edge, with its name in a little tag.
+    private func bare(_ p: Pet) -> some View {
+        let pixel: CGFloat = family == .systemLarge ? 10 : (family == .systemMedium ? 6 : 5)
+        return window(p, pixel: pixel, framed: false)
+            .overlay(alignment: .topLeading) {
+                Text(name(p)).font(W.font(family == .systemSmall ? 11 : 13)).foregroundStyle(W.ink)
+                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .background(Capsule().fill(.white))
+                    .overlay(Capsule().strokeBorder(W.ink, lineWidth: 1.5))
+                    .padding(10)
+            }
+    }
 
     private func small(_ p: Pet) -> some View {
         VStack(spacing: 6) {
@@ -388,9 +435,21 @@ struct TamaWidgetView: View {
 
     /// The pet's little world: sky (or night) with the grid, the ground, its poops, the pet
     /// wandering, what it's calling for, and the dark when the light is off.
-    private func window(_ p: Pet, pixel: CGFloat) -> some View {
+    private func window(_ p: Pet, pixel: CGFloat, framed: Bool = true) -> some View {
         let dark = isNight || p.lightsOff
-        return GeometryReader { g in
+        let off = !p.alive || p.stage == .egg
+        // The whole window is a button: tap the pet and it gets a pat and hops somewhere new.
+        return Button(intent: CareIntent(.pat)) {
+            windowBody(p, pixel: pixel, dark: dark)
+        }
+        .buttonStyle(.plain)
+        .disabled(off)
+        .clipShape(RoundedRectangle(cornerRadius: framed ? 12 : 0, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: framed ? 12 : 0, style: .continuous).strokeBorder(W.ink, lineWidth: framed ? 2.5 : 0))
+    }
+
+    private func windowBody(_ p: Pet, pixel: CGFloat, dark: Bool) -> some View {
+        GeometryReader { g in
             let ground = max(8, pixel * 2.5)
             let spriteH = pixel * 16
             let maxShift = max(0, (g.size.width - spriteH) / 2 - pixel * 2)
@@ -414,13 +473,19 @@ struct TamaWidgetView: View {
                 HStack(spacing: pixel) {
                     ForEach(0..<min(p.poops, 3), id: \.self) { _ in
                         WidgetPixels(rows: Art.icon("poop"), colors: Art.iconColors(accent: Color(hex: 0xA8714A))).frame(height: pixel * 5)
+                            .transition(.scale(scale: 0.2).combined(with: .opacity))
                     }
                     Spacer(minLength: 0)
                 }
+                .animation(.spring(response: 0.5, dampingFraction: 0.6), value: p.poops)
                 .padding(.leading, pixel * 2)
                 .padding(.bottom, ground - pixel)
+                // It walks over to its new spot with a springy bounce (the animation plays as the
+                // widget changes: every minute, and after each tap).
                 sprite(p, height: spriteH)
-                    .offset(x: shift, y: -ground + pixel + (entry.beat % 2 == 1 && !p.asleep ? -pixel : 0))
+                    .offset(x: shift, y: -ground + pixel + (entry.reaction != nil && !p.asleep ? -pixel * 3 : (entry.beat % 2 == 1 && !p.asleep ? -pixel : 0)))
+                    .animation(.spring(response: 0.9, dampingFraction: 0.5), value: entry.wander)
+                    .animation(.spring(response: 0.35, dampingFraction: 0.35), value: entry.reaction)
                 // What it needs, in a bubble up top.
                 if let n = entry.reaction.flatMap(reactionIcon) ?? need(p) {
                     VStack {
@@ -431,6 +496,8 @@ struct TamaWidgetView: View {
                                 .padding(pixel * 1.2)
                                 .background(RoundedRectangle(cornerRadius: pixel * 1.5).fill(.white))
                                 .overlay(RoundedRectangle(cornerRadius: pixel * 1.5).strokeBorder(W.ink, lineWidth: 1.5))
+                                .id(n)
+                                .transition(.scale(scale: 0.2, anchor: .bottomLeading).combined(with: .opacity))
                         }
                         Spacer()
                     }
@@ -449,9 +516,8 @@ struct TamaWidgetView: View {
                 }
             }
             .frame(width: g.size.width, height: g.size.height)
+            .contentShape(Rectangle())
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(W.ink, lineWidth: 2.5))
     }
 
     /// The pet (with its hat drawn on, as in the app), `height` tall for the 16-cell sprite.

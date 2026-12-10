@@ -98,6 +98,7 @@ final class Game {
     @ObservationIgnored var demoAutoPay = false
     /// Screenshots: draw the widget in every size.
     var showWidgets = false
+    @ObservationIgnored var widgetPetOnly = false
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     @ObservationIgnored private var lastPat = Date.distantPast
     @ObservationIgnored private var lastWidgetCheck = Date.distantPast

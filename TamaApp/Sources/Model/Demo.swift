@@ -95,7 +95,7 @@ extension Game {
         case "hats":
             requestedShopTab = 2
             requestedSheet = .shop
-        case "widget", "widget_night":
+        case "widget", "widget_night", "widget_pet":
             var q = d.pet
             q.poops = 1
             q.hunger = 20
@@ -103,6 +103,7 @@ extension Game {
             d.pet = q
             if scene == "widget_night" { d.simNow = lateNight }
             replace(d)
+            widgetPetOnly = scene == "widget_pet"
             showWidgets = true
         default:
             overlay = nil
@@ -144,8 +145,8 @@ struct WidgetGallery: View {
     }
 
     private func tile(_ e: PetEntry, _ f: WidgetFamily, width: CGFloat, height: CGFloat) -> some View {
-        TamaWidgetView(entry: e, size: f)
-            .padding(f == .systemSmall ? 14 : 16)
+        TamaWidgetView(entry: e, size: f, petOnly: game.widgetPetOnly)
+            .padding(game.widgetPetOnly ? 0 : (f == .systemSmall ? 14 : 16))
             .frame(width: width, height: height)
             .background(Color(hex: 0xFFF6EA))
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
