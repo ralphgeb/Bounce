@@ -26,7 +26,15 @@ miss is a care mistake, and good care shows: great carers raise star adults with
 - A home-screen widget where you can feed it, clean up and give it a pat without opening the app
 - A journal of its whole life, and an album of every pet you've raised
 - In English and Japanese
-- No ads. Coins buy food, toys and 22 hats; optional coin packs
+- Powers: charms that make it get sick, hungry, messy or grumpy half as fast
+- On iPhone and iPad
+- No ads. Coins buy food, toys, 22 hats and powers; optional coin packs
+- Each game once a day for free; Tama Plus (monthly subscription) lets you play as often as you like
+
+**Subscription (required text for App Review):** Tama Plus, 1 month, £0.99 / $0.99, renews
+automatically. Terms of Use: Apple's standard EULA. Privacy Policy:
+https://github.com/ralphgeb/Bounce/blob/main/docs/PRIVACY.md (also put this in App Store Connect ›
+App Privacy › Privacy Policy URL).
 
 ## 日本語
 
@@ -48,4 +56,5 @@ miss is a care mistake, and good care shows: great carers raise star adults with
 - ともだちにペットのカードをおくってあそぼう（アカウントふよう）
 - ホーム画面ウィジェット
 - ペットのものがたりと、アルバム
-- 広告なし。コインでたべもの、おもちゃ、22このぼうし。コインパックもあります
+- 広告なし。コインでたべもの、おもちゃ、22このぼうし、パワー。コインパックもあります
+- ゲームは1日1かいずつむりょう。Tama Plus（月額）ならなんかいでも
