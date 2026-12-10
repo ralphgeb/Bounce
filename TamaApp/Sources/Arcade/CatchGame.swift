@@ -38,7 +38,7 @@ struct CatchGame: View {
             }
             GeometryReader { geo in
                 let cell = geo.size.width / CGFloat(Self.cols)
-                let u = max(2, (cell / 12).rounded(.down))
+                let u = max(2, (cell / 9).rounded(.down))
                 let groundH = u * 8
                 let rowH = (geo.size.height - groundH) / CGFloat(Self.rows)
                 ZStack(alignment: .topLeading) {

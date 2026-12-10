@@ -37,7 +37,7 @@ struct MemoryGame: View {
                         }
                     }
                 }
-                .frame(width: geo.size.width, height: geo.size.height)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .onReceive(timer) { _ in

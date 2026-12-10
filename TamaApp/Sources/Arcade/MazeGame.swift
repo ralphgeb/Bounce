@@ -94,12 +94,12 @@ struct MazeGame: View {
         _left = State(initialValue: Double(40 + level * 8))
     }
 
-    private var light: Double { 2.6 }
+    private var light: Double { 3.2 }
 
     var body: some View {
         VStack(spacing: 14) {
             HStack {
-                HudText("LV \(level)", dot: 3, color: Theme.yellow)
+                HudText("MOVES \(moves)", dot: 3)
                 Spacer()
                 HudText("TIME \(Int(left.rounded(.up)))", dot: 3, color: left < 10 ? Theme.pink : .white)
             }

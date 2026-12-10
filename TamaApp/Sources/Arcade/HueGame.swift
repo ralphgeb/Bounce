@@ -70,7 +70,6 @@ struct HueGame: View {
     var body: some View {
         VStack(spacing: 14) {
             HStack {
-                HudText("LV \(level)", dot: 3, color: Theme.yellow)
                 Spacer()
                 HudText("SWAPS \(swaps)", dot: 3)
             }
