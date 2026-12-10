@@ -164,6 +164,46 @@ struct WidgetPixels: View {
     }
 }
 
+/// A pet with its hat, drawn into one image: the hat may poke above the 16-cell sprite, so the
+/// image grows `extra` rows on top.
+struct WidgetPetImage: View {
+    let rows: [String]
+    let colors: [Character: Color]
+    let hat: [String]
+    let hatColors: [Character: Color]
+    let hatTop: Int
+    let extra: Int
+    var flipped = false
+
+    var body: some View {
+        let w = 16
+        let h = 16 + extra
+        let scale = 8
+        let img = UIGraphicsImageRenderer(size: CGSize(width: w * scale, height: h * scale)).image { ctx in
+            func draw(_ rs: [String], _ cs: [Character: Color], x0: Int, y0: Int, flip: Bool) {
+                let rw = rs.map(\.count).max() ?? 0
+                for (y, row) in rs.enumerated() {
+                    for (x, ch) in row.enumerated() where ch != "." {
+                        guard let c = cs[ch] else { continue }
+                        UIColor(c).setFill()
+                        let px = flip ? (rw - 1 - x) : x
+                        ctx.fill(CGRect(x: (x0 + px) * scale, y: (y0 + y) * scale, width: scale, height: scale))
+                    }
+                }
+            }
+            draw(rows, colors, x0: 0, y0: extra, flip: flipped)
+            if !hat.isEmpty {
+                let hw = hat.map(\.count).max() ?? 0
+                draw(hat, hatColors, x0: 8 - hw / 2, y0: hatTop, flip: false)
+            }
+        }
+        Image(uiImage: img)
+            .interpolation(.none)
+            .resizable()
+            .aspectRatio(CGFloat(w) / CGFloat(h), contentMode: .fit)
+    }
+}
+
 /// The grid lines of the pet's sky.
 struct WidgetGrid: Shape {
     let cell: CGFloat
@@ -294,14 +334,14 @@ struct TamaWidgetView: View {
     private func circular(_ p: Pet) -> some View {
         ZStack {
             AccessoryWidgetBackground()
-            sprite(p).padding(7)
+            sprite(p, height: 40).padding(5)
         }
         .widgetAccentable()
     }
 
     private func rectangular(_ p: Pet) -> some View {
         HStack(spacing: 8) {
-            sprite(p).frame(width: 44, height: 44)
+            sprite(p, height: 40).frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name(p)).font(W.font(15)).lineLimit(1)
                 Text(status(p)).font(.system(size: 13, weight: .semibold, design: .rounded)).lineLimit(1)
@@ -379,8 +419,7 @@ struct TamaWidgetView: View {
                 }
                 .padding(.leading, pixel * 2)
                 .padding(.bottom, ground - pixel)
-                sprite(p)
-                    .frame(height: spriteH)
+                sprite(p, height: spriteH)
                     .offset(x: shift, y: -ground + pixel + (entry.beat % 2 == 1 && !p.asleep ? -pixel : 0))
                 // What it needs, in a bubble up top.
                 if let n = entry.reaction.flatMap(reactionIcon) ?? need(p) {
@@ -415,30 +454,22 @@ struct TamaWidgetView: View {
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(W.ink, lineWidth: 2.5))
     }
 
-    private func sprite(_ p: Pet) -> some View {
+    /// The pet (with its hat drawn on, as in the app), `height` tall for the 16-cell sprite.
+    private func sprite(_ p: Pet, height: CGFloat) -> some View {
         Group {
             if p.stage == .egg {
-                WidgetPixels(rows: Art.icon("egg"), colors: Art.iconColors())
+                WidgetPixels(rows: Art.icon("egg"), colors: Art.iconColors()).frame(height: height * 0.7)
             } else if !p.alive {
-                WidgetPixels(rows: Art.icon("ghost"), colors: Art.iconColors())
+                WidgetPixels(rows: Art.icon("ghost"), colors: Art.iconColors()).frame(height: height * 0.7)
             } else {
-                WidgetPixels(rows: Art.pet(p.species, p.stage, mood(p)), colors: Art.colors(p.species, form: p.form),
-                           flipped: entry.wander < 0)
-                    .overlay(alignment: .top) { hat(p) }
-            }
-        }
-    }
-
-    @ViewBuilder private func hat(_ p: Pet) -> some View {
-        if let h = p.hat {
-            // The hat sits on the head; sprites are 16 cells, the head top depends on the stage.
-            let rows = Art.icon(h)
-            GeometryReader { g in
-                let cell = g.size.height / 16
-                let top = CGFloat(headTop(p.stage) - rows.count + ((h == "hat_bow" || h == "hat_flower") ? 1 : 0))
-                WidgetPixels(rows: rows, colors: Art.iconColors(accent: W.yellow, second: W.lilac))
-                    .frame(height: cell * CGFloat(rows.count))
-                    .position(x: g.size.width / 2, y: cell * (top + CGFloat(rows.count) / 2))
+                let rows = Art.pet(p.species, p.stage, mood(p))
+                let hatRows = p.hat.map(Art.icon) ?? []
+                let top = headTop(p.stage) - hatRows.count + ((p.hat == "hat_bow" || p.hat == "hat_flower") ? 1 : 0)
+                let extra = hatRows.isEmpty ? 0 : max(0, -top)
+                WidgetPetImage(rows: rows, colors: Art.colors(p.species, form: p.form),
+                               hat: hatRows, hatColors: Art.iconColors(accent: W.yellow, second: W.lilac),
+                               hatTop: top + extra, extra: extra, flipped: entry.wander < 0)
+                    .frame(height: height * CGFloat(16 + extra) / 16)
             }
         }
     }
