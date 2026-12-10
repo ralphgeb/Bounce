@@ -89,7 +89,7 @@ struct HueGame: View {
                 .gameScreen()
                 .frame(width: geo.size.width, height: geo.size.height)
             }
-            Text(L.t("g.hue_line")).font(Theme.label(13)).foregroundStyle(.white.opacity(0.75))
+            Text(L.t("g.hue_line")).font(Theme.label(13)).foregroundStyle(Theme.ink.opacity(0.7))
                 .multilineTextAlignment(.center)
         }
     }

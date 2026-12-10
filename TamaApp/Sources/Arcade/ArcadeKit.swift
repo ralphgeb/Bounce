@@ -1,8 +1,9 @@
 import SwiftUI
 
-// The arcade's 8-bit look: boxes with stepped corners instead of round ones, hard drop shadows,
-// the pixel font for every number, pixel arrows, a dark console around a bright game screen,
-// and things that move in whole pixel steps.
+// The arcade looks just like the pet's own screens: the cream page with its grid, white rounded
+// cards with a thick ink outline and a hard shadow, the pet's grid sky inside each game, the
+// pixel font for numbers in little coloured badges, pixel arrows, and things moving in whole
+// pixel steps.
 
 /// The arcade games.
 enum ArcadeGame: String, CaseIterable, Identifiable {
@@ -65,52 +66,30 @@ struct Notched: Shape {
     }
 }
 
-private struct RetroBox: ViewModifier {
-    var fill: Color
-    var step: CGFloat
-    var shadow: CGFloat
-
-    func body(content: Content) -> some View {
-        content
-            .background {
-                ZStack {
-                    Notched(step: step).fill(Theme.ink).offset(x: shadow, y: shadow)
-                    Notched(step: step).fill(Theme.ink)
-                    Notched(step: step).fill(fill).padding(3)
-                    // A one-pixel highlight along the top, like a lit bevel.
-                    Rectangle().fill(Color.white.opacity(0.45)).frame(height: 3)
-                        .padding(.horizontal, step + 3).padding(.top, 3)
-                        .frame(maxHeight: .infinity, alignment: .top)
-                }
-            }
-    }
-}
-
 extension View {
-    /// A stepped-corner box with a hard shadow.
-    func retro(_ fill: Color = Theme.white, step: CGFloat = 6, shadow: CGFloat = 4) -> some View {
-        modifier(RetroBox(fill: fill, step: step, shadow: shadow))
+    /// A card in the pet game's style (kept under its old name for the games).
+    func retro(_ fill: Color = Theme.white, step: CGFloat = 6, shadow: CGFloat = Theme.shadow) -> some View {
+        chunky(fill, radius: max(10, step * 2.4), shadow: shadow)
     }
 
-    /// A game screen: clipped to stepped corners with a thick ink frame.
+    /// A game's window, framed like the pet's screen on the home page: a rounded window with an
+    /// ink outline, inside a white card.
     func gameScreen(step: CGFloat = 8) -> some View {
         self
-            .clipShape(Notched(step: step))
-            .overlay(Notched(step: step).stroke(Theme.ink, lineWidth: 4))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
+            .padding(10)
+            .chunky(Theme.white, radius: 20)
     }
 }
 
-/// A button that sinks into its shadow when pressed.
+/// The pet game's chunky button (kept under its old name for the games).
 struct RetroButtonStyle: ButtonStyle {
     var fill: Color = Theme.yellow
     var step: CGFloat = 5
 
     func makeBody(configuration: Configuration) -> some View {
-        let down = configuration.isPressed
-        configuration.label
-            .foregroundStyle(Theme.ink)
-            .retro(fill, step: step, shadow: down ? 0 : 4)
-            .offset(x: down ? 4 : 0, y: down ? 4 : 0)
+        ChunkyStyle(fill: fill, radius: max(10, step * 2.4)).makeBody(configuration: configuration)
     }
 }
 
@@ -164,7 +143,8 @@ struct DPad: View {
     }
 }
 
-/// Text for the dark console: the pixel font in white, with a dark drop shadow.
+/// Numbers and labels over a game: ink pixel letters, like the home screen. Given a colour, it
+/// sits in a little badge of that colour (like GEN and DAY on the home page).
 struct HudText: View {
     let text: String
     var dot: CGFloat = 2
@@ -177,9 +157,12 @@ struct HudText: View {
     }
 
     var body: some View {
-        ZStack {
-            PixelText(text, dot: dot, color: Color.black.opacity(0.35)).offset(x: dot, y: dot)
-            PixelText(text, dot: dot, color: color)
+        if color == .white {
+            PixelText(text, dot: dot)
+        } else {
+            PixelText(text, dot: dot)
+                .padding(.horizontal, dot * 3).padding(.vertical, dot * 2.5)
+                .chunky(color, radius: 8, shadow: 3)
         }
     }
 }
@@ -192,11 +175,11 @@ struct PressStart: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.25)
-            HudText(L.t("tap_start"), dot: 3)
-                .padding(.horizontal, 14).padding(.vertical, 12)
-                .retro(Theme.night, step: 5)
-                .opacity(on ? 1 : 0.15)
+            Color.white.opacity(0.35)
+            PixelText(L.t("tap_start"), dot: 3)
+                .padding(.horizontal, 16).padding(.vertical, 13)
+                .chunky(Theme.yellow, radius: 12)
+                .opacity(on ? 1 : 0.35)
         }
         .contentShape(Rectangle())
         .onTapGesture {
@@ -279,8 +262,8 @@ struct ArcadeScreen: View {
 
     var body: some View {
         ZStack {
-            Theme.night.ignoresSafeArea()
-            GridSky(night: true, cell: 24).opacity(0.6).ignoresSafeArea()
+            Theme.paper.ignoresSafeArea()
+            GridSky(cell: 26).opacity(0.35).ignoresSafeArea()
             VStack(spacing: 14) {
                 header
                 content
@@ -291,7 +274,7 @@ struct ArcadeScreen: View {
             .padding(.top, 8)
             .padding(.bottom, 12)
             if let r = result {
-                Color.black.opacity(0.45).ignoresSafeArea()
+                Theme.ink.opacity(0.35).ignoresSafeArea()
                 resultCard(r)
                     .padding(28)
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
@@ -312,12 +295,11 @@ struct ArcadeScreen: View {
                 Sound.shared.play("tap", volume: 0.6)
                 dismiss()
             } label: {
-                PixelText("X", dot: 3).frame(width: 40, height: 36)
+                Image(systemName: "xmark").font(.system(size: 15, weight: .black)).frame(width: 40, height: 40)
             }
             .buttonStyle(RetroButtonStyle(fill: Theme.white, step: 4))
             .accessibilityLabel(L.t("close"))
-            HudText(kind.title, dot: 3)
-                .lineLimit(1)
+            Text(kind.title).font(Theme.label(24)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.6)
             Spacer(minLength: 0)
             let best = game.arcadeBest(kind.rawValue)
             if kind.byLevel {
@@ -355,10 +337,19 @@ struct ArcadeScreen: View {
 
     private func resultCard(_ r: ArcadeResult) -> some View {
         VStack(spacing: 16) {
-            HudText(r.won ? L.t("clear") : L.t("game_over"), dot: 4, color: r.won ? Theme.yellow : .white)
-            PetSprite(species: game.pet.species, stage: game.pet.stage, mood: r.won ? .happy : .sad,
-                      hat: game.pet.hat, pixel: 5, form: game.pet.form)
-            HudText(kind.byLevel ? "LV \(r.score)" : "SCORE \(r.score)", dot: 3)
+            Text(r.won ? L.t("clear") : L.t("game_over")).font(Theme.label(28)).foregroundStyle(Theme.ink)
+            ZStack(alignment: .bottom) {
+                GridSky(cell: 10)
+                Rectangle().fill(Theme.mint).frame(height: 10)
+                    .overlay(Rectangle().fill(Theme.ink).frame(height: 2), alignment: .top)
+                PetSprite(species: game.pet.species, stage: game.pet.stage, mood: r.won ? .happy : .sad,
+                          hat: game.pet.hat, pixel: 5, form: game.pet.form)
+                    .padding(.bottom, 4)
+            }
+            .frame(height: 104)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
+            HudText(kind.byLevel ? "LV \(r.score)" : "SCORE \(r.score)", dot: 3, color: Theme.lavender)
             if r.best && !kind.byLevel {
                 HudText(L.t("new_best"), dot: 2, color: Theme.pink)
             }
@@ -390,12 +381,12 @@ struct ArcadeScreen: View {
             }
             if !game.canPlay {
                 Text(game.pet.asleep ? L.t("sleeping_now") : L.t("too_tired"))
-                    .font(Theme.label(13)).foregroundStyle(.white.opacity(0.8))
+                    .font(Theme.label(13)).foregroundStyle(Theme.muted)
             }
         }
         .padding(20)
         .frame(maxWidth: 380)
-        .retro(Theme.night, step: 8)
+        .chunky(Theme.white, radius: 24)
     }
 }
 

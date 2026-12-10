@@ -32,7 +32,7 @@ struct GuessGame: View {
                     if i < hits.count && hits[i] {
                         Icon("heart", dot: 2.5)
                     } else {
-                        PixelArt(rows: Art.icon("heart_empty"), colors: ["k": .white], pixel: 2.5)
+                        Icon("heart_empty", dot: 2.5)
                             .opacity(i < hits.count ? 1 : 0.4)
                     }
                 }

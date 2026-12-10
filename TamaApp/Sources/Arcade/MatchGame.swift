@@ -44,7 +44,7 @@ struct MatchGame: View {
                     }
                     if chainShown > 1 {
                         HudText("CHAIN X\(chainShown)", dot: 3, color: Theme.yellow)
-                            .padding(10).retro(Theme.night, step: 5)
+                            
                             .frame(width: cell * CGFloat(Self.n), height: cell * CGFloat(Self.n))
                             .transition(.scale)
                     }

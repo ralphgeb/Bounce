@@ -138,7 +138,7 @@ struct MazeGame: View {
         let wallColor = Color(hex: 0x7F70E0)
         let mortar = Color(hex: 0x5A4DB8)
         let floor = Theme.sky
-        let dark = Color(hex: 0x17142A)
+        let dark = Theme.night
         let top = Art.top(pet.species)
         let colors = Art.colors(pet.species, form: pet.form)
         let star = Art.icon("star")

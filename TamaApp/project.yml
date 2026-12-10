@@ -21,6 +21,15 @@ targets:
     # (developer.apple.com > Identifiers > App Groups). Then add back to this target:
     #   dependencies: [{target: TamaWidget}]
     #   entitlements: {path: Sources/Tama.entitlements, properties: {com.apple.security.application-groups: [group.com.ralphgeb.bounce]}}
+    #
+    # Looking after a pet together (Friends > Together) uses iCloud (CloudKit sharing). It is ready
+    # but off until the iCloud container iCloud.com.ralphgeb.bounce is registered once by hand
+    # (developer.apple.com > Identifiers > iCloud Containers, then tick iCloud > CloudKit on the
+    # com.ralphgeb.bounce App ID and pick that container). Then set TamaCloudKit below to true and
+    # add these to the entitlements:
+    #   com.apple.developer.icloud-container-identifiers: [iCloud.com.ralphgeb.bounce]
+    #   com.apple.developer.icloud-services: [CloudKit]
+    #   com.apple.developer.icloud-container-environment: Development   (so the record types appear on first use)
     info:
       path: Sources/Info.plist
       properties:
@@ -36,6 +45,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSFaceIDUsageDescription: Tama's test checkout in TestFlight confirms it's you before a pretend purchase. Nothing is charged.
         NSCameraUsageDescription: Tama uses the camera to scan a friend's pet code.
+        CKSharingSupported: true
+        TamaCloudKit: false
         NSMotionUsageDescription: Tama reads your step count so your walks can feed, cheer up and slim down your pet. Your steps stay on your iPhone.
         CFBundleURLTypes:
           - CFBundleURLName: Tama

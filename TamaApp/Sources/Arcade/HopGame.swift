@@ -70,7 +70,7 @@ struct HopGame: View {
                     .onEnded { _ in held = false })
             }
             .gameScreen()
-            Text(L.t("g.hop_line")).font(Theme.label(13)).foregroundStyle(.white.opacity(0.75))
+            Text(L.t("g.hop_line")).font(Theme.label(13)).foregroundStyle(Theme.ink.opacity(0.7))
                 .multilineTextAlignment(.center)
         }
         .onReceive(timer) { _ in tick() }

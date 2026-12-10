@@ -28,6 +28,9 @@ struct SaveData: Codable {
     /// Arcade: best score per game, and how far you've got in the level games.
     var arcade: [String: Int]?
     var levels: [String: Int]?
+    /// Looking after a pet together (iCloud), and your own pet waiting aside meanwhile.
+    var share: PetShare?
+    var waiting: Pet?
 }
 
 /// One line of a pet's story: "Day 3 · Grew into a teen".
@@ -257,6 +260,7 @@ final class Game {
         data.journey = []
         overlay = nil
         save()
+        CoParent.shared.changed()
     }
 
     func name(_ n: String) {
@@ -293,6 +297,7 @@ final class Game {
 
     private func touched() {
         data.pet.lastTouched = data.simNow
+        CoParent.shared.changed()
     }
 
     private var canAct: Bool { pet.alive && pet.stage != .egg }
@@ -397,6 +402,7 @@ final class Game {
         } else if !pet.lightsOff && pet.asleep && !Sim.isNight(pet.stage, data.simNow) && pet.energy > 70 {
             data.pet.asleep = false
         }
+        CoParent.shared.changed()
         Sound.shared.play("light", volume: 0.7)
         Haptics.tap(.rigid)
         say(L.t(pet.lightsOff ? "lights_off" : "lights_on"))
@@ -408,10 +414,12 @@ final class Game {
         if pet.tantrum {
             data.pet.tantrum = false
             data.pet.discipline = min(100, pet.discipline + 25)
+            CoParent.shared.changed()
             react(.idle, nil, "good_tama")
             Sound.shared.play("scold")
         } else {
             data.pet.happy = max(0, pet.happy - 15)
+            CoParent.shared.changed()
             react(.sad, nil, "why")
             Sound.shared.play("nope")
         }
@@ -631,6 +639,44 @@ final class Game {
         Sound.shared.play("win")
         save()
         return true
+    }
+
+    // MARK: Looking after one pet together
+
+    func setShare(_ s: PetShare?) {
+        data.share = s
+        save()
+    }
+
+    /// Joins a friend's pet: yours waits aside (its clock stops) until you leave.
+    func joinShared(_ p: Pet, simNow: Date, stepped: Date, real: Date, share: PetShare) {
+        if data.share == nil { data.waiting = data.pet }
+        data.share = share
+        adoptShared(p, simNow: simNow, stepped: stepped, real: real)
+        log("j.joined", p.name)
+    }
+
+    /// The other phone's pet, with the clock run on from when they saved it.
+    func adoptShared(_ p: Pet, simNow: Date, stepped: Date, real: Date) {
+        data.pet = p
+        data.simNow = simNow
+        data.stepped = min(stepped, simNow)
+        data.lastReal = min(real, Date())
+        tick()
+        save()
+    }
+
+    /// Stops sharing. If you'd joined someone, your own pet comes back, just as you left it.
+    func leaveShared() {
+        let wasMine = data.share?.mine ?? true
+        data.share = nil
+        if !wasMine, let own = data.waiting {
+            data.pet = own
+            data.stepped = data.simNow
+            data.pet.lastTouched = data.simNow
+        }
+        data.waiting = nil
+        save()
     }
 
     // MARK: Messages

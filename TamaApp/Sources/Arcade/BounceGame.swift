@@ -93,13 +93,12 @@ struct BounceGame: View {
         let petColors = Art.colors(pet.species, form: pet.form)
         let heart = Art.icon("heart")
         return Canvas { ctx, size in
-            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(hex: 0x231F3D)))
-            // A starfield in fixed pixel spots.
-            for i in 0..<40 {
-                let sx = CGFloat((i * 37) % 48) * u
-                let sy = CGFloat((i * 53) % 90) * u
-                ctx.fill(Path(CGRect(x: sx, y: sy, width: u * 0.5, height: u * 0.5)), with: .color(.white.opacity(i % 3 == 0 ? 0.5 : 0.2)))
-            }
+            // The pet's sky, with its grid.
+            ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Theme.sky))
+            var gx: CGFloat = 0
+            while gx < size.width { ctx.fill(Path(CGRect(x: gx, y: 0, width: 1.5, height: size.height)), with: .color(Theme.skyGrid)); gx += u * 4 }
+            var gy: CGFloat = 0
+            while gy < size.height { ctx.fill(Path(CGRect(x: 0, y: gy, width: size.width, height: 1.5)), with: .color(Theme.skyGrid)); gy += u * 4 }
             for b in bricks {
                 let r = CGRect(x: b.rect.minX * u, y: b.rect.minY * u, width: b.rect.width * u, height: b.rect.height * u)
                 let fill = colors[b.color] ?? Theme.pink
