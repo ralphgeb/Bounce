@@ -128,7 +128,7 @@ struct PlusCard: View {
                     .frame(width: 52, height: 52)
                     .chunky(Theme.yellow, radius: 14, shadow: 3)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Tama Plus").font(Theme.label(20))
+                    Text("Kibi Plus").font(Theme.label(20))
                     Text(L.t(plus.active ? "plus_on" : "plus_line")).font(Theme.body(13)).foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -175,7 +175,7 @@ struct PlusCard: View {
         .chunky(Theme.white, radius: 18)
         .manageSubscriptionsSheet(isPresented: $manage)
         .sheet(isPresented: $testing) {
-            TestCheckoutSheet(title: "Tama Plus", subtitle: L.t("plus_month"), price: plus.price) { ok in
+            TestCheckoutSheet(title: "Kibi Plus", subtitle: L.t("plus_month"), price: plus.price) { ok in
                 if ok { plus.testSubscribe(); Sound.shared.play("win") }
             }
         }

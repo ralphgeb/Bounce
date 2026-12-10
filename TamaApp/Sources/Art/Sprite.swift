@@ -69,9 +69,9 @@ struct PixelArt: View {
 }
 
 enum Art {
-    static let ink = Color(hex: 0x2B2440)
-    static let pink = Color(hex: 0xF4A3B8)
-    static let grey = Color(hex: 0xAAA8BE)
+    static let ink = Color(hex: 0x1E2A47)
+    static let pink = Color(hex: 0xFF9E8C)
+    static let grey = Color(hex: 0xA9B0C2)
 
     /// The colours for a pet's letters.
     /// The colours for a pet's letters. Form 1 (great care) turns its markings gold; form 2 (neglect)

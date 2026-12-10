@@ -91,7 +91,7 @@ struct AlbumSheet: View {
             }
         }
         .padding(.vertical, 8).padding(.horizontal, 12)
-        .chunky(sp == .unicorn && known ? Theme.lavender : (n == 5 ? Color(hex: 0xFFF3C4) : Theme.white), radius: 14, shadow: 3)
+        .chunky(sp == .unicorn && known ? Theme.lavender : (n == 5 ? Color(hex: 0xFFEBC2) : Theme.white), radius: 14, shadow: 3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(known ? "\(L.species(sp)) \(n)/5" : "???")
     }

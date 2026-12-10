@@ -1,4 +1,4 @@
-"""Tama's app icon: a happy pixel cat on the pale grid sky, with a ground strip. 1024 x 1024.
+"""Kibi's app icon: a happy pixel cat on the dotted sage sky, with a ground strip. 1024 x 1024.
 
 Run:  python3 TamaApp/tools/make_icon.py
 """
@@ -11,13 +11,13 @@ ms = importlib.util.module_from_spec(spec); spec.loader.exec_module(ms)
 OUT = os.path.join(HERE, "..", "Sources", "Assets.xcassets", "AppIcon.appiconset", "icon-1024.png")
 
 S = 1024
-SKY, GRID, INK, MINT, YEL = (207, 230, 255), (188, 218, 250), (43, 36, 64), (159, 226, 196), (255, 212, 92)
+SKY, GRID, INK, MINT, YEL = (221, 231, 199), (204, 217, 175), (30, 42, 71), (92, 202, 182), (255, 190, 69)
 img = Image.new("RGB", (S, S), SKY)
 d = ImageDraw.Draw(img)
 cell = 64
-for i in range(0, S, cell):
-    d.rectangle([i, 0, i + 5, S], fill=GRID)
-    d.rectangle([0, i, S, i + 5], fill=GRID)
+for x in range(cell // 2, S, cell):
+    for y in range(cell // 2, S, cell):
+        d.rectangle([x - 6, y - 6, x + 6, y + 6], fill=GRID)
 # ground
 d.rectangle([0, 840, S, S], fill=MINT)
 d.rectangle([0, 840, S, 852], fill=INK)

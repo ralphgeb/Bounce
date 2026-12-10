@@ -1,21 +1,23 @@
 import SwiftUI
 
-/// Tama's colours: eight soft tones and one dark ink for every outline.
+/// Kibi's colours: a warm oat page, an olive LCD screen for the pet, navy ink for every outline,
+/// and four bright accents (cornflower, marigold, coral, teal). The names are the roles they
+/// had at first (yellow is marigold now, pink is coral, mint is teal, lilac is cornflower).
 enum Theme {
-    static let ink = Art.ink
-    static let paper = Color(hex: 0xFFF6EA)          // the page
-    static let sky = Color(hex: 0xCFE6FF)            // the pet's screen
-    static let skyGrid = Color(hex: 0xBCDAFA)
-    static let night = Color(hex: 0x413C78)
-    static let nightGrid = Color(hex: 0x4C478A)
-    static let lilac = Color(hex: 0x8F7EF2)          // main buttons
-    static let yellow = Color(hex: 0xFFD45C)
-    static let pink = Color(hex: 0xF7A8BD)
-    static let mint = Color(hex: 0x9FE2C4)
-    static let peach = Color(hex: 0xFFC49B)
-    static let lavender = Color(hex: 0xDCD5FF)        // Tama Plus, secrets
+    static let ink = Art.ink                          // navy
+    static let paper = Color(hex: 0xF8F2E7)          // the page (oat)
+    static let sky = Color(hex: 0xDDE7C7)            // the pet's screen (retro LCD)
+    static let skyGrid = Color(hex: 0xCCD9AF)
+    static let night = Color(hex: 0x22304F)
+    static let nightGrid = Color(hex: 0x2C3B5F)
+    static let lilac = Color(hex: 0x6E9BF5)          // cornflower: main buttons
+    static let yellow = Color(hex: 0xFFBE45)         // marigold
+    static let pink = Color(hex: 0xFF8C6E)           // coral
+    static let mint = Color(hex: 0x5CCAB6)           // teal
+    static let peach = Color(hex: 0xF7D3A6)          // sand
+    static let lavender = Color(hex: 0xD6E6FA)        // ice: Kibi Plus, secrets
     static let white = Color.white
-    static let muted = Color(hex: 0x8A84A3)          // secondary text
+    static let muted = Color(hex: 0x75809A)          // secondary text (slate)
 
     static let border: CGFloat = 3
     static let shadow: CGFloat = 4
@@ -24,7 +26,7 @@ enum Theme {
     static func body(_ size: CGFloat = 15) -> Font { .system(size: size, weight: .semibold, design: .rounded) }
 }
 
-/// A card with a thick outline and a hard drop shadow.
+/// A card with a thick outline and a hard shadow straight below it.
 struct Chunky: ViewModifier {
     var fill: Color = Theme.white
     var radius: CGFloat = 16
@@ -34,7 +36,7 @@ struct Chunky: ViewModifier {
         content
             .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
-            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Theme.ink).offset(x: shadow, y: shadow))
+            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Theme.ink).offset(y: shadow))
     }
 }
 
@@ -55,8 +57,8 @@ struct ChunkyStyle: ButtonStyle {
             .foregroundStyle(Theme.ink)
             .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill))
             .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
-            .offset(x: down ? 3 : 0, y: down ? 3 : 0)
-            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Theme.ink).offset(x: Theme.shadow, y: Theme.shadow))
+            .offset(y: down ? 3 : 0)
+            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Theme.ink).offset(y: Theme.shadow))
             .animation(.easeOut(duration: 0.06), value: down)
     }
 }
@@ -139,10 +141,14 @@ struct GridSky: View {
         Canvas { ctx, size in
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(night ? Theme.night : Theme.sky))
             var path = Path()
-            var x: CGFloat = cell
-            while x < size.width { path.addRect(CGRect(x: x, y: 0, width: 1.5, height: size.height)); x += cell }
-            var y: CGFloat = cell
-            while y < size.height { path.addRect(CGRect(x: 0, y: y, width: size.width, height: 1.5)); y += cell }
+            // A soft dot pattern rather than grid lines.
+            let d: CGFloat = 3
+            var y: CGFloat = cell / 2
+            while y < size.height {
+                var x: CGFloat = cell / 2
+                while x < size.width { path.addRect(CGRect(x: x - d / 2, y: y - d / 2, width: d, height: d)); x += cell }
+                y += cell
+            }
             ctx.fill(path, with: .color(night ? Theme.nightGrid : Theme.skyGrid))
         }
     }

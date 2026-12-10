@@ -1,4 +1,4 @@
-# Tama stats (Cloudflare Worker + D1)
+# Kibi stats (Cloudflare Worker + D1)
 
 Anonymous usage numbers for the owner's page **halopro.xyz/tama**: how many phones, how long people
 play, and each phone's pets, coins, games and purchases. No names, emails or Apple IDs: each phone
@@ -33,7 +33,7 @@ At most every 10 minutes while open, and when it goes to the background:
 - minutes played and app opens per day
 - a snapshot: generation and eggs laid, the current pet (species, stage, age, care mistakes, health,
   powers), pets in the album, coins, energy, streak, steps today, games played/won and best scores,
-  hats/toys/powers owned, coin packs bought, Tama Plus on or off, friends, widget added, notifications on
+  hats/toys/powers owned, coin packs bought, Kibi Plus on or off, friends, widget added, notifications on
 
 People can turn it off in Settings › Share anonymous stats.
 

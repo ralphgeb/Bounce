@@ -141,7 +141,7 @@ struct WidgetGallery: View {
         r.reaction = "meal"
         r.wander = -2
         return ZStack {
-            LinearGradient(colors: [Color(hex: 0x9FD3FF), Color(hex: 0xC9B8FF), Color(hex: 0xFFC9DE)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [Color(hex: 0x9CC6F2), Color(hex: 0xF7D3A6), Color(hex: 0xFFB59E)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             VStack(spacing: 18) {
                 HStack(spacing: 22) {
@@ -158,7 +158,7 @@ struct WidgetGallery: View {
         TamaWidgetView(entry: e, size: f, petOnly: game.widgetPetOnly)
             .padding(game.widgetPetOnly ? 0 : (f == .systemSmall ? 14 : 16))
             .frame(width: width, height: height)
-            .background(Color(hex: 0xFFF6EA))
+            .background(Color(hex: 0xF8F2E7))
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
     }

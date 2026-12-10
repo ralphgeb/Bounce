@@ -37,12 +37,12 @@ struct BounceGame: View {
 
     /// Fill, light edge, dark edge.
     private static let tints: [(Color, Color, Color)] = [
-        (Color(hex: 0xF7A8BD), Color(hex: 0xFFD3DF), Color(hex: 0xD9809A)),
-        (Color(hex: 0xFFC49B), Color(hex: 0xFFE2CC), Color(hex: 0xE39A6C)),
-        (Color(hex: 0xFFD45C), Color(hex: 0xFFEBA3), Color(hex: 0xDDAA1E)),
-        (Color(hex: 0x9FE2C4), Color(hex: 0xD2F4E4), Color(hex: 0x6CC29E)),
-        (Color(hex: 0x82C8FF), Color(hex: 0xC2E4FF), Color(hex: 0x5AA6E6)),
-        (Color(hex: 0x9D8CF5), Color(hex: 0xD2C9FF), Color(hex: 0x7564D8)),
+        (Color(hex: 0xFF8C6E), Color(hex: 0xFFC9B9), Color(hex: 0xD9654A)),
+        (Color(hex: 0xF7D3A6), Color(hex: 0xFCEBD3), Color(hex: 0xD4A671)),
+        (Color(hex: 0xFFBE45), Color(hex: 0xFFE3A3), Color(hex: 0xD99A1E)),
+        (Color(hex: 0x5CCAB6), Color(hex: 0xB5EADF), Color(hex: 0x37A390)),
+        (Color(hex: 0x6E9BF5), Color(hex: 0xC2D6FB), Color(hex: 0x4A77D1)),
+        (Color(hex: 0x9C8AE6), Color(hex: 0xD3CBF6), Color(hex: 0x7564C8)),
     ]
     private static let silver = (Color(hex: 0xD9D6E8), Color(hex: 0xF5F3FC), Color(hex: 0xA9A5C2))
 
@@ -204,7 +204,7 @@ struct BounceGame: View {
         px(2, 1, 10, 1, light)
         px(2, 6, 10, 1, dark); px(12, 3, 1, 3, dark)
         px(2, 2, 2, 1, .white); px(2, 1, 1, 1, .white)
-        let blush = Color(hex: 0xF27BA0).opacity(0.75)
+        let blush = Color(hex: 0xFF8C7A).opacity(0.75)
         switch b.kind {
         case .plain:
             px(4, 3, 1, 2, ink); px(9, 3, 1, 2, ink)

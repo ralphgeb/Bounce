@@ -1,4 +1,4 @@
-// Tama's usage stats: a Cloudflare Worker with a D1 database (binding DB).
+// Kibi's usage stats: a Cloudflare Worker with a D1 database (binding DB).
 //
 //   POST /tama/ping     the app reports in (anonymous install number, time played, a snapshot of its stats)
 //   POST /tama/forget   the app's "Delete all my data": every row for that install number goes

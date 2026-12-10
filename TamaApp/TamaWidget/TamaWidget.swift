@@ -15,7 +15,7 @@ struct TamaWidget: Widget {
         StaticConfiguration(kind: "TamaWidget", provider: PetProvider()) { entry in
             TamaWidgetView(entry: entry)
         }
-        .configurationDisplayName("Tama")
+        .configurationDisplayName("Kibi")
         .description("Your pet on your home screen. Feed it, clean up and give it a pat right here.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
@@ -27,7 +27,7 @@ struct TamaPetWidget: Widget {
         StaticConfiguration(kind: "TamaPetOnly", provider: PetProvider()) { entry in
             TamaWidgetView(entry: entry, petOnly: true)
         }
-        .configurationDisplayName("Tama · just the pet")
+        .configurationDisplayName("Kibi · just the pet")
         .description("Your pet wandering about. Tap it for a pat.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()

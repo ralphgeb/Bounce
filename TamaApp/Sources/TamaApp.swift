@@ -56,13 +56,13 @@ struct TamaApp: App {
                     Task { await co.open(url: url) }
                 }
             }
-            .alert(L.t("join_title", co.pendingName ?? "Tama"), isPresented: Binding(
+            .alert(L.t("join_title", co.pendingName ?? "Kibi"), isPresented: Binding(
                 get: { co.pending != nil },
                 set: { if !$0 { co.declinePending() } })) {
                 Button(L.t("join_yes")) { Task { await co.acceptPending() } }
                 Button(L.t("cancel"), role: .cancel) { co.declinePending() }
             } message: {
-                Text(L.t("join_body", co.pendingName ?? "Tama", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name))
+                Text(L.t("join_body", co.pendingName ?? "Kibi", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name))
             }
             .onChange(of: phase) { _, now in
                 switch now {

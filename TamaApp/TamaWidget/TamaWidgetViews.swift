@@ -76,7 +76,7 @@ struct PetProvider: TimelineProvider {
     func placeholder(in context: Context) -> PetEntry {
         var p = Pet(species: .cat, generation: 1, now: Date())
         p.stage = .teen
-        p.name = "Tama"
+        p.name = "Kibi"
         p.hatched = Date().addingTimeInterval(-2 * 86400)
         p.poops = 1
         return PetEntry(date: Date(), pet: p, simNow: Date(), japanese: false, coins: 120, boxes: 3)
@@ -147,19 +147,19 @@ struct PetProvider: TimelineProvider {
 // MARK: Look
 
 enum W {
-    static let ink = Color(hex: 0x2B2440)
-    static let paper = Color(hex: 0xFFF6EA)
-    static let sky = Color(hex: 0xCFE6FF)
-    static let skyGrid = Color(hex: 0xBCDAFA)
-    static let night = Color(hex: 0x413C78)
-    static let nightGrid = Color(hex: 0x4C478A)
-    static let mint = Color(hex: 0x9FE2C4)
-    static let yellow = Color(hex: 0xFFD45C)
-    static let pink = Color(hex: 0xF7A8BD)
-    static let peach = Color(hex: 0xFFC49B)
-    static let lilac = Color(hex: 0x8F7EF2)
-    static let lavender = Color(hex: 0xDCD5FF)
-    static let muted = Color(hex: 0x8A84A3)
+    static let ink = Color(hex: 0x1E2A47)
+    static let paper = Color(hex: 0xF8F2E7)
+    static let sky = Color(hex: 0xDDE7C7)
+    static let skyGrid = Color(hex: 0xCCD9AF)
+    static let night = Color(hex: 0x22304F)
+    static let nightGrid = Color(hex: 0x2C3B5F)
+    static let mint = Color(hex: 0x5CCAB6)
+    static let yellow = Color(hex: 0xFFBE45)
+    static let pink = Color(hex: 0xFF8C6E)
+    static let peach = Color(hex: 0xF7D3A6)
+    static let lilac = Color(hex: 0x6E9BF5)
+    static let lavender = Color(hex: 0xD6E6FA)
+    static let muted = Color(hex: 0x75809A)
 
     static func font(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .rounded) }
 }
@@ -237,10 +237,13 @@ struct WidgetGrid: Shape {
     let cell: CGFloat
     func path(in r: CGRect) -> Path {
         var p = Path()
-        var x = r.minX
-        while x <= r.maxX { p.addRect(CGRect(x: x, y: r.minY, width: 1, height: r.height)); x += cell }
-        var y = r.minY
-        while y <= r.maxY { p.addRect(CGRect(x: r.minX, y: y, width: r.width, height: 1)); y += cell }
+        // Dots, matching the app's sky.
+        var y = r.minY + cell / 2
+        while y <= r.maxY {
+            var x = r.minX + cell / 2
+            while x <= r.maxX { p.addRect(CGRect(x: x - 1.25, y: y - 1.25, width: 2.5, height: 2.5)); x += cell }
+            y += cell
+        }
         return p
     }
 }
@@ -293,7 +296,7 @@ struct TamaWidgetView: View {
             } else {
                 VStack(spacing: 6) {
                     WidgetPixels(rows: Art.icon("egg"), colors: Art.iconColors()).frame(height: 46)
-                    Text(entry.japanese ? "Tamaをひらいてね" : "Open Tama").font(W.font(13)).foregroundStyle(W.ink)
+                    Text(entry.japanese ? "Kibiをひらいてね" : "Open Kibi").font(W.font(13)).foregroundStyle(W.ink)
                 }
             }
         }

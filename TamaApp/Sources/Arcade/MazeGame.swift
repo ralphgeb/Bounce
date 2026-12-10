@@ -174,8 +174,8 @@ struct MazeGame: View {
     // MARK: Drawing
 
     private func board(tile t: CGFloat) -> some View {
-        let wallColor = Color(hex: 0x7F70E0)
-        let mortar = Color(hex: 0x5A4DB8)
+        let wallColor = Color(hex: 0x4F6FB0)
+        let mortar = Color(hex: 0x37528A)
         let floor = Theme.sky
         let dark = Theme.night
         let top = Art.top(pet.species)

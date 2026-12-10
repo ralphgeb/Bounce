@@ -22,7 +22,7 @@ enum ArcadeGame: String, CaseIterable, Identifiable {
         case .match: return Theme.peach
         case .stack: return Theme.sky
         case .memory: return Theme.lavender
-        case .hop: return Color(hex: 0xB8E986)
+        case .hop: return Color(hex: 0xB9D97A)
         }
     }
 

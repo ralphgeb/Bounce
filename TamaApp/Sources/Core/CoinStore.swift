@@ -145,7 +145,7 @@ struct TestCheckoutSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14.5, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(size: 17, weight: .semibold))
-                    Text("Tama").font(.system(size: 15)).foregroundStyle(.secondary)
+                    Text("Kibi").font(.system(size: 15)).foregroundStyle(.secondary)
                     Text(subtitle).font(.system(size: 15)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)

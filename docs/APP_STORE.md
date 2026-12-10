@@ -1,11 +1,11 @@
-# Tama: App Store listing (draft)
+# Kibi: App Store listing (draft)
 
-Set these in App Store Connect (the record is still named "Bounce: A Simple Game"; rename it to Tama
-or, if the name is taken, "Tama: Pixel Pet").
+Set these in App Store Connect (the record is still named "Bounce: A Simple Game"; rename it to Kibi
+or, if the name is taken, "Kibi: Pixel Pet").
 
 ## English (US and UK)
 
-**Name:** Tama: Pixel Pet
+**Name:** Kibi: Pixel Pet
 **Subtitle:** Hatch, raise and walk a tiny friend
 **Keywords:** virtual pet,tamagotchi,pixel,retro,90s,egg,hatch,cute,walk,steps,care,kawaii,widget
 
@@ -29,16 +29,16 @@ miss is a care mistake, and good care shows: great carers raise star adults with
 - Powers: charms that make it get sick, hungry, messy or grumpy half as fast
 - On iPhone and iPad
 - No ads. Coins buy food, toys, 22 hats and powers; optional coin packs
-- Each game once a day for free; Tama Plus (monthly subscription) lets you play as often as you like
+- Each game once a day for free; Kibi Plus (monthly subscription) lets you play as often as you like
 
-**Subscription (required text for App Review):** Tama Plus, 1 month, £0.99 / $0.99, renews
+**Subscription (required text for App Review):** Kibi Plus, 1 month, £0.99 / $0.99, renews
 automatically. Terms of Use: Apple's standard EULA. Privacy Policy:
 https://github.com/ralphgeb/Bounce/blob/main/docs/PRIVACY.md (also put this in App Store Connect ›
 App Privacy › Privacy Policy URL).
 
 ## 日本語
 
-**名前:** Tama：ドットのペット
+**名前:** Kibi：ドットのペット
 **サブタイトル:** たまごからそだてる、ちいさなともだち
 **キーワード:** 育成,たまご,ペット,ドット絵,レトロ,平成,かわいい,歩数,散歩,ウィジェット
 
@@ -57,4 +57,4 @@ App Privacy › Privacy Policy URL).
 - ホーム画面ウィジェット
 - ペットのものがたりと、アルバム
 - 広告なし。コインでたべもの、おもちゃ、22このぼうし、パワー。コインパックもあります
-- ゲームは1日1かいずつむりょう。Tama Plus（月額）ならなんかいでも
+- ゲームは1日1かいずつむりょう。Kibi Plus（月額）ならなんかいでも

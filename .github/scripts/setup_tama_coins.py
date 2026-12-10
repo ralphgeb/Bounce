@@ -1,4 +1,4 @@
-"""Creates Tama's coin packs in App Store Connect: consumable in-app purchases, bought as often as
+"""Creates Kibi's coin packs in App Store Connect: consumable in-app purchases, bought as often as
 people like (never a subscription). Safe to run again; anything that exists is left as it is.
 
   com.ralphgeb.bounce.coins.100   100 coins   £0.99
@@ -21,7 +21,7 @@ PACKS = [
     ("com.ralphgeb.bounce.coins.550", "550 coins", "Chest of coins", "コインのはこ", "2.0", 550, "3.99"),
     ("com.ralphgeb.bounce.coins.1200", "1200 coins", "Mountain of coins", "コインのやま", "3.0", 1200, "7.99"),
 ]
-NOTE = ("A consumable pack of coins for Tama's shop (food, toys and hats). Open Shop > Coins. "
+NOTE = ("A consumable pack of coins for Kibi's shop (food, toys and hats). Open Shop > Coins. "
         "Coins are also earned by playing, walking and caring for the pet.")
 
 

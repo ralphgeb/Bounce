@@ -38,7 +38,7 @@ struct SettingsSheet: View {
                 PlusCard()
                 yourData
                 if Distribution.isTestFlight { testFlight }
-                Text("Tama \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
+                Text("Kibi \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""))")
                     .font(Theme.body(12)).foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity)
             }

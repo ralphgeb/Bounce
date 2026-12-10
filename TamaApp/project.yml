@@ -36,7 +36,7 @@ targets:
     info:
       path: Sources/Info.plist
       properties:
-        CFBundleDisplayName: Tama
+        CFBundleDisplayName: Kibi
         LSApplicationCategoryType: public.app-category.simulation-games
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, ja]
@@ -52,8 +52,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
-        NSFaceIDUsageDescription: Tama's test checkout in TestFlight confirms it's you before a pretend purchase. Nothing is charged.
-        NSCameraUsageDescription: Tama uses the camera to scan a friend's pet code.
+        NSFaceIDUsageDescription: Kibi's test checkout in TestFlight confirms it's you before a pretend purchase. Nothing is charged.
+        NSCameraUsageDescription: Kibi uses the camera to scan a friend's pet code.
         CKSharingSupported: true
         TamaCloudKit: true
         TamaKeychainGroup: $(AppIdentifierPrefix)com.ralphgeb.bounce.shared
@@ -61,9 +61,9 @@ targets:
         # GitHub secrets TAMA_STATS_URL and TAMA_STATS_KEY; empty means the app sends nothing.
         TamaStatsURL: $(TAMA_STATS_URL)
         TamaStatsKey: $(TAMA_STATS_KEY)
-        NSMotionUsageDescription: Tama reads your step count so your walks can feed, cheer up and slim down your pet. Your steps stay on your iPhone.
+        NSMotionUsageDescription: Kibi reads your step count so your walks can feed, cheer up and slim down your pet. Your steps stay on your iPhone.
         CFBundleURLTypes:
-          - CFBundleURLName: Tama
+          - CFBundleURLName: Kibi
             CFBundleURLSchemes:
               - tama
     settings:
@@ -95,7 +95,7 @@ targets:
     info:
       path: TamaWidget/Info.plist
       properties:
-        CFBundleDisplayName: Tama
+        CFBundleDisplayName: Kibi
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         TamaKeychainGroup: $(AppIdentifierPrefix)com.ralphgeb.bounce.shared

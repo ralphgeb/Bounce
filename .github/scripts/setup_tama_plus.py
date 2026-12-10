@@ -1,10 +1,10 @@
-"""Creates Tama Plus in App Store Connect: an auto-renewable monthly subscription. Safe to run again;
+"""Creates Kibi Plus in App Store Connect: an auto-renewable monthly subscription. Safe to run again;
 anything that exists is left as it is.
 
-  group        Tama Plus
+  group        Kibi Plus
   product      com.ralphgeb.bounce.plus.monthly   1 month   £0.99 (Apple's equivalent elsewhere)
 
-Tama Plus lets you play every arcade game as many times as you like each day (without it, each
+Kibi Plus lets you play every arcade game as many times as you like each day (without it, each
 game can be played once a day). Names in English (US, UK) and Japanese, every territory, and the
 review screenshot docs/tama-plus-review.png when that file exists.
 """
@@ -16,17 +16,17 @@ import requests
 from setup_bounce_unlock import API, BUNDLE_ID, S, get, post, rel
 
 PRODUCT_ID = "com.ralphgeb.bounce.plus.monthly"
-GROUP = "Tama Plus"
+GROUP = "Kibi Plus"
 PRICE = "0.99"
 BASE = "GBR"
 TEXT = {
-    "en-US": ("Tama Plus", "Play every arcade game as often as you like."),
-    "en-GB": ("Tama Plus", "Play every arcade game as often as you like."),
-    "ja": ("Tama Plus", "ゲームがなんかいでもあそべる。"),
+    "en-US": ("Kibi Plus", "Play every arcade game as often as you like."),
+    "en-GB": ("Kibi Plus", "Play every arcade game as often as you like."),
+    "ja": ("Kibi Plus", "ゲームがなんかいでもあそべる。"),
 }
 NOTE = ("A monthly subscription. Without it, each of the eight arcade games (Play button) can be played "
         "once a day; with it, as often as you like (each game still uses coins and an energy box). "
-        "Open Play and pick a game you've already played today, or Settings > Tama Plus.")
+        "Open Play and pick a game you've already played today, or Settings > Kibi Plus.")
 
 
 def patch(path, document):
@@ -95,7 +95,7 @@ def main() -> int:
     sub = next((s["id"] for s in subs if s["attributes"]["productId"] == PRODUCT_ID), None)
     if not sub:
         sub = post("/v1/subscriptions", {"data": {"type": "subscriptions", "attributes": {
-            "name": "Tama Plus monthly", "productId": PRODUCT_ID, "subscriptionPeriod": "ONE_MONTH",
+            "name": "Kibi Plus monthly", "productId": PRODUCT_ID, "subscriptionPeriod": "ONE_MONTH",
             "familySharable": False, "groupLevel": 1, "reviewNote": NOTE},
             "relationships": {"group": rel("subscriptionGroups", group)}}})["id"]
         print("Made", PRODUCT_ID)
@@ -147,7 +147,7 @@ def main() -> int:
     screenshot(sub)
     state = get(f"/v1/subscriptions/{sub}")["data"]["attributes"].get("state")
     print("State:", state)
-    print(f"::notice::Tama Plus ({PRODUCT_ID}) is set up.")
+    print(f"::notice::Kibi Plus ({PRODUCT_ID}) is set up.")
     return 0
 
 

@@ -54,7 +54,7 @@ struct FriendsSheet: View {
         if game.pet.stage != .egg && game.pet.alive {
             codeCard(text: game.inviteURL.absoluteString, caption: L.t("my_code"))
             let p = game.pet
-            ShareLink(item: game.inviteURL, subject: Text("Tama"),
+            ShareLink(item: game.inviteURL, subject: Text("Kibi"),
                       message: Text(L.t("invite_text", p.name, L.species(p.species), game.inviteURL.absoluteString))) {
                 HStack(spacing: 10) {
                     Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .bold))
@@ -125,7 +125,7 @@ struct FriendsSheet: View {
         } else if let s = game.data.share {
             if let url = shareURL ?? s.url.flatMap(URL.init(string:)) {
                 codeCard(text: url.absoluteString, caption: L.t(s.mine ? "together_code" : "together_joined"))
-                ShareLink(item: url, subject: Text("Tama"), message: Text(L.t("together_text", game.pet.name))) {
+                ShareLink(item: url, subject: Text("Kibi"), message: Text(L.t("together_text", game.pet.name))) {
                     HStack(spacing: 10) {
                         Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .bold))
                         Text(L.t("together_send")).font(Theme.label(16))
