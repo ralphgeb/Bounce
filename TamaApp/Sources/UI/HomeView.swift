@@ -33,6 +33,7 @@ struct HomeView: View {
                 .presentationBackground(Theme.paper)
         }
         .overlay(alignment: .top) { toast }
+        .onChange(of: sheet) { _, s in if let s { Stats.shared.tap("open:" + s.rawValue) } }
         .onChange(of: game.requestedSheet) { _, s in
             if let s { sheet = s; game.requestedSheet = nil }
         }

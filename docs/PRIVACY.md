@@ -1,6 +1,6 @@
 # Kibi – Privacy Policy
 
-_Last updated: 10 December 2026 (usage stats and data deletion added)_
+_Last updated: 10 December 2026 (usage stats, taps in the game, and data deletion)_
 
 Kibi is a small pixel pet game. It does not collect personal data, show ads, or track you.
 
@@ -10,7 +10,7 @@ Kibi is a small pixel pet game. It does not collect personal data, show ads, or 
 - Whether the phone is charging is checked to give a daily energy bonus. Nothing is recorded or sent.
 
 **Anonymous usage stats (you can turn them off)**
-- To see how the game is used, the app sends a few numbers to our server: a random install number (not linked to you, your Apple Account or your device's IDs), how long you play each day, your device model, iOS version, language and region, and a summary of your game (pets raised, coins, games played and won, items and powers owned, whether Kibi Plus is on).
+- To see how the game is used, the app sends a few numbers to our server: a random install number (not linked to you, your Apple Account or your device's IDs), how long you play each day, which buttons you tap in the game and when (for example feed, clean, a game, the shop; never anything you type), your device model, iOS version, language and region, and a summary of your game (pets raised, coins, games played and won, items and powers owned, whether Kibi Plus is on).
 - Turn it off any time in Settings › Share anonymous stats.
 
 **Deleting your data**

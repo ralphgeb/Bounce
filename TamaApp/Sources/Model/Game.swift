@@ -163,6 +163,7 @@ final class Game {
         if n >= limit { data.stepped = target }
         for p in pending { data.pet.care(p.action, now: min(p.at, target)) }
         if !presses.isEmpty {
+            for p in presses { Stats.shared.tap("widget:" + p.action.rawValue) }
             CoParent.shared.changed()
             save()
         }
@@ -367,6 +368,7 @@ final class Game {
 
     /// After a goodbye: a new egg, one generation on.
     func newEgg() {
+        Stats.shared.tap("new_egg")
         let gen = pet.generation + 1
         // The lucky clover is used up by the next egg: a unicorn is 20 times as likely.
         let lucky = owns("clover")
@@ -432,6 +434,7 @@ final class Game {
     }
 
     func feedMeal() {
+        Stats.shared.tap("meal")
         guard canAct, awake() else { return }
         if pet.hunger >= 95 {
             react(.sad, nil, "full")
@@ -448,6 +451,7 @@ final class Game {
     }
 
     func feedSnack() {
+        Stats.shared.tap("snack")
         guard canAct, awake() else { return }
         data.pet.happy = min(100, pet.happy + 20)
         data.pet.hunger = min(100, pet.hunger + 5)
@@ -464,6 +468,7 @@ final class Game {
     }
 
     func feed(_ item: Item) {
+        Stats.shared.tap("food:" + item.id)
         guard canAct, awake(), (data.food[item.id] ?? 0) > 0 else { return }
         data.food[item.id, default: 0] -= 1
         data.pet.hunger = min(100, pet.hunger + item.hunger)
@@ -479,6 +484,7 @@ final class Game {
     }
 
     func clean() {
+        Stats.shared.tap("clean")
         guard canAct else { return }
         if pet.poops == 0 && pet.hygiene > 80 {
             react(.idle, nil, "no_need", seconds: 1.2)
@@ -494,6 +500,7 @@ final class Game {
     }
 
     func medicine() {
+        Stats.shared.tap("medicine")
         guard canAct else { return }
         guard pet.sick else {
             react(.sad, "pill", "not_sick")
@@ -515,6 +522,7 @@ final class Game {
     }
 
     func toggleLight() {
+        Stats.shared.tap(pet.lightsOff ? "light_on" : "light_off")
         guard canAct else { return }
         data.pet.lightsOff.toggle()
         if pet.lightsOff && !pet.asleep && pet.energy < 60 {
@@ -530,6 +538,7 @@ final class Game {
     }
 
     func scold() {
+        Stats.shared.tap("scold")
         guard canAct, awake() else { return }
         if pet.tantrum {
             data.pet.tantrum = false
@@ -549,6 +558,7 @@ final class Game {
 
     /// A stroke on the head: company, a little happiness.
     func pat() {
+        Stats.shared.tap("pat")
         guard canAct else { return }
         if pet.asleep { return }
         // A stroke cheers it up a little, once every half a minute or so (no endless tapping).
@@ -563,6 +573,7 @@ final class Game {
 
     /// Plays with a toy instead of the guessing game.
     func playToy(_ id: String) {
+        Stats.shared.tap("toy:" + id)
         guard canAct, awake(), let toy = Item.find(id) else { return }
         guard pet.energy >= 10 else { react(.sad, nil, "too_tired"); return }
         data.pet.happy = min(100, pet.happy + toy.fun)
@@ -609,6 +620,7 @@ final class Game {
     /// Pays to play: the fee (half the prize) and one energy box.
     @discardableResult
     func enterArcade(_ g: ArcadeGame) -> Bool {
+        Stats.shared.tap("game:" + g.rawValue)
         guard entry(g) == .ok else { return false }
         data.coins -= g.fee
         addBoxes(-1)
@@ -624,6 +636,7 @@ final class Game {
     /// The fountain of youth: bought and drunk at once. The pet becomes a child again (as if it had
     /// just grown out of being a baby), keeps its name, care record and hat, and starts a new life.
     func drinkYouth() {
+        Stats.shared.tap("youth")
         guard pet.canDrinkYouth, let item = Item.find("p_youth"), data.coins >= item.price else {
             if !pet.canDrinkYouth { say(L.t("youth_no")) } else { say(L.t("not_enough")); Sound.shared.play("nope") }
             return
@@ -650,6 +663,7 @@ final class Game {
     }
 
     func buyAndUse(_ id: String) {
+        Stats.shared.tap("buy_use:" + id)
         guard let item = Item.find(id), buy(item) else { return }
         data.food[id, default: 0] -= 1
         addBoxes(item.boxes)
@@ -663,6 +677,7 @@ final class Game {
     /// picked up along the way; and the best score kept.
     @discardableResult
     func finishArcade(_ id: String, won: Bool, score: Int, picked: Int = 0) -> (coins: Int, best: Bool) {
+        Stats.shared.tap((won ? "won:" : "lost:") + id)
         guard canAct else { return (0, false) }
         data.pet.happy = min(100, pet.happy + (won ? 30 : 12))
         data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1)
@@ -692,6 +707,7 @@ final class Game {
 
     @discardableResult
     func buy(_ item: Item) -> Bool {
+        Stats.shared.tap("buy:" + item.id)
         guard data.coins >= item.price else {
             say(L.t("not_enough"))
             Sound.shared.play("nope")
@@ -711,6 +727,7 @@ final class Game {
     }
 
     func wear(_ hat: String?) {
+        Stats.shared.tap("wear:" + (hat ?? "none"))
         data.pet.hat = hat
         Sound.shared.play("tap")
         save()
@@ -829,6 +846,7 @@ final class Game {
     /// Opens a friend's card. False if it can't be read.
     @discardableResult
     func visit(from text: String) -> Bool {
+        Stats.shared.tap("play_date")
         guard let card = Self.readCard(text) else { return false }
         let name = String(card.name.prefix(24))
         let sp = card.species
@@ -905,6 +923,7 @@ final class Game {
     }
 
     func finishTutorial() {
+        Stats.shared.tap("tutorial_done")
         Prefs.shared.tutorialSeen = true
         overlay = nil
     }

@@ -84,6 +84,7 @@ final class CoinStore {
         let id = String(t.id)
         if !done.contains(id), let pack = Self.packs.first(where: { $0.id == t.productID }), t.revocationDate == nil {
             Game.shared.addCoins(pack.coins)
+            Stats.shared.tap("paid:coins_\(pack.coins)")
             done.append(id)
             UserDefaults.standard.set(Array(done.suffix(200)), forKey: creditedKey)
             Sound.shared.play("coin")

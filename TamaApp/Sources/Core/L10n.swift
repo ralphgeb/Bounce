@@ -150,7 +150,7 @@ enum L {
         "once_a_day": ("Each game can be played once a day. Come back tomorrow, or play as much as you like with Kibi Plus.", "ゲームは1日1かいずつ。またあしたね。Kibi Plusならなんかいでもあそべるよ。"),
         "your_data": ("Your data", "あなたのデータ"),
         "share_stats": ("Share anonymous stats", "とくめいのとうけいをおくる"),
-        "share_stats_line": ("How long you play and how your pets are doing, with a random number instead of your name, so we can make Kibi better. Never your name, email or Apple Account.", "あそんだじかんやペットのようすを、なまえのかわりにランダムなばんごうでおくります。なまえ、メール、Appleアカウントはおくりません。"),
+        "share_stats_line": ("How long you play, which buttons you tap (feed, games, shop…) and how your pets are doing, with a random number instead of your name, so we can make Kibi better. Never your name, email or Apple Account.", "あそんだじかん、おしたボタン（ごはん、ゲーム、ショップなど）、ペットのようすを、なまえのかわりにランダムなばんごうでおくります。なまえ、メール、Appleアカウントはおくりません。"),
         "erase_button": ("Delete all my data", "データをすべてさくじょ"),
         "erase_title": ("Delete all your data?", "データをすべてさくじょする？"),
         "erase_body": ("Your pet, album, coins, items and settings are deleted from this device, the stats sent from it are deleted from our server, and a pet you look after together stops being shared. This can't be undone. Purchases stay with your Apple Account: cancel Kibi Plus in Settings › your name › Subscriptions.", "ペット、アルバム、コイン、もちもの、せっていをこのデバイスからけし、おくったとうけいもサーバーからけします。いっしょにそだてているペットのきょうゆうもおわります。もとにはもどせません。こうにゅうはAppleアカウントにのこります（Kibi Plusのかいやくは せってい › なまえ › サブスクリプション）。"),

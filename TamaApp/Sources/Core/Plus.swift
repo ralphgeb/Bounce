@@ -83,6 +83,7 @@ final class Plus {
                 if case .verified(let t) = v {
                     await t.finish()
                     await refresh()
+                    Stats.shared.tap("paid:plus")
                     return true
                 }
             case .pending:

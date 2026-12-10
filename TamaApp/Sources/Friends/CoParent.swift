@@ -58,6 +58,7 @@ final class CoParent {
 
     /// Puts this pet in iCloud and returns the link to share (shown as a QR code).
     func startSharing() async -> URL? {
+        Stats.shared.tap("together_start")
         guard Self.enabled else { return nil }
         if let s = game.data.share, let u = s.url.flatMap(URL.init(string:)) { return u }
         busy = true

@@ -23,7 +23,7 @@ also deletes that phone's rows here).
 
 The next TestFlight build reports in. Until `TAMA_STATS_URL` exists, the app sends nothing.
 
-Open **halopro.xyz/tama**, paste the worker's address and the `ADMIN_KEY` password once (they stay in
+Open **halopro.xyz/kibi**, paste the worker's address and the `ADMIN_KEY` password once (they stay in
 that browser only).
 
 ## What a phone sends
@@ -40,3 +40,9 @@ People can turn it off in Settings › Share anonymous stats.
 ## Costs
 
 The free Cloudflare plan (100,000 requests and 5 GB of D1 a day) is far more than this needs.
+
+## Updating the worker
+
+When `worker.js` changes (for example taps per day and each phone's last visit, added in build 108),
+open the worker on Cloudflare › **Edit code**, replace everything with the new `worker.js`, and
+Deploy. The new tables and columns create themselves on the next request; nothing is lost.

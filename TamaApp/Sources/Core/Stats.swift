@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 import WidgetKit
 
-/// Anonymous usage numbers for the owner's page (halopro.xyz/tama), sent to a small Cloudflare
+/// Anonymous usage numbers for the owner's page (halopro.xyz/kibi), sent to a small Cloudflare
 /// worker (backend/tama-stats). Nothing that identifies a person: a random install number, time
 /// played per day, and a snapshot of the game (pets, coins, games, purchases). Off when the build
 /// has no worker address (TAMA_STATS_URL) or the player turns it off in Settings.
@@ -33,7 +33,10 @@ final class Stats {
     /// Settings › Share anonymous stats (on unless turned off).
     var sharing: Bool {
         get { d.object(forKey: "stats.on") as? Bool ?? true }
-        set { d.set(newValue, forKey: "stats.on"); if !newValue { d.removeObject(forKey: "stats.pending") } }
+        set {
+            d.set(newValue, forKey: "stats.on")
+            if !newValue { d.removeObject(forKey: "stats.pending"); d.removeObject(forKey: "stats.events"); sessionTaps = [] }
+        }
     }
 
     /// The random install number (a new one after Delete all my data).
@@ -47,8 +50,32 @@ final class Stats {
 
     // MARK: Time played
 
+    // MARK: What was tapped
+
+    /// The taps of the visit going on now (seconds since it began, and what), sent with each report.
+    private var sessionStart = Date()
+    private var sessionTaps: [String] = []
+
+    /// Counts a tap (feed, clean, a game, a purchase, a screen opened…) for today, and adds it to
+    /// this visit's list. Names only, never anything typed.
+    func tap(_ name: String) {
+        guard sharing, Self.available else { return }
+        var e = d.dictionary(forKey: "stats.events") as? [String: [String: Int]] ?? [:]
+        let day = Self.dayString(Date())
+        var today = e[day] ?? [:]
+        guard today.count < 300 || today[name] != nil else { return }
+        today[name, default: 0] += 1
+        e[day] = today
+        d.set(e, forKey: "stats.events")
+        if sessionTaps.count < 400 {
+            sessionTaps.append("\(Int(Date().timeIntervalSince(sessionStart)))|\(name)")
+        }
+    }
+
     /// The app came to the front.
     func began() {
+        sessionStart = Date()
+        sessionTaps = []
         started = Date()
         add(seconds: 0, sessions: 1)
         // Called back on a background queue.
@@ -108,6 +135,7 @@ final class Stats {
         guard force || Date().timeIntervalSince(lastSent) > 540 else { return }
         let pending = d.dictionary(forKey: "stats.pending") as? [String: [Int]] ?? [:]
         let days = pending.map { ["day": $0.key, "seconds": $0.value[0], "sessions": $0.value[1]] as [String: Any] }
+        let events = d.dictionary(forKey: "stats.events") as? [String: [String: Int]] ?? [:]
         let body: [String: Any] = [
             "device": device,
             "version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
@@ -119,6 +147,8 @@ final class Stats {
             "channel": Self.channel,
             "days": days,
             "stats": snapshot(),
+            "events": events,
+            "session": ["start": Int(sessionStart.timeIntervalSince1970), "taps": sessionTaps],
         ]
         guard let url = URL(string: base + "/tama/ping"),
               let raw = try? JSONSerialization.data(withJSONObject: body) else { return }
@@ -140,6 +170,17 @@ final class Stats {
             now[day] = left == [0, 0] ? nil : left
         }
         d.set(now, forKey: "stats.pending")
+        // And the taps that were sent.
+        var left = d.dictionary(forKey: "stats.events") as? [String: [String: Int]] ?? [:]
+        for (day, names) in events {
+            var cur = left[day] ?? [:]
+            for (name, n) in names {
+                let rest = (cur[name] ?? 0) - n
+                cur[name] = rest > 0 ? rest : nil
+            }
+            left[day] = cur.isEmpty ? nil : cur
+        }
+        d.set(left, forKey: "stats.events")
     }
 
     /// Settings › Delete all my data: asks the worker to delete this phone's rows, then forgets the
@@ -147,7 +188,8 @@ final class Stats {
     func forget() async -> Bool {
         timer?.cancel()
         defer {
-            for k in ["stats.device", "stats.pending", "stats.installed"] { d.removeObject(forKey: k) }
+            for k in ["stats.device", "stats.pending", "stats.installed", "stats.events"] { d.removeObject(forKey: k) }
+            sessionTaps = []
         }
         guard let base = Self.base, let id = d.string(forKey: "stats.device"),
               let url = URL(string: base + "/tama/forget"),

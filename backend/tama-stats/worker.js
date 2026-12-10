@@ -3,6 +3,7 @@
 //   POST /tama/ping     the app reports in (anonymous install number, time played, a snapshot of its stats)
 //   POST /tama/forget   the app's "Delete all my data": every row for that install number goes
 //   GET  /tama/admin    the owner's page (halopro.xyz/tama): every phone, and usage per day
+//   POST /tama/ping also takes "events" (taps per day) and "session" (the visit's taps in order)
 //   GET  /tama/health   {"ok":true} when the worker and its database answer
 //
 // Secrets (worker > Settings > Variables and Secrets):
@@ -36,7 +37,13 @@ async function setup(db) {
       day TEXT, device TEXT, seconds INTEGER DEFAULT 0, sessions INTEGER DEFAULT 0,
       PRIMARY KEY (day, device))`),
     db.prepare(`CREATE INDEX IF NOT EXISTS usage_day ON usage (day)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS events (
+      day TEXT, device TEXT, name TEXT, n INTEGER DEFAULT 0,
+      PRIMARY KEY (day, device, name))`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS events_day ON events (day)`),
   ]);
+  // The last visit's taps, in order (added later: the column may not be there yet).
+  try { await db.prepare(`ALTER TABLE devices ADD COLUMN last_taps TEXT`).run(); } catch (e) { /* already there */ }
   ready = true;
 }
 
@@ -72,6 +79,26 @@ async function ping(req, env) {
        region = ?8, channel = ?9, seconds = seconds + ?10, sessions = sessions + ?11, stats = ?12`
   ).bind(b.device, now, clip(b.version, 20), clip(b.build, 20), clip(b.model, 40), clip(b.os, 20), clip(b.lang, 10),
          clip(b.region, 10), clip(b.channel, 20), addSec, addSes, stats));
+  // Taps per day: { "2026-12-10": { "meal": 3, "game:hop": 1 } }
+  const events = b.events && typeof b.events === "object" ? b.events : {};
+  let rows = 0;
+  for (const [day, names] of Object.entries(events)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !names || typeof names !== "object") continue;
+    for (const [name, v] of Object.entries(names)) {
+      const n = int(v, 10000);
+      if (!n || !/^[a-z0-9_:.-]{1,40}$/i.test(name) || rows++ > 600) continue;
+      writes.push(env.DB.prepare(
+        `INSERT INTO events (day, device, name, n) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT (day, device, name) DO UPDATE SET n = n + ?4`
+      ).bind(day, b.device, name, n));
+    }
+  }
+  // This visit's taps in order: { start: 1765400000, taps: ["3|meal", "40|game:hop"] }
+  if (b.session && Array.isArray(b.session.taps) && b.session.taps.length) {
+    const taps = b.session.taps.slice(0, 400).map((t) => String(t).slice(0, 50));
+    writes.push(env.DB.prepare(`UPDATE devices SET last_taps = ?2 WHERE device = ?1`)
+      .bind(b.device, JSON.stringify({ start: int(b.session.start, 4e9), taps })));
+  }
   await env.DB.batch(writes);
   return json({ ok: true });
 }
@@ -82,6 +109,7 @@ async function forget(req, env) {
   if (!validDevice(b.device)) return json({ error: "bad device" }, 400);
   await env.DB.batch([
     env.DB.prepare(`DELETE FROM usage WHERE device = ?1`).bind(b.device),
+    env.DB.prepare(`DELETE FROM events WHERE device = ?1`).bind(b.device),
     env.DB.prepare(`DELETE FROM devices WHERE device = ?1`).bind(b.device),
   ]);
   return json({ ok: true, deleted: true });
@@ -92,10 +120,18 @@ async function admin(req, env) {
   const url = new URL(req.url);
   const since = url.searchParams.get("since") || new Date(Date.now() - 120 * 86400000).toISOString().slice(0, 10);
   const devices = (await env.DB.prepare(`SELECT * FROM devices ORDER BY last_seen DESC LIMIT 20000`).all()).results
-    .map((d) => ({ ...d, stats: (() => { try { return JSON.parse(d.stats || "{}"); } catch { return {}; } })() }));
+    .map((d) => ({ ...d,
+      stats: (() => { try { return JSON.parse(d.stats || "{}"); } catch { return {}; } })(),
+      last_taps: (() => { try { return d.last_taps ? JSON.parse(d.last_taps) : null; } catch { return null; } })() }));
   const usage = (await env.DB.prepare(`SELECT day, device, seconds, sessions FROM usage WHERE day >= ?1 ORDER BY day`)
     .bind(since).all()).results;
-  return json({ now: Math.floor(Date.now() / 1000), devices, usage });
+  // Taps: per day for everyone, and all-time per phone.
+  const eventsByDay = (await env.DB.prepare(
+    `SELECT day, name, SUM(n) AS n, COUNT(DISTINCT device) AS phones FROM events WHERE day >= ?1 GROUP BY day, name ORDER BY day`)
+    .bind(since).all()).results;
+  const eventsByDevice = (await env.DB.prepare(
+    `SELECT device, name, SUM(n) AS n FROM events GROUP BY device, name`).all()).results;
+  return json({ now: Math.floor(Date.now() / 1000), devices, usage, eventsByDay, eventsByDevice });
 }
 
 export default {
