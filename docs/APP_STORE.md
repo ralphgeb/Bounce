@@ -23,10 +23,10 @@ miss is a care mistake, and good care shows: great carers raise star adults with
   your pet is the ball, snack match, hop, catch, memory and more
 - Your real steps help: every 2,000 cheer it up and keep it trim
 - Scan a friend's pet code for a play date, or look after one pet together (no account needed)
-- A home-screen widget that shows how it's doing
+- A home-screen widget where you can feed it, clean up and give it a pat without opening the app
 - A journal of its whole life, and an album of every pet you've raised
 - In English and Japanese
-- No ads. Coins buy snacks, toys and hats; optional coin packs and Tama Plus (double coins)
+- No ads. Coins buy food, toys and 22 hats; optional coin packs
 
 ## 日本語
 
@@ -48,4 +48,4 @@ miss is a care mistake, and good care shows: great carers raise star adults with
 - ともだちにペットのカードをおくってあそぼう（アカウントふよう）
 - ホーム画面ウィジェット
 - ペットのものがたりと、アルバム
-- 広告なし。Tama Plus（買い切り）でぼうしとおもちゃぜんぶ＆コイン2ばい
+- 広告なし。コインでたべもの、おもちゃ、22このぼうし。コインパックもあります

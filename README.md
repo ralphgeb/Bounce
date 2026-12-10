@@ -7,7 +7,7 @@ discipline. Your real steps help it.
 
 - **Arcade**: eight little games in the pet's own pixel style, each with its own chiptune loop:
   Left or Right, Catch, Maze (top-down, in the dark, your pet's head finding the star), Bounce
-  (your pet is the ball), Snack Match, Hue, Memory and Hop. Wins earn coins; bests and levels are kept.
+  (your pet is the ball), Snack Match, Tower, Memory and Hop. Each game costs half its prize in coins plus one energy box; wins pay the full prize; bests and levels are kept.
 - **Shop**: everything is bought one at a time with coins (snacks from 2 coins, toys and hats 50 to
   300). Coins come from games, walks, growing up, friends and a daily bonus, or from coin packs
   (consumable in-app purchases; in TestFlight a pretend checkout confirms with Face ID and charges
