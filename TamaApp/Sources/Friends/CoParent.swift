@@ -74,8 +74,12 @@ final class CoParent {
             share[CKShare.SystemFieldKey.title] = game.pet.name as CKRecordValue
             share.publicPermission = .readWrite
             let (saved, _) = try await db.modifyRecords(saving: [rec, share], deleting: [])
+            // Each record answers on its own: show the pet's or the share's own error, with its number.
+            for id in [rid, share.recordID] {
+                if case .failure(let e)? = saved[id] { problem = describe(e); return nil }
+            }
             guard case .success(let r)? = saved[share.recordID], let s = r as? CKShare, let url = s.url else {
-                problem = L.t("share_failed")
+                problem = L.t("share_failed") + " (no link)"
                 return nil
             }
             game.setShare(PetShare(record: rid.recordName, zone: zoneID.zoneName, owner: zoneID.ownerName, mine: true,
