@@ -441,7 +441,8 @@ ICONS = {
         "k...k", ".k.k.", "..k..", ".k.k.", "k...k",
     ],
     "star": [
-        "...k...", "..kak..", "kkaaakk", ".kaaak.", ".kakak.", "kk...kk",
+        "....k....", "...kak...", "...kak...", "kkkaaakkk", "kawaaaaak", ".kaaaaak.",
+        "..kaaak..", ".kaaaaak.", ".kaakaak.", "kaak.kaak", "kkk...kkk",
     ],
     "apple": [
         "....k...", "...k.kk.", ".kkkkk..", "krrwrrrk", "krwrrrrk", "krrrrrrk", ".krrrrk.", "..kkkk..",

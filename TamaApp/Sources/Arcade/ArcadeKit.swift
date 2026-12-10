@@ -479,6 +479,7 @@ struct HowToCard: View {
     }
 
     var body: some View {
+        GeometryReader { geo in
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 14) {
@@ -525,6 +526,8 @@ struct HowToCard: View {
             .padding(18)
             .chunky(Theme.white, radius: 24)
             .padding(.bottom, 8)
+                .frame(minHeight: geo.size.height)
+        }
         }
         .foregroundStyle(Theme.ink)
     }
@@ -598,6 +601,7 @@ struct EntryCard: View {
 
     var body: some View {
         let entry = game.entry(kind)
+        GeometryReader { geo in
         ScrollView(showsIndicators: false) {
             VStack(spacing: 16) {
                 PixelArt(rows: kind.art, colors: Art.iconColors(accent: Theme.yellow, second: Theme.sky), pixel: 7)
@@ -654,6 +658,8 @@ struct EntryCard: View {
             .frame(maxWidth: .infinity)
             .chunky(Theme.white, radius: 24)
             .padding(.bottom, 8)
+                .frame(minHeight: geo.size.height)
+        }
         }
         .foregroundStyle(Theme.ink)
     }

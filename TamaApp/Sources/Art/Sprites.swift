@@ -414,7 +414,7 @@ enum SpriteData {
         "foot": [".kk..kk.", ".kk..kk.", "........", "kk.kk.kk", "kk.kk.kk", "..kkkk..", ".kkkkkk.", ".kkkkkk.", "..kkkk.."],
         "bubble": [".kkkkkkkkkk.", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", "kwwwwwwwwwwk", ".kkkkkwkkkk.", ".....kk....."],
         "tantrum": ["k...k", ".k.k.", "..k..", ".k.k.", "k...k"],
-        "star": ["...k...", "..kak..", "kkaaakk", ".kaaak.", ".kakak.", "kk...kk"],
+        "star": ["....k....", "...kak...", "...kak...", "kkkaaakkk", "kawaaaaak", ".kaaaaak.", "..kaaak..", ".kaaaaak.", ".kaakaak.", "kaak.kaak", "kkk...kkk"],
         "apple": ["....k...", "...k.kk.", ".kkkkk..", "krrwrrrk", "krwrrrrk", "krrrrrrk", ".krrrrk.", "..kkkk.."],
         "fish": ["..kkkk...k", ".kmmmmk.kk", "kmwkmmmkmk", "kmmmmmmmmk", ".kmmmmk.kk", "..kkkk...k"],
         "parfait": ["...pp...", "kkkkkkkk", "kwwwwwwk", ".kppppk.", ".kwwwwk.", "..kaak..", "...kk...", "..kkkk.."],
