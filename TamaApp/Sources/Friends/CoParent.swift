@@ -75,8 +75,12 @@ final class CoParent {
             share.publicPermission = .readWrite
             let (saved, _) = try await db.modifyRecords(saving: [rec, share], deleting: [])
             // Each record answers on its own: show the pet's or the share's own error, with its number.
-            for id in [rid, share.recordID] {
-                if case .failure(let e)? = saved[id] { problem = describe(e); return nil }
+            // ("Batch failed" on one only means the other one failed: show the one that did.)
+            var failures: [Error] = []
+            for id in [share.recordID, rid] { if case .failure(let e)? = saved[id] { failures.append(e) } }
+            if let e = failures.first(where: { ($0 as? CKError)?.code != .batchRequestFailed }) ?? failures.first {
+                problem = describe(e)
+                return nil
             }
             guard case .success(let r)? = saved[share.recordID], let s = r as? CKShare, let url = s.url else {
                 problem = L.t("share_failed") + " (no link)"
@@ -302,6 +306,12 @@ final class CoParent {
         case .quotaExceeded: words = L.t("share_full")
         default: words = L.t("share_failed")
         }
-        return words + " (iCloud \(e.code.rawValue))"
+        // Apple's own words too (TestFlight only), so a tester can send exactly what iCloud said.
+        var detail = ""
+        if Distribution.isTestFlight {
+            let msg = (e.userInfo[NSLocalizedDescriptionKey] as? String) ?? e.localizedDescription
+            detail = "\n" + String(msg.prefix(220))
+        }
+        return words + " (iCloud \(e.code.rawValue))" + detail
     }
 }
