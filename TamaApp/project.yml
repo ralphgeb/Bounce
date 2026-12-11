@@ -25,8 +25,9 @@ targets:
     #
     # Looking after a pet together (Friends > Together) uses iCloud (CloudKit sharing) in the
     # container iCloud.com.ralphgeb.bounce, registered by hand on the App ID. TestFlight and the App
-    # Store use the Production database, so the record type SharedPet (fields: snapshot = Bytes,
-    # updated = Date/Time) must be created in the CloudKit Console and deployed to Production once.
+    # Store use the Production database, so the record types SharedPet (snapshot = Bytes, updated =
+    # Date/Time) and cloudkit.share must exist there: import docs/cloudkit-schema.ckdb in the CloudKit
+    # Console (Development), then Deploy Schema Changes. Done once, in December 2026.
     entitlements:
       path: Sources/Tama.entitlements
       properties:
