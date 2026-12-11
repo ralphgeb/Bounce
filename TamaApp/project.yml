@@ -32,6 +32,8 @@ targets:
       properties:
         com.apple.developer.icloud-container-identifiers: [iCloud.com.ralphgeb.bounce]
         com.apple.developer.icloud-services: [CloudKit]
+        # The same pet on all your devices (iCloud key-value storage, Sources/Core/CloudSave.swift).
+        com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
         keychain-access-groups: ["$(AppIdentifierPrefix)com.ralphgeb.bounce.shared"]
     info:
       path: Sources/Info.plist
@@ -56,6 +58,7 @@ targets:
         NSCameraUsageDescription: Kibi uses the camera to scan a friend's pet code.
         CKSharingSupported: true
         TamaCloudKit: true
+        TamaCloudSave: true
         TamaKeychainGroup: $(AppIdentifierPrefix)com.ralphgeb.bounce.shared
         # The usage-stats worker (backend/tama-stats): filled in by the TestFlight workflow from the
         # GitHub secrets TAMA_STATS_URL and TAMA_STATS_KEY; empty means the app sends nothing.

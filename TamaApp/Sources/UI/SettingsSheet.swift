@@ -6,6 +6,7 @@ struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var prefs = Prefs.shared
     @State private var sharing = Stats.shared.sharing
+    @State private var cloudOn = CloudSave.shared.on
     @State private var confirmErase = false
     @State private var erasing = false
 
@@ -61,6 +62,7 @@ struct SettingsSheet: View {
             Text(L.t("erase_body"))
         }
         .onChange(of: sharing) { _, on in Stats.shared.sharing = on }
+        .onChange(of: cloudOn) { _, on in CloudSave.shared.on = on }
         .onChange(of: prefs.notifications) { _, on in
             if on { Task { _ = await Notify.ask() } }
         }
@@ -92,6 +94,13 @@ struct SettingsSheet: View {
     private var yourData: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L.t("your_data")).font(Theme.label(18))
+            if CloudSave.available {
+                group {
+                    toggle(L.t("cloud_sync"), $cloudOn)
+                }
+                Text(L.t("cloud_sync_line")).font(Theme.body(12)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             group {
                 toggle(L.t("share_stats"), $sharing)
             }

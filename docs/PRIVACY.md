@@ -1,6 +1,6 @@
 # Kibi – Privacy Policy
 
-_Last updated: 10 December 2026 (usage stats, taps in the game, and data deletion)_
+_Last updated: 11 December 2026 (the same pet on all your devices through iCloud)_
 
 Kibi is a small pixel pet game. It does not collect personal data, show ads, or track you.
 
@@ -16,7 +16,8 @@ Kibi is a small pixel pet game. It does not collect personal data, show ads, or 
 **Deleting your data**
 - Settings › Delete all my data erases everything the app keeps on your device, asks our server to delete the stats sent from it, and stops sharing a pet you look after with a friend. Purchases stay with your Apple Account.
 
-**iCloud (only if you share a pet with a friend)**
+**iCloud**
+- Your game is kept in your own iCloud (Apple's key-value storage, tied to your Apple Account) so your iPhone and iPad show the same pet. Only the game is stored: your pet, coins, items and album. We can't see it. Turn it off in Settings › Same pet on all my devices; Settings › Delete all my data removes it from iCloud too.
 - A shared pet is kept in Apple's iCloud (CloudKit) so you and your friend can look after it together. Only the pet's game state is stored: its name, stats and items. Apple handles this under its own privacy policy, and we can't see it.
 
 **Purchases**

@@ -352,8 +352,24 @@ final class Game {
     }
 
     func save() {
-        if let raw = try? JSONEncoder().encode(data) { UserDefaults.standard.set(raw, forKey: Self.key) }
+        if let raw = try? JSONEncoder().encode(data) {
+            UserDefaults.standard.set(raw, forKey: Self.key)
+            CloudSave.shared.saved(raw)
+        }
         WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: false)
+    }
+
+    /// The game from iCloud (your other device was the last to play): it takes over here, and the
+    /// clock runs on from when that device saved it.
+    func adoptCloud(_ s: SaveData) {
+        var s = s
+        s.speed = data.speed                    // TestFlight's clock speed stays per device
+        data = s
+        overlay = nil
+        tick()
+        if let raw = try? JSONEncoder().encode(data) { UserDefaults.standard.set(raw, forKey: Self.key) }
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: true)
+        restoreOverlay()
     }
 
     // MARK: Eggs
@@ -994,6 +1010,7 @@ final class Game {
     /// wiped), and the app starts again like a fresh install. Purchases stay with Apple.
     func eraseAll() async -> Bool {
         if data.share != nil { await CoParent.shared.leave() }
+        CloudSave.shared.erase()
         let online = await Stats.shared.forget()
         Shared.eraseAll()
         Notify.clear()

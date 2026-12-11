@@ -25,9 +25,17 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
 
 @main
 struct TamaApp: App {
+    /// "Uni the unicorn" (or "an egg").
+    static func petLabel(_ p: Pet?) -> String {
+        guard let p else { return "" }
+        if p.stage == .egg || p.name.isEmpty { return L.t("cloud_egg", L.species(p.species).lowercased()) }
+        return L.t("cloud_pet", p.name, L.species(p.species).lowercased())
+    }
+
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var game = Game.shared
     @State private var co = CoParent.shared
+    @State private var cloud = CloudSave.shared
     @Environment(\.scenePhase) private var phase
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -64,9 +72,18 @@ struct TamaApp: App {
             } message: {
                 Text(L.t("join_body", co.pendingName ?? "Kibi", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name))
             }
+            .alert(L.t("cloud_title"), isPresented: Binding(
+                get: { cloud.choice != nil },
+                set: { if !$0 && cloud.choice != nil { cloud.choose(cloud: true) } })) {
+                Button(L.t("cloud_use", Self.petLabel(cloud.choice?.cloud.pet))) { cloud.choose(cloud: true) }
+                Button(L.t("cloud_keep", Self.petLabel(game.pet))) { cloud.choose(cloud: false) }
+            } message: {
+                Text(L.t("cloud_body", Self.petLabel(cloud.choice?.cloud.pet), Self.petLabel(game.pet)))
+            }
             .onChange(of: phase) { _, now in
                 switch now {
                 case .active:
+                    cloud.refresh()
                     Notify.clear()
                     Stats.shared.began()
                     game.checkWidget()
@@ -78,6 +95,7 @@ struct TamaApp: App {
                     co.stopPolling()
                     game.tick()
                     game.save()
+                    if let raw = try? JSONEncoder().encode(game.data) { cloud.saved(raw, now: true) }
                     Stats.shared.ended()
                     Notify.schedule(pet: game.pet, simNow: game.simNow, speed: game.speed)
                     WidgetLink.write(pet: game.pet, simNow: game.simNow, speed: game.speed, reload: true)
@@ -90,6 +108,7 @@ struct TamaApp: App {
                 if let scene = UserDefaults.standard.string(forKey: "demo") { game.demo(scene) }
                 #endif
                 Sound.shared.prepare()
+                cloud.start()
                 co.startPolling()
                 Phone.start()
             }
