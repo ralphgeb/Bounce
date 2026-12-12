@@ -5,6 +5,9 @@
 //   GET  /tama/admin    the owner's page (halopro.xyz/tama): every phone, and usage per day
 //   POST /tama/ping also takes "events" (taps per day) and "session" (the visit's taps in order)
 //   GET  /tama/health   {"ok":true} when the worker and its database answer
+//   POST /tama/playdate        a play date: the phone that scanned a friend's code leaves a card
+//                              (its pet's name, animal, stage, hat) in that friend's mailbox
+//   POST /tama/playdate/inbox  a phone picks up the cards left in its mailbox (they're deleted)
 //
 // Secrets (worker > Settings > Variables and Secrets):
 //   ADMIN_KEY  password for /tama/admin (header x-tama-admin)
@@ -41,6 +44,9 @@ async function setup(db) {
       day TEXT, device TEXT, name TEXT, n INTEGER DEFAULT 0,
       PRIMARY KEY (day, device, name))`),
     db.prepare(`CREATE INDEX IF NOT EXISTS events_day ON events (day)`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS playdates (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, box TEXT, card TEXT, at INTEGER)`),
+    db.prepare(`CREATE INDEX IF NOT EXISTS playdates_box ON playdates (box)`),
   ]);
   // The last visit's taps, in order (added later: the column may not be there yet).
   try { await db.prepare(`ALTER TABLE devices ADD COLUMN last_taps TEXT`).run(); } catch (e) { /* already there */ }
@@ -103,11 +109,57 @@ async function ping(req, env) {
   return json({ ok: true });
 }
 
+// A mailbox is a random code the app makes (in its play-date QR code); it says nothing about anyone.
+const validBox = (b) => typeof b === "string" && /^[a-z0-9]{8,16}$/.test(b);
+const SPECIES = /^[a-z]{2,12}$/;
+
+async function playdate(req, env) {
+  if (env.APP_KEY && req.headers.get("x-tama-app") !== env.APP_KEY) return json({ error: "no" }, 403);
+  let b;
+  try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const c = b.card || {};
+  if (!validBox(b.to) || typeof c.name !== "string" || !c.name.trim() || !SPECIES.test(c.species || "")) {
+    return json({ error: "bad card" }, 400);
+  }
+  if (b.to === c.box) return json({ error: "own code" }, 400);
+  const card = {
+    name: clip(c.name.trim(), 24), species: c.species, stage: SPECIES.test(c.stage || "") ? c.stage : null,
+    hat: typeof c.hat === "string" && /^[a-z0-9_]{1,24}$/.test(c.hat) ? c.hat : null,
+    box: validBox(c.box) ? c.box : null,
+  };
+  const now = Math.floor(Date.now() / 1000);
+  const waiting = await env.DB.prepare(`SELECT COUNT(*) AS n FROM playdates WHERE box = ?1`).bind(b.to).first();
+  if ((waiting && waiting.n) >= 30) return json({ ok: true, full: true });
+  await env.DB.batch([
+    env.DB.prepare(`INSERT INTO playdates (box, card, at) VALUES (?1, ?2, ?3)`).bind(b.to, JSON.stringify(card), now),
+    // Cards nobody picked up in two weeks are thrown away.
+    env.DB.prepare(`DELETE FROM playdates WHERE at < ?1`).bind(now - 14 * 86400),
+  ]);
+  return json({ ok: true });
+}
+
+async function inbox(req, env) {
+  if (env.APP_KEY && req.headers.get("x-tama-app") !== env.APP_KEY) return json({ error: "no" }, 403);
+  let b;
+  try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  if (!validBox(b.box)) return json({ error: "bad box" }, 400);
+  const rows = (await env.DB.prepare(`SELECT id, card, at FROM playdates WHERE box = ?1 ORDER BY id LIMIT 30`)
+    .bind(b.box).all()).results;
+  if (rows.length) {
+    await env.DB.prepare(`DELETE FROM playdates WHERE box = ?1 AND id <= ?2`).bind(b.box, rows[rows.length - 1].id).run();
+  }
+  const cards = rows.map((r) => { try { return { ...JSON.parse(r.card), at: r.at }; } catch { return null; } }).filter(Boolean);
+  return json({ ok: true, cards });
+}
+
 async function forget(req, env) {
   let b;
   try { b = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   if (!validDevice(b.device)) return json({ error: "bad device" }, 400);
+  const wipes = [];
+  if (validBox(b.box)) wipes.push(env.DB.prepare(`DELETE FROM playdates WHERE box = ?1`).bind(b.box));
   await env.DB.batch([
+    ...wipes,
     env.DB.prepare(`DELETE FROM usage WHERE device = ?1`).bind(b.device),
     env.DB.prepare(`DELETE FROM events WHERE device = ?1`).bind(b.device),
     env.DB.prepare(`DELETE FROM devices WHERE device = ?1`).bind(b.device),
@@ -143,6 +195,8 @@ export default {
       await setup(env.DB);
       if (pathname === "/tama/health") return json({ ok: true });
       if (pathname === "/tama/ping" && req.method === "POST") return await ping(req, env);
+      if (pathname === "/tama/playdate" && req.method === "POST") return await playdate(req, env);
+      if (pathname === "/tama/playdate/inbox" && req.method === "POST") return await inbox(req, env);
       if (pathname === "/tama/forget" && req.method === "POST") return await forget(req, env);
       if (pathname === "/tama/admin" && req.method === "GET") return await admin(req, env);
       return json({ error: "not found" }, 404);

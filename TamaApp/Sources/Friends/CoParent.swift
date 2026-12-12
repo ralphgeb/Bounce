@@ -12,21 +12,35 @@ struct PetShare: Codable, Equatable {
     var since: Date
 }
 
+/// Someone looking after a shared pet: the owner, or a friend who joined. Each phone writes its
+/// own line (with the name its owner chose), so everyone can see who's looking after the pet.
+struct Member: Codable, Identifiable, Equatable {
+    var id: String           // their iCloud user record (anonymous to the app: a random-looking id)
+    var name: String
+    var owner: Bool
+    var joined: Date
+    var changed: Date        // the last time their phone sent anything
+    var gone: Bool?          // they left
+}
+
 /// What goes up to iCloud: the pet and the game clock it was saved at, so the other phone can
-/// run the clock on from there.
+/// run the clock on from there, and who's looking after it.
 private struct Snapshot: Codable {
     var pet: Pet
     var simNow: Date
     var stepped: Date
     var real: Date
     var by: String
+    var members: [Member]?
+    var removed: [String]?
 }
 
 /// Looking after one pet together: the pet is kept in iCloud (an Apple share, the same thing
-/// Notes and Reminders use), so no account or sign-in beyond the phone's own iCloud. One of you
-/// shares; the other scans the code; after that, whatever either of you does shows up on the
-/// other phone. If you both do something at the same moment, both count: changes are merged
-/// stat by stat, not overwritten.
+/// Notes and Reminders use), so no account or sign-in beyond the phone's own iCloud. The owner
+/// shares it with up to five friends; each scans the code and chooses to swap their pet for it or
+/// to give it a tab of its own. After that, whatever anyone does shows up on every phone. If two
+/// of you do something at the same moment, both count: changes are merged stat by stat. The owner
+/// sees who's looking after it and can remove anyone; a friend can leave whenever they like.
 @MainActor
 @Observable
 final class CoParent {
@@ -35,12 +49,37 @@ final class CoParent {
     /// Turned on in the build once the iCloud container is set up (project.yml).
     static var enabled: Bool { Bundle.main.object(forInfoDictionaryKey: "TamaCloudKit") as? Bool == true }
 
+    /// The most friends one pet can be shared with (besides its owner).
+    static let maxFriends = 5
+
     var busy = false
     var problem: String?
     var lastSync: Date?
     /// A share someone opened, waiting for a yes.
     var pending: CKShare.Metadata?
     var pendingName: String?
+    /// Who looks after the pet on screen, and who the owner removed.
+    var members: [Member] = []
+    var removed: [String] = []
+    /// This phone's iCloud user (to find our own line in `members`).
+    private(set) var me: String?
+
+    /// The name friends see for you.
+    var myName: String {
+        get { UserDefaults.standard.string(forKey: "co.name") ?? "" }
+        set {
+            UserDefaults.standard.set(String(newValue.prefix(20)), forKey: "co.name")
+            if let i = members.firstIndex(where: { $0.id == me }) { members[i].name = shownName; changed() }
+        }
+    }
+    private var shownName: String {
+        let n = myName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return n.isEmpty ? L.t("friend_anon") : n
+    }
+
+    /// Friends looking after the pet now (not the owner, not anyone who left or was removed).
+    var friends: [Member] { members.filter { !$0.owner && $0.gone != true && !removed.contains($0.id) } }
+    var owner: Member? { members.first { $0.owner } }
 
     @ObservationIgnored private var base: Pet?
     @ObservationIgnored private var lastSeen: Date?
@@ -53,6 +92,25 @@ final class CoParent {
 
     var game: Game { Game.shared }
     var active: Bool { Self.enabled && game.data.share != nil }
+
+    private func whoAmI() async -> String? {
+        if let me { return me }
+        if let saved = UserDefaults.standard.string(forKey: "co.me") { me = saved; return saved }
+        guard let id = try? await container.userRecordID() else { return nil }
+        me = id.recordName
+        UserDefaults.standard.set(id.recordName, forKey: "co.me")
+        return me
+    }
+
+    #if DEBUG
+    /// Screenshots: who's looking after the pet, without iCloud.
+    func demo(members m: [Member], me id: String) {
+        members = m
+        me = id
+        lastSync = Date()
+        UserDefaults.standard.set(m.first { $0.id == id }?.name, forKey: "co.name")
+    }
+    #endif
 
     // MARK: Starting and joining
 
@@ -67,9 +125,12 @@ final class CoParent {
             let db = container.privateCloudDatabase
             let zoneID = CKRecordZone.ID(zoneName: "Pets", ownerName: CKCurrentUserDefaultName)
             _ = try await db.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: [])
+            let id = await whoAmI() ?? "owner"
+            members = [Member(id: id, name: shownName, owner: true, joined: Date(), changed: Date())]
+            removed = []
             let rid = CKRecord.ID(recordName: UUID().uuidString, zoneID: zoneID)
             let rec = CKRecord(recordType: type, recordID: rid)
-            fill(rec)
+            fill(rec, snapshot())
             let share = CKShare(rootRecord: rec)
             share[CKShare.SystemFieldKey.title] = game.pet.name as CKRecordValue
             share.publicPermission = .readWrite
@@ -105,9 +166,7 @@ final class CoParent {
         defer { busy = false }
         do {
             let meta = try await container.shareMetadata(for: url)
-            if meta.participantRole == .owner { return }
-            pending = meta
-            pendingName = meta.share[CKShare.SystemFieldKey.title] as? String
+            offer(meta)
         } catch {
             problem = describe(error)
         }
@@ -115,13 +174,17 @@ final class CoParent {
 
     /// From iOS, when a share link was tapped outside the app.
     func offer(_ meta: CKShare.Metadata) {
-        guard meta.participantRole != .owner else { return }
+        guard meta.participantRole != .owner else { game.say(L.t("share_yours")); return }
+        if let root = meta.hierarchicalRootRecordID, game.hasShared(record: root.recordName) {
+            game.say(L.t("share_already"))
+            return
+        }
         pending = meta
         pendingName = meta.share[CKShare.SystemFieldKey.title] as? String
     }
 
-    /// Yes: your own pet waits safely aside, and the shared one comes in.
-    func acceptPending() async {
+    /// Yes. `replace`: the shared pet takes the place of the one on screen; otherwise it gets a tab.
+    func acceptPending(replace: Bool) async {
         guard let meta = pending else { return }
         pending = nil
         busy = true
@@ -131,12 +194,33 @@ final class CoParent {
             guard let rootID = meta.hierarchicalRootRecordID else { return }
             let rec = try await container.sharedCloudDatabase.record(for: rootID)
             guard let snap = read(rec) else { problem = L.t("share_failed"); return }
+            let id = await whoAmI() ?? UUID().uuidString
+            let others = (snap.members ?? []).filter { !$0.owner && $0.gone != true && !(snap.removed ?? []).contains($0.id) && $0.id != id }
+            if (snap.removed ?? []).contains(id) || others.count >= Self.maxFriends {
+                // Removed by the owner, or five friends already: say so, and step out of the share again.
+                problem = L.t((snap.removed ?? []).contains(id) ? "share_blocked" : "share_full5", pendingName ?? snap.pet.name, Self.maxFriends)
+                game.say(problem ?? "")
+                if let shareID = rec.share?.recordID { _ = try? await container.sharedCloudDatabase.modifyRecords(saving: [], deleting: [shareID]) }
+                return
+            }
+            if replace { await leaveCloud() }
+            poll?.cancel()
             game.joinShared(snap.pet, simNow: snap.simNow, stepped: snap.stepped, real: snap.real,
                             share: PetShare(record: rootID.recordName, zone: rootID.zoneID.zoneName, owner: rootID.zoneID.ownerName,
-                                            mine: false, url: meta.share.url?.absoluteString, since: Date()))
+                                            mine: false, url: meta.share.url?.absoluteString, since: Date()),
+                            replace: replace)
+            members = (snap.members ?? []).filter { $0.id != id }
+            members.append(Member(id: id, name: shownName, owner: false, joined: Date(), changed: Date()))
+            if !members.contains(where: { $0.owner }) {
+                // Shared from an older Kibi: the owner's line isn't there yet.
+                members.insert(Member(id: "owner", name: L.t("owner_anon"), owner: true, joined: Date(), changed: Date()), at: 0)
+            }
+            removed = snap.removed ?? []
             base = snap.pet
             lastSeen = rec["updated"] as? Date
+            pushNow()
             startPolling()
+            Stats.shared.tap(replace ? "together_join_replace" : "together_join_tab")
             Sound.shared.play("win")
         } catch {
             problem = describe(error)
@@ -148,20 +232,53 @@ final class CoParent {
         pendingName = nil
     }
 
-    /// Stops looking after it together. The owner keeps the pet; whoever joined gets their own back.
+    /// Stops looking after the pet on screen together. The owner keeps it (the share is deleted, so
+    /// nobody else can reach it); a friend who leaves loses that tab.
     func leave() async {
-        guard let s = game.data.share else { return }
+        guard game.data.share != nil else { return }
         poll?.cancel()
+        await leaveCloud()
+        game.leaveShared()
+        reset()
+        startPolling()
+    }
+
+    /// The iCloud half of leaving the pet on screen: the owner deletes the share; a friend marks
+    /// their line as gone and steps out of the share.
+    private func leaveCloud() async {
+        guard let s = game.data.share else { return }
+        pushTask?.cancel()
+        let id = recordID(s)
         if s.mine {
-            // Stop sharing: delete the share (the pet stays here).
-            let zoneID = CKRecordZone.ID(zoneName: s.zone, ownerName: s.owner)
-            if let rec = try? await container.privateCloudDatabase.record(for: CKRecord.ID(recordName: s.record, zoneID: zoneID)),
-               let shareRef = rec.share {
+            if let rec = try? await container.privateCloudDatabase.record(for: id), let shareRef = rec.share {
                 _ = try? await container.privateCloudDatabase.modifyRecords(saving: [], deleting: [shareRef.recordID])
             }
+        } else {
+            if let i = members.firstIndex(where: { $0.id == me }) {
+                members[i].gone = true
+                members[i].changed = Date()
+                await push(s, snapshot())
+            }
+            if let rec = try? await container.sharedCloudDatabase.record(for: id), let shareRef = rec.share {
+                _ = try? await container.sharedCloudDatabase.modifyRecords(saving: [], deleting: [shareRef.recordID])
+            }
         }
-        game.leaveShared()
-        base = nil
+    }
+
+    /// The owner takes a friend off the pet: their Kibi lets go of it the next time it looks.
+    func remove(_ m: Member) async {
+        guard let s = game.data.share, s.mine, !m.owner else { return }
+        if !removed.contains(m.id) { removed.append(m.id) }
+        await push(s, snapshot())
+        Stats.shared.tap("together_remove")
+        // Also take them off Apple's share (best effort: the list above is what Kibi goes by).
+        let db = container.privateCloudDatabase
+        if let rec = try? await db.record(for: recordID(s)), let ref = rec.share,
+           let share = try? await db.record(for: ref.recordID) as? CKShare,
+           let p = share.participants.first(where: { $0.userIdentity.userRecordID?.recordName == m.id }) {
+            share.removeParticipant(p)
+            _ = try? await db.modifyRecords(saving: [share], deleting: [])
+        }
     }
 
     // MARK: Keeping in step
@@ -173,13 +290,43 @@ final class CoParent {
         pushTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.5))
             if Task.isCancelled { return }
-            await push()
+            pushNow()
         }
     }
 
-    /// Checks for the other phone's changes every 15 seconds while the app is open.
+    /// Sends the pet on screen now (before switching to another tab).
+    func flush() {
+        guard active, pushTask != nil else { return }
+        pushTask?.cancel()
+        pushTask = nil
+        pushNow()
+    }
+
+    private func pushNow() {
+        guard let s = game.data.share else { return }
+        let snap = snapshot()
+        Task { await push(s, snap) }
+    }
+
+    /// Another pet is on screen: start again with that one.
+    func switched() {
+        poll?.cancel()
+        reset()
+        startPolling()
+    }
+
+    private func reset() {
+        base = nil
+        lastSeen = nil
+        members = []
+        removed = []
+        problem = nil
+        lastSync = nil
+    }
+
+    /// Checks for the other phones' changes every 15 seconds while the app is open.
     func startPolling() {
-        guard active else { return }
+        guard active, UserDefaults.standard.string(forKey: "demo") == nil else { return }
         poll?.cancel()
         poll = Task { @MainActor in
             while !Task.isCancelled {
@@ -201,11 +348,25 @@ final class CoParent {
 
     func pull() async {
         guard let s = game.data.share else { return }
+        _ = await whoAmI()
         do {
             let rec = try await database(s).record(for: recordID(s))
+            guard game.data.share?.record == s.record else { return }      // switched meanwhile
             guard let snap = read(rec), let updated = rec["updated"] as? Date else { return }
             lastSync = Date()
             problem = nil
+            members = Self.mergeMembers(members, snap.members ?? [])
+            removed = Array(Set(removed).union(snap.removed ?? []))
+            if !s.mine, let me, removed.contains(me) {
+                // The owner took us off this pet.
+                if let shareRef = rec.share { _ = try? await container.sharedCloudDatabase.modifyRecords(saving: [], deleting: [shareRef.recordID]) }
+                let name = game.pet.name
+                game.leaveShared()
+                reset()
+                game.say(L.t("share_removed", name))
+                startPolling()
+                return
+            }
             if let seen = lastSeen, updated <= seen { return }
             // Someone else changed it. Keep anything done here since we last looked, on top.
             let merged = base.map { Self.merge(base: $0, local: game.pet, remote: snap.pet) } ?? snap.pet
@@ -214,44 +375,85 @@ final class CoParent {
             lastSeen = updated
             if merged != snap.pet { changed() }
         } catch let e as CKError where e.code == .unknownItem || e.code == .zoneNotFound || e.code == .userDeletedZone {
-            // The owner stopped sharing: you get your own pet back.
+            // The owner stopped sharing: that tab goes.
+            guard !s.mine, game.data.share?.record == s.record else { return }
+            let name = game.pet.name
             game.leaveShared()
-            game.say(L.t("share_ended"))
+            reset()
+            game.say(L.t("share_ended", name))
+            startPolling()
         } catch {
             problem = describe(error)
         }
     }
 
-    private func push() async {
-        guard let s = game.data.share else { return }
+    /// Sends a pet up. If it changed on another phone meanwhile, both sets of changes are merged
+    /// first; the result goes to the pet on screen, or to its tab if you've switched since.
+    private func push(_ s: PetShare, _ local: Snapshot) async {
         let db = database(s)
+        var snap = local
         for _ in 0..<3 {
             do {
                 let rec = try await db.record(for: recordID(s))
-                if let snap = read(rec), let updated = rec["updated"] as? Date, let seen = lastSeen, updated > seen {
-                    // Changed on the other phone since we last looked: merge first.
-                    let merged = base.map { Self.merge(base: $0, local: game.pet, remote: snap.pet) } ?? game.pet
-                    game.adoptShared(merged, simNow: max(snap.simNow, game.simNow), stepped: max(snap.stepped, game.data.stepped), real: Date())
+                let remote = read(rec)
+                if let r = remote, let updated = rec["updated"] as? Date, let seen = lastSeen, updated > seen, let b = base {
+                    // Changed on another phone since we last looked: merge first.
+                    snap.pet = Self.merge(base: b, local: local.pet, remote: r.pet)
+                    snap.simNow = max(r.simNow, local.simNow)
+                    snap.stepped = max(r.stepped, local.stepped)
                 }
-                fill(rec)
+                snap.members = Self.mergeMembers(local.members ?? [], remote?.members ?? [])
+                snap.removed = Array(Set(local.removed ?? []).union(remote?.removed ?? []))
+                fill(rec, snap)
                 _ = try await db.modifyRecords(saving: [rec], deleting: [], savePolicy: .ifServerRecordUnchanged)
-                base = game.pet
-                lastSeen = rec["updated"] as? Date
-                lastSync = Date()
-                problem = nil
+                if game.data.share?.record == s.record {
+                    if snap.pet != game.pet && snap.pet != local.pet {
+                        game.adoptShared(snap.pet, simNow: max(snap.simNow, game.simNow), stepped: max(snap.stepped, game.data.stepped), real: Date())
+                    }
+                    base = snap.pet
+                    lastSeen = rec["updated"] as? Date
+                    members = snap.members ?? members
+                    removed = snap.removed ?? removed
+                    lastSync = Date()
+                    problem = nil
+                } else {
+                    game.updateSlot(record: s.record, pet: snap.pet)
+                }
                 return
             } catch let e as CKError where e.code == .serverRecordChanged {
                 continue
             } catch {
-                problem = describe(error)
+                if game.data.share?.record == s.record { problem = describe(error) }
                 return
             }
         }
     }
 
-    private func fill(_ rec: CKRecord) {
-        let snap = Snapshot(pet: game.pet, simNow: game.simNow, stepped: game.data.stepped, real: game.data.lastReal,
-                            by: UIDevice.current.name)
+    /// The pet on screen and who's looking after it, ready to send (our own line marked as just now).
+    private func snapshot() -> Snapshot {
+        var m = members
+        if let me, let i = m.firstIndex(where: { $0.id == me }) {
+            m[i].changed = Date()
+            m[i].name = shownName
+        }
+        return Snapshot(pet: game.pet, simNow: game.simNow, stepped: game.data.stepped, real: game.data.lastReal,
+                        by: UIDevice.current.name, members: m, removed: removed)
+    }
+
+    /// Both lists of who's looking after the pet: for each person, the line their phone changed last.
+    static func mergeMembers(_ a: [Member], _ b: [Member]) -> [Member] {
+        var out: [Member] = []
+        for m in a + b {
+            if let i = out.firstIndex(where: { $0.id == m.id }) {
+                if m.changed > out[i].changed { out[i] = m }
+            } else {
+                out.append(m)
+            }
+        }
+        return out.sorted { ($0.owner ? 0 : 1, $0.joined) < ($1.owner ? 0 : 1, $1.joined) }
+    }
+
+    private func fill(_ rec: CKRecord, _ snap: Snapshot) {
         rec["snapshot"] = (try? JSONEncoder().encode(snap)) as CKRecordValue?
         rec["updated"] = Date() as CKRecordValue
     }

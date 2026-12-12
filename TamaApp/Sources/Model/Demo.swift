@@ -40,6 +40,9 @@ extension Game {
         case "sick":
             p.sick = true; p.doses = 2; p.health = 40
             p.calls["sick"] = now
+        case "teach":
+            p.tantrum = true; p.discipline = 35
+            p.calls["tantrum"] = now
         default:
             break
         }
@@ -67,6 +70,31 @@ extension Game {
         d.friends = [Friend(id: "Kiki·rabbit", name: "Kiki", species: .rabbit, stage: .adult, hat: "hat_bow", visits: 4, lastVisit: now)]
         Plus.shared.demoOff = true
         if scene == "powers" { d.owned += ["p_shield", "clover"] }
+        // Pets in tabs, and a pet looked after together.
+        if ["tabs", "together", "joined"].contains(scene) {
+            var friendPet = Pet(species: .fox, generation: 1, now: now.addingTimeInterval(-4 * 86400))
+            friendPet.stage = .child; friendPet.name = "Biscuit"; friendPet.hatched = friendPet.laid; friendPet.stageStart = now
+            friendPet.lastTouched = now; friendPet.hunger = 14; friendPet.calls["hungry"] = now
+            var egg = Pet(species: .penguin, generation: 1, now: now.addingTimeInterval(-600))
+            egg.lastTouched = now
+            let shared = PetShare(record: "demo", zone: "Pets", owner: "someone", mine: false, url: nil, since: now)
+            d.others = [PetSlot(pet: friendPet, stepped: now, share: shared, journey: [])]
+            if scene == "tabs" { d.others?.append(PetSlot(pet: egg, stepped: now, share: nil, journey: [])) }
+            if scene == "together" {
+                d.share = PetShare(record: "demo2", zone: "Pets", owner: "me", mine: true, url: "https://www.icloud.com/share/0abcDEFghiJKLmnoPQRstu", since: now)
+            }
+            if scene == "joined" {
+                d.others = [PetSlot(pet: p, stepped: now, share: nil, journey: [])]
+                d.pet = friendPet
+                d.share = shared
+            }
+            let m = [Member(id: "me", name: "Ralph", owner: true, joined: now.addingTimeInterval(-5 * 86400), changed: Date()),
+                     Member(id: "f1", name: "Sam", owner: false, joined: now.addingTimeInterval(-3 * 86400), changed: Date().addingTimeInterval(-40 * 60)),
+                     Member(id: "f2", name: "Noor", owner: false, joined: now.addingTimeInterval(-2 * 86400), changed: Date().addingTimeInterval(-5 * 3600)),
+                     Member(id: "f3", name: "Leo", owner: false, joined: now.addingTimeInterval(-86400), changed: Date().addingTimeInterval(-2 * 86400))]
+            CoParent.shared.demo(members: scene == "joined" ? m.map { var x = $0; if x.id == "f2" { x.id = "you" }; return x } : m,
+                                 me: scene == "joined" ? "you" : "me")
+        }
         if scene == "play" || scene.hasPrefix("p_") {
             d.playedDay = Self.day(Date())
             d.played = ["guess", "hop", "memory"]
@@ -83,7 +111,9 @@ extension Game {
         case "evolve": overlay = .evolve(from: .teen, to: .adult)
         case "death":
             overlay = .death(d.album[0])
-        case "visit": overlay = .visit(d.friends[0])
+        case "visit": overlay = .visit(d.friends[0], came: true)
+        case "visit_out": overlay = .visit(d.friends[0], came: false)
+        case "together", "joined": requestedSheet = .friends
         case "tutorial": overlay = .tutorial
         case _ where scene.hasPrefix("tut") && Int(scene.dropFirst(3)) != nil:
             requestedTutorialPage = (Int(scene.dropFirst(3)) ?? 1) - 1

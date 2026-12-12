@@ -10,6 +10,7 @@ struct HomeView: View {
     @Bindable var game: Game
     @State private var sheet: Sheet?
     @State private var prefs = Prefs.shared
+    @State private var aboutDiscipline = false
 
     var body: some View {
         GeometryReader { geo in
@@ -17,6 +18,7 @@ struct HomeView: View {
             let tight = geo.size.height < 640
             VStack(spacing: tight ? 8 : 12) {
                 topBar
+                if game.petCount > 1 { petTabs }
                 screen(width: width)
                     .frame(maxHeight: .infinity)
                 actions(tight: tight)
@@ -33,6 +35,11 @@ struct HomeView: View {
                 .presentationBackground(Theme.paper)
         }
         .overlay(alignment: .top) { toast }
+        .alert(L.t("discipline_title", Int(game.pet.discipline)), isPresented: $aboutDiscipline) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(L.t("discipline_body", Pet.lessonsPerDay, max(0, Pet.lessonsPerDay - (game.pet.lessonDay == Self.today(game.simNow) ? game.pet.lessons ?? 0 : 0))))
+        }
         .onChange(of: sheet) { _, s in if let s { Stats.shared.tap("open:" + s.rawValue) } }
         .onChange(of: game.requestedSheet) { _, s in
             if let s { sheet = s; game.requestedSheet = nil }
@@ -78,6 +85,51 @@ struct HomeView: View {
             iconButton("book", L.t("album")) { sheet = .album }
             iconButton("gear", L.t("settings")) { sheet = .settings }
         }
+    }
+
+    /// Your pets, when there's more than one (a friend's pet you joined gets its own tab). A dot
+    /// means that pet is calling for you.
+    private var petTabs: some View {
+        struct Tab: Identifiable { var id: String; var slot: UUID?; var pet: Pet; var shared: Bool; var mine: Bool }
+        var tabs = [Tab(id: "now", slot: nil, pet: game.pet, shared: game.data.share != nil, mine: game.data.share?.mine ?? true)]
+        tabs += game.others.map { Tab(id: $0.id.uuidString, slot: $0.id, pet: $0.pet, shared: $0.share != nil, mine: $0.share?.mine ?? true) }
+        tabs.sort { ($0.mine ? 0 : 1, $0.pet.laid) < ($1.mine ? 0 : 1, $1.pet.laid) }
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(tabs) { t in
+                    let current = t.slot == nil
+                    Button {
+                        guard let id = t.slot else { return }
+                        Sound.shared.play("select", volume: 0.6)
+                        Haptics.tap(.light)
+                        withAnimation(.snappy(duration: 0.2)) { game.switchPet(to: id) }
+                    } label: {
+                        HStack(spacing: 6) {
+                            PetSprite(species: t.pet.species, stage: t.pet.stage, mood: t.pet.alive ? .idle : .dead, pixel: 1.6)
+                                .frame(width: 26, height: 26)
+                            Text(t.pet.stage == .egg || t.pet.name.isEmpty ? L.t("st.egg") : t.pet.name)
+                                .font(Theme.label(13)).lineLimit(1)
+                            if t.shared && !t.mine {
+                                Image(systemName: "person.2.fill").font(.system(size: 10, weight: .bold))
+                            }
+                            if !current && (!t.pet.calls.isEmpty || !t.pet.alive) {
+                                Circle().fill(Theme.pink).frame(width: 9, height: 9)
+                                    .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 1.5))
+                            }
+                        }
+                        .padding(.horizontal, 10).frame(height: 36)
+                    }
+                    .buttonStyle(ChunkyStyle(fill: current ? Theme.yellow : Theme.white, radius: 10))
+                    .accessibilityLabel(t.pet.name + (current ? ", " + L.t("on_screen") : ""))
+                }
+            }
+            .padding(.horizontal, 1).padding(.bottom, 4)
+        }
+    }
+
+    static func today(_ d: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+        return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
     }
 
     private func iconButton(_ icon: String, _ label: String, action: @escaping () -> Void) -> some View {
@@ -151,7 +203,7 @@ struct HomeView: View {
             }
             HStack(spacing: 10) {
                 action("pill", "medicine", Theme.pink, off) { game.medicine() }
-                action("bang", "scold", Theme.white, off) { game.scold() }
+                action("teach", "teach", game.pet.tantrum ? Theme.lavender : Theme.white, off) { game.scold() }
                 action("steps", "walk", Theme.mint, false) { sheet = .walk }
                 action("coin", "shop", Theme.yellow, false) { sheet = .shop }
             }
@@ -199,7 +251,14 @@ struct HomeView: View {
                 VStack(spacing: tight ? 5 : 7) {
                     bar("clean", p.hygiene, Theme.mint)
                     bar(p.sick ? "health_sick" : "health", p.health, p.sick ? Theme.pink : Color(hex: 0x8FCB6B))
-                    bar("discipline", p.discipline, Theme.ink.opacity(0.55))
+                    Button { aboutDiscipline = true } label: {
+                        HStack(alignment: .bottom, spacing: 4) {
+                            bar("discipline", p.discipline, Color(hex: 0xA38BE6))
+                            Image(systemName: "info.circle.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(L.t("discipline_what"))
                 }
             }
             if p.careMistakes > 0 {

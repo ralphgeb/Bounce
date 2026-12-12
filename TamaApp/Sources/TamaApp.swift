@@ -67,10 +67,13 @@ struct TamaApp: App {
             .alert(L.t("join_title", co.pendingName ?? "Kibi"), isPresented: Binding(
                 get: { co.pending != nil },
                 set: { if !$0 { co.declinePending() } })) {
-                Button(L.t("join_yes")) { Task { await co.acceptPending() } }
+                if game.petCount < Game.maxPets {
+                    Button(L.t("join_tab", co.pendingName ?? "Kibi")) { Task { await co.acceptPending(replace: false) } }
+                }
+                Button(L.t("join_replace", Self.petLabel(game.pet)), role: .destructive) { Task { await co.acceptPending(replace: true) } }
                 Button(L.t("cancel"), role: .cancel) { co.declinePending() }
             } message: {
-                Text(L.t("join_body", co.pendingName ?? "Kibi", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name))
+                Text(L.t(game.petCount < Game.maxPets ? "join_body2" : "join_body_full", co.pendingName ?? "Kibi", Self.petLabel(game.pet)))
             }
             .alert(L.t("cloud_title"), isPresented: Binding(
                 get: { cloud.choice != nil },
@@ -89,10 +92,12 @@ struct TamaApp: App {
                     game.checkWidget()
                     game.tick()
                     co.startPolling()
+                    PlayDates.shared.start()
                     Phone.check()
                     Task { if Steps.allowed || Prefs.shared.stepsAsked { await game.updateSteps() } }
                 case .background:
                     co.stopPolling()
+                    PlayDates.shared.stop()
                     game.tick()
                     game.save()
                     if let raw = try? JSONEncoder().encode(game.data) { cloud.saved(raw, now: true) }
@@ -110,6 +115,7 @@ struct TamaApp: App {
                 Sound.shared.prepare()
                 cloud.start()
                 co.startPolling()
+                PlayDates.shared.start()
                 Phone.start()
             }
         }

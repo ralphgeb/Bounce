@@ -22,8 +22,9 @@ enum Sim {
     }
 
     /// Days it lives if it isn't neglected: 14, plus up to 8 for good care.
-    static func lifespan(mistakes: Int) -> Double {
-        14 + max(0, 8 - Double(mistakes) * 0.6)
+    /// Days a senior lives: fewer care mistakes and more discipline, longer (up to 4 days for manners).
+    static func lifespan(mistakes: Int, discipline: Double = 0) -> Double {
+        14 + max(0, 8 - Double(mistakes) * 0.6) + min(4, max(0, discipline) / 25)
     }
 
     static func bedtime(_ s: Stage) -> Int {
@@ -90,10 +91,11 @@ enum Sim {
         if let next = p.stage.next, now.timeIntervalSince(p.stageStart) >= duration(p.stage) {
             p.stage = next
             p.stageStart = now
-            if next == .senior { p.lifespan = lifespan(mistakes: p.careMistakes) }
+            if next == .senior { p.lifespan = lifespan(mistakes: p.careMistakes, discipline: p.discipline) }
             p.weight = max(p.weight, p.idealWeight - 4)
             if next == .adult {
-                p.form = p.careMistakes <= 2 ? 1 : p.careMistakes >= 8 ? 2 : 0
+                // The star look needs good care and good manners (discipline 50 or more).
+                p.form = p.careMistakes <= 2 && p.discipline >= 50 ? 1 : p.careMistakes >= 8 ? 2 : 0
             }
             ev.append(.evolved(next))
         }
@@ -168,9 +170,9 @@ enum Sim {
             p.health = min(100, p.health + 3 * h)
         }
 
-        // Tantrums: a call for attention it doesn't need. Scold it; the more discipline, the fewer.
+        // Tantrums: a call for attention it doesn't need. Teach calms it; the more discipline, the fewer.
         if !p.asleep && !p.tantrum && p.stage != .baby && p.hunger > 30 && p.happy > 30 {
-            let chance = 0.08 * (1 - p.discipline / 110)       // per hour
+            let chance = 0.12 * (1 - p.discipline / 110)       // per hour
             if random() < chance * h {
                 p.tantrum = true
                 ev.append(.tantrum)
@@ -185,7 +187,7 @@ enum Sim {
                     if now.timeIntervalSince(since) >= 15 * 60 && !p.counted.contains(key) {
                         p.counted.append(key)
                         if need == .tantrum {
-                            p.discipline = max(0, p.discipline - 8)
+                            p.discipline = max(0, p.discipline - 5)
                             p.tantrum = false
                         } else {
                             p.careMistakes += 1

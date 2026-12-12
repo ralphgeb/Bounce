@@ -50,6 +50,10 @@ struct Pet: Codable, Equatable {
     /// The grown-up look, decided by care when it becomes an adult: 1 star (great care), 2 scruffy (neglected).
     var form: Int?
 
+    /// Lessons given today (Teach when it's behaving: three a day), and which game day that is.
+    var lessons: Int?
+    var lessonDay: String?
+
     /// Powers its owner has bought (Item.charms): each halves one need.
     var powers: [String]?
 
@@ -130,4 +134,6 @@ struct Friend: Codable, Identifiable, Equatable {
     var hat: String?
     var visits: Int
     var lastVisit: Date
+    /// Their play-date mailbox, so a visit reaches their phone too.
+    var box: String?
 }

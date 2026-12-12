@@ -13,7 +13,7 @@ struct OverlayView: View {
                 case .hatch: HatchCard(game: game)
                 case .evolve(let from, let to): EvolveCard(game: game, from: from, to: to)
                 case .death(let m): GoodbyeCard(game: game, memory: m)
-                case .visit(let f): VisitCard(game: game, friend: f)
+                case .visit(let f, let came): VisitCard(game: game, friend: f, came: came)
                 case .tutorial: TutorialCard(game: game)
                 }
             }
@@ -199,6 +199,7 @@ struct GoodbyeCard: View {
 struct VisitCard: View {
     @Bindable var game: Game
     let friend: Friend
+    var came = false
     @State private var beat = 0
     private let timer = Timer.publish(every: 0.35, on: .main, in: .common).autoconnect()
 
@@ -220,8 +221,10 @@ struct VisitCard: View {
                 }
             }
             PixelText(L.t("visit"), dot: 3)
-            Text(L.t("visit_line", friend.name, p.name.isEmpty ? L.t("st.egg") : p.name)).font(Theme.label(18)).multilineTextAlignment(.center)
-            BigButton(title: "OK") { game.overlay = nil }
+            Text(L.t(came ? "visit_line" : "visited_line", friend.name, p.name.isEmpty ? L.t("st.egg") : p.name))
+                .font(Theme.label(18)).multilineTextAlignment(.center)
+            Text(L.t("visit_bonus")).font(Theme.body(14)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            BigButton(title: "OK") { game.closeVisit() }
         }
         .padding(20)
         .chunky(Theme.white, radius: 24)

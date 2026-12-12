@@ -33,7 +33,48 @@ enum CareAction: String, Codable, CaseIterable {
     case meal, snack, clean, medicine, pat, light, scold
 }
 
+/// What Teach did.
+enum Lesson: Equatable {
+    case calmed      // it was being naughty: calmed down, discipline +20
+    case learned     // a lesson (sit, wait, say please): discipline +6
+    case enough      // three lessons today already
+    case asleep
+}
+
 extension Pet {
+    static let lessonsPerDay = 3
+    static let calmPoints = 20.0
+    static let lessonPoints = 6.0
+    static let spoilPoints = 5.0
+
+    /// Teach: a naughty pet is calmed down (a lot of discipline); a good one gets a short lesson
+    /// (a little discipline, three a day). Never makes it unhappy.
+    mutating func teach(now: Date) -> Lesson {
+        guard !asleep else { return .asleep }
+        if tantrum {
+            tantrum = false
+            discipline = min(100, discipline + Self.calmPoints)
+            lastTouched = now
+            return .calmed
+        }
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: now)
+        let today = "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+        if lessonDay != today { lessonDay = today; lessons = 0 }
+        guard (lessons ?? 0) < Self.lessonsPerDay else { return .enough }
+        lessons = (lessons ?? 0) + 1
+        discipline = min(100, discipline + Self.lessonPoints)
+        energy = max(0, energy - 3)
+        lastTouched = now
+        return .learned
+    }
+
+    /// A treat during a tantrum stops it, but teaches it that tantrums work.
+    mutating func spoil() {
+        guard tantrum else { return }
+        tantrum = false
+        discipline = max(0, discipline - Self.spoilPoints)
+    }
+
     /// Gives care, the way the app's buttons do. False if there was nothing to do (asleep,
     /// full, already clean, not sick).
     @discardableResult
@@ -46,6 +87,7 @@ extension Pet {
             weight += 1
         case .snack:
             guard !asleep else { return false }
+            spoil()
             happy = min(100, happy + 20)
             hunger = min(100, hunger + 5)
             weight += 2
@@ -69,13 +111,7 @@ extension Pet {
                 asleep = false
             }
         case .scold:
-            guard !asleep else { return false }
-            if tantrum {
-                tantrum = false
-                discipline = min(100, discipline + 25)
-            } else {
-                happy = max(0, happy - 15)
-            }
+            if teach(now: now) == .asleep { return false }
         }
         if a != .light { lastTouched = now }
         return true

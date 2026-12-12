@@ -365,7 +365,7 @@ struct TamaWidgetView: View {
                 VStack(spacing: 4) {
                     bar(t("Clean", "きれい"), p.hygiene, W.mint)
                     bar(p.sick ? t("Health · sick", "けんこう・かぜ") : t("Health", "けんこう"), p.health, p.sick ? W.pink : Color(hex: 0x8FCB6B))
-                    bar(t("Discipline", "しつけ"), p.discipline, W.ink.opacity(0.55))
+                    bar(t("Discipline", "しつけ"), p.discipline, Color(hex: 0xA38BE6))
                 }
             }
             VStack(spacing: 7) {
@@ -563,7 +563,7 @@ struct TamaWidgetView: View {
         if let r = entry.reaction {
             switch r {
             case "meal", "snack": return .eat
-            case "nope", "scold": return .sad
+            case "nope": return .sad
             default: return .happy
             }
         }
@@ -581,6 +581,7 @@ struct TamaWidgetView: View {
         case "medicine": return "pill"
         case "light": return "bulb"
         case "nope": return "bang"
+        case "scold": return "teach"
         default: return nil
         }
     }
@@ -641,7 +642,7 @@ struct TamaWidgetView: View {
         case .medicine: return "pill"
         case .pat: return "heart"
         case .light: return "bulb"
-        case .scold: return "bang"
+        case .scold: return "teach"
         }
     }
 
@@ -653,7 +654,7 @@ struct TamaWidgetView: View {
         case .medicine: return t("Medicine", "くすり")
         case .pat: return t("Pat", "なでる")
         case .light: return t("Light", "でんき")
-        case .scold: return t("Scold", "しかる")
+        case .scold: return t("Teach", "しつけ")
         }
     }
 

@@ -435,9 +435,14 @@ ICONS = {
     "skull": [
         ".kkkkk.", "kwwwwwk", "kwkwkwk", "kwwwwwk", ".kwkwk.", ".kkkkk.",
     ],
+    # A graduation cap, for Teach.
+    "teach": [
+        ".....kk.....", "...kkmmkk...", ".kkmmmmmmkk.", "kmmmmmmmmmmk", ".kkmmmmmmkka", "..kkkkkkkk.a",
+        "..kmmmmmmk.a", "..kmmmmmmk.k", "...kkkkkk...",
+    ],
     # A thermometer, for a pet that has a cold.
     "thermo": [
-        "..kk...", ".kwwk..", ".kwwk..", ".kppk..", ".kppk..", "kppppk.", "kppppk.", ".kkkk..",
+        "..k..", ".kwk.", ".kwk.", ".kwk.", ".kpk.", ".kpk.", "kpppk", "kpppk", ".kkk.",
     ],
     "note": [
         "...kk", "...kk", "...k.", "...k.", ".kkk.", "kkkk.", ".kk..",

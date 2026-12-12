@@ -17,12 +17,12 @@ final class Stats {
     private var widgets = 0
     private var timer: Task<Void, Never>?
 
-    private static var base: String? {
+    static var base: String? {
         guard let s = Bundle.main.object(forInfoDictionaryKey: "TamaStatsURL") as? String,
               s.hasPrefix("https://") else { return nil }
         return s.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
     }
-    private static var appKey: String {
+    static var appKey: String {
         let k = Bundle.main.object(forInfoDictionaryKey: "TamaStatsKey") as? String ?? ""
         return k.hasPrefix("$") ? "" : k
     }
@@ -191,9 +191,12 @@ final class Stats {
             for k in ["stats.device", "stats.pending", "stats.installed", "stats.events"] { d.removeObject(forKey: k) }
             sessionTaps = []
         }
-        guard let base = Self.base, let id = d.string(forKey: "stats.device"),
-              let url = URL(string: base + "/tama/forget"),
-              let raw = try? JSONSerialization.data(withJSONObject: ["device": id]) else { return true }
+        // The play-date mailbox goes too (cards left there for this phone).
+        let box = PlayDates.shared.box
+        PlayDates.shared.reset()
+        guard let base = Self.base, let url = URL(string: base + "/tama/forget"),
+              let raw = try? JSONSerialization.data(withJSONObject: ["device": d.string(forKey: "stats.device") ?? "no-device", "box": box])
+        else { return true }
         var req = URLRequest(url: url, timeoutInterval: 15)
         req.httpMethod = "POST"
         req.httpBody = raw

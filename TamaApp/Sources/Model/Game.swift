@@ -33,7 +33,9 @@ struct SaveData: Codable {
     var playedDay: String?
     /// Looking after a pet together (iCloud), and your own pet waiting aside meanwhile.
     var share: PetShare?
-    var waiting: Pet?
+    var waiting: Pet?            // (older saves: your pet while you looked after a friend's; now a tab)
+    /// Your other pets (tabs): shared pets you joined next to your own. The current one is `pet`.
+    var others: [PetSlot]?
     /// Energy boxes for the arcade (one per game), the days in a row you've opened the app, and
     /// the day the phone last charged the pet.
     var boxes: Int?
@@ -43,6 +45,16 @@ struct SaveData: Codable {
     var reached: [String: Int]?
     /// Steps already turned into coins today, in 5,000-step lots.
     var stepLots: Int?
+}
+
+/// A pet that isn't on screen: its clock is where it was left (it catches up when you switch back),
+/// its iCloud share if it's looked after together, and its story.
+struct PetSlot: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var pet: Pet
+    var stepped: Date
+    var share: PetShare?
+    var journey: [Moment]?
 }
 
 /// One line of a pet's story: "Day 3 · Grew into a teen".
@@ -65,7 +77,8 @@ enum Overlay: Equatable, Identifiable {
     case hatch
     case evolve(from: Stage, to: Stage)
     case death(Memory)
-    case visit(Friend)
+    /// A play date: `came` when the friend scanned your code (they came over), not you theirs.
+    case visit(Friend, came: Bool = false)
     case tutorial
 
     var id: String {
@@ -73,7 +86,7 @@ enum Overlay: Equatable, Identifiable {
         case .hatch: return "hatch"
         case .evolve(_, let to): return "evolve" + to.rawValue
         case .death(let m): return "death" + m.id.uuidString
-        case .visit(let f): return "visit" + f.id
+        case .visit(let f, _): return "visit" + f.id
         case .tutorial: return "tutorial"
         }
     }
@@ -123,6 +136,7 @@ final class Game {
             data = SaveData(pet: Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
         }
         backfillReached()
+        migrateWaiting()
         tick()
         restoreOverlay()
     }
@@ -162,6 +176,19 @@ final class Game {
         }
         if n >= limit { data.stepped = target }
         for p in pending { data.pet.care(p.action, now: min(p.at, target)) }
+        // Your pets in the other tabs live on too (quietly: you hear from the one on screen).
+        if var list = data.others, list.contains(where: { $0.stepped.addingTimeInterval(60) <= target }) {
+            for i in list.indices {
+                var k = 0
+                while list[i].stepped.addingTimeInterval(60) <= target && k < limit {
+                    list[i].stepped = list[i].stepped.addingTimeInterval(60)
+                    _ = Sim.step(&list[i].pet, now: list[i].stepped)
+                    k += 1
+                }
+                if k >= limit { list[i].stepped = target }
+            }
+            data.others = list
+        }
         if !presses.isEmpty {
             for p in presses { Stats.shared.tap("widget:" + p.action.rawValue) }
             CoParent.shared.changed()
@@ -469,6 +496,10 @@ final class Game {
     func feedSnack() {
         Stats.shared.tap("snack")
         guard canAct, awake() else { return }
+        if pet.tantrum {
+            data.pet.spoil()
+            say(L.t("spoiled_toast", Int(Pet.spoilPoints)))
+        }
         data.pet.happy = min(100, pet.happy + 20)
         data.pet.hunger = min(100, pet.hunger + 5)
         data.pet.weight += 2
@@ -488,6 +519,11 @@ final class Game {
         Stats.shared.tap("food:" + item.id)
         guard canAct, awake(), (data.food[item.id] ?? 0) > 0 else { return }
         data.food[item.id, default: 0] -= 1
+        if pet.tantrum && item.hunger < 15 {
+            // A sweet treat during a tantrum: spoiling.
+            data.pet.spoil()
+            say(L.t("spoiled_toast", Int(Pet.spoilPoints)))
+        }
         data.pet.hunger = min(100, pet.hunger + item.hunger)
         data.pet.happy = min(100, pet.happy + item.happy)
         data.pet.health = min(100, pet.health + item.health)
@@ -554,22 +590,30 @@ final class Game {
         save()
     }
 
+    /// Teach (the old Scold button, gentler): calms a naughty pet, or gives a short lesson.
     func scold() {
-        Stats.shared.tap("scold")
+        Stats.shared.tap("teach")
         guard canAct, awake() else { return }
-        if pet.tantrum {
-            data.pet.tantrum = false
-            data.pet.discipline = min(100, pet.discipline + 25)
-            CoParent.shared.changed()
-            react(.idle, nil, "good_tama")
+        switch data.pet.teach(now: simNow) {
+        case .calmed:
+            react(.happy, "star", "teach_calm", seconds: 2.4)
+            say(L.t("teach_calm_toast", Int(Pet.calmPoints)))
             Sound.shared.play("scold")
-        } else {
-            data.pet.happy = max(0, pet.happy - 15)
-            CoParent.shared.changed()
-            react(.sad, nil, "why")
-            Sound.shared.play("nope")
+            log("j.calmed")
+        case .learned:
+            let lessons = [("teach_sit"), ("teach_wait"), ("teach_please"), ("teach_share")]
+            react(.happy, "teach", lessons.randomElement() ?? "teach_sit", seconds: 2)
+            say(L.t("teach_learn_toast", Int(Pet.lessonPoints), Pet.lessonsPerDay - (pet.lessons ?? 0)))
+            Sound.shared.play("select")
+        case .enough:
+            react(.blink, "z", "teach_enough")
+            say(L.t("teach_enough_toast"))
+            Sound.shared.play("nope", volume: 0.6)
+        case .asleep:
+            return
         }
-        Haptics.tap(.heavy)
+        CoParent.shared.changed()
+        Haptics.tap(.medium)
         save()
     }
 
@@ -823,29 +867,43 @@ final class Game {
 
     // MARK: Friends
 
-    /// A short, readable card for this pet: kibi://Uni/unicorn/child (and the hat, if it wears one).
-    /// That's all a friend's Kibi needs to show it visiting; nothing about you.
+    /// A short, readable card for this pet: kibi://Uni/unicorn/child (and the hat, if it wears one),
+    /// with ?b= and this phone's play-date mailbox. That's all a friend's Kibi needs to show it
+    /// visiting and to tell this phone; nothing about you.
     var inviteCode: String {
         let name = pet.name.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "Kibi"
         var parts = [name, pet.species.rawValue, pet.stage.rawValue]
         if let h = pet.hat { parts.append(h.replacingOccurrences(of: "hat_", with: "")) }
-        return parts.joined(separator: "/")
+        var code = parts.joined(separator: "/")
+        if PlayDates.available { code += "?b=" + PlayDates.shared.box }
+        return code
     }
 
     var inviteURL: URL { URL(string: "kibi://\(inviteCode)") ?? URL(string: "kibi://")! }
 
-    /// Reads a friend's card: kibi://Name/animal/stage[/hat], anywhere in a message, or an older
-    /// tama://visit?d= code. Nil if it can't be read.
-    static func readCard(_ text: String) -> (name: String, species: Species, stage: Stage?, hat: String?)? {
+    struct Card { var name: String; var species: Species; var stage: Stage?; var hat: String?; var box: String? }
+
+    /// Reads a friend's card: kibi://Name/animal/stage[/hat][?b=mailbox], anywhere in a message, or
+    /// an older tama://visit?d= code. Nil if it can't be read.
+    static func readCard(_ text: String) -> Card? {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if let r = t.range(of: "kibi://", options: .caseInsensitive) {
             var rest = String(t[r.upperBound...])
             if let end = rest.firstIndex(where: { $0.isWhitespace || $0 == "\"" || $0 == "'" }) { rest = String(rest[..<end]) }
+            var box: String?
+            if let q = rest.firstIndex(of: "?") {
+                let query = rest[rest.index(after: q)...]
+                for pair in query.split(separator: "&") where pair.hasPrefix("b=") {
+                    let b = String(pair.dropFirst(2)).lowercased()
+                    if (8...16).contains(b.count), b.allSatisfy({ $0.isLetter || $0.isNumber }), b.allSatisfy(\.isASCII) { box = b }
+                }
+                rest = String(rest[..<q])
+            }
             let bits = rest.split(separator: "/").map { String($0).removingPercentEncoding ?? String($0) }
             guard bits.count >= 2, !bits[0].isEmpty, let sp = Species(rawValue: bits[1].lowercased()) else { return nil }
             let stage = bits.count > 2 ? Stage(rawValue: bits[2].lowercased()) : nil
             let hat = bits.count > 3 && !bits[3].isEmpty ? "hat_" + bits[3].lowercased() : nil
-            return (bits[0], sp, stage, hat)
+            return Card(name: bits[0], species: sp, stage: stage, hat: hat, box: box)
         }
         var code = t
         if let r = code.range(of: "?d=") { code = String(code[r.upperBound...]) }
@@ -857,18 +915,33 @@ final class Game {
               let name = card["n"] as? String, !name.isEmpty,
               let sp = (card["s"] as? String).flatMap(Species.init(rawValue:)) else { return nil }
         let hat = (card["h"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-        return (name, sp, (card["t"] as? String).flatMap(Stage.init(rawValue:)), hat)
+        return Card(name: name, species: sp, stage: (card["t"] as? String).flatMap(Stage.init(rawValue:)), hat: hat, box: nil)
     }
 
-    /// Opens a friend's card. False if it can't be read.
+    /// Play dates waiting to be shown (several friends can come while one card is up).
+    @ObservationIgnored private var visitQueue: [Overlay] = []
+
+    /// Opens a friend's card (you scanned their code): your pet goes over to play, and their phone
+    /// is told so it shows the play date too. False if it can't be read.
     @discardableResult
     func visit(from text: String) -> Bool {
         Stats.shared.tap("play_date")
         guard let card = Self.readCard(text) else { return false }
-        let name = String(card.name.prefix(24))
-        let sp = card.species
-        let stage = card.stage ?? .child
-        let hat: String? = card.hat.flatMap { h in Item.all.contains(where: { $0.id == h }) ? h : nil }
+        if let b = card.box, b == PlayDates.shared.box { say(L.t("own_code")); return true }
+        meet(name: card.name, species: card.species, stage: card.stage ?? .child, hat: card.hat, box: card.box, came: false)
+        if let b = card.box { PlayDates.shared.send(to: b, pet: pet) }
+        return true
+    }
+
+    /// A friend scanned your code: their pet came over to play.
+    func friendCame(name: String, species: Species, stage: Stage, hat: String?, box: String?) {
+        Stats.shared.tap("play_date_came")
+        meet(name: name, species: species, stage: stage, hat: hat, box: box, came: true)
+    }
+
+    private func meet(name rawName: String, species sp: Species, stage: Stage, hat rawHat: String?, box: String?, came: Bool) {
+        let name = String(rawName.prefix(24))
+        let hat: String? = rawHat.flatMap { h in Item.all.contains(where: { $0.id == h }) ? h : nil }
         let id = name + "·" + sp.rawValue
         var f = data.friends.first(where: { $0.id == id }) ?? Friend(id: id, name: name, species: sp, stage: stage, hat: hat, visits: 0, lastVisit: .distantPast)
         let firstToday = Self.day(f.lastVisit) != Self.day(Date())
@@ -876,6 +949,7 @@ final class Game {
         f.lastVisit = Date()
         f.stage = stage
         f.hat = hat
+        if let box { f.box = box }
         data.friends.removeAll { $0.id == id }
         data.friends.insert(f, at: 0)
         if canAct {
@@ -883,24 +957,50 @@ final class Game {
             touched()
         }
         if firstToday { data.coins += 5 }
-        log("j.visit", name)
-        overlay = .visit(f)
-        Sound.shared.play("win")
+        log(came ? "j.visit" : "j.visited", name)
+        show(.visit(f, came: came))
         save()
-        return true
     }
 
-    // MARK: Looking after one pet together
+    /// Shows a play date now, or after the card that's up.
+    private func show(_ o: Overlay) {
+        if overlay == nil {
+            overlay = o
+            Sound.shared.play("win")
+        } else {
+            visitQueue.append(o)
+        }
+    }
+
+    /// OK on a play date: the next one, if more friends came.
+    func closeVisit() {
+        if visitQueue.isEmpty {
+            overlay = nil
+        } else {
+            overlay = visitQueue.removeFirst()
+            Sound.shared.play("win")
+        }
+    }
+
+    // MARK: Looking after one pet together, and more than one pet
+
+    /// The most pets one phone looks after: your own and up to five shared ones.
+    static let maxPets = 6
+
+    var others: [PetSlot] { data.others ?? [] }
+    var petCount: Int { 1 + others.count }
 
     func setShare(_ s: PetShare?) {
         data.share = s
         save()
     }
 
-    /// Joins a friend's pet: yours waits aside (its clock stops) until you leave.
-    func joinShared(_ p: Pet, simNow: Date, stepped: Date, real: Date, share: PetShare) {
-        if data.share == nil { data.waiting = data.pet }
+    /// Joins a friend's pet. `replace`: it takes the place of the pet on screen (which says goodbye);
+    /// otherwise it gets its own tab next to your pets.
+    func joinShared(_ p: Pet, simNow: Date, stepped: Date, real: Date, share: PetShare, replace: Bool) {
+        if !replace { putAside() }
         data.share = share
+        data.journey = []
         adoptShared(p, simNow: simNow, stepped: stepped, real: real)
         log("j.joined", p.name)
     }
@@ -915,17 +1015,99 @@ final class Game {
         save()
     }
 
-    /// Stops sharing. If you'd joined someone, your own pet comes back, just as you left it.
+    /// Moves the pet on screen into a tab (the next one is about to take its place).
+    private func putAside() {
+        var list = others
+        list.append(PetSlot(pet: data.pet, stepped: data.stepped, share: data.share, journey: data.journey))
+        data.others = list
+    }
+
+    /// Shows another of your pets. The one on screen keeps its place; the one you switch to catches
+    /// up on the time it was away (it got hungry, slept, grew…).
+    func switchPet(to id: UUID) {
+        guard let i = others.firstIndex(where: { $0.id == id }) else { return }
+        CoParent.shared.flush()
+        var list = others
+        let next = list.remove(at: i)
+        list.insert(PetSlot(pet: data.pet, stepped: data.stepped, share: data.share, journey: data.journey), at: i)
+        data.others = list
+        data.pet = next.pet
+        data.stepped = min(next.stepped, data.simNow)
+        data.share = next.share
+        data.journey = next.journey
+        overlay = nil
+        reaction = nil
+        tick()
+        syncPowers()
+        save()
+        restoreOverlay()
+        CoParent.shared.switched()
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: true)
+        Stats.shared.tap("switch_pet")
+    }
+
+    /// Stops sharing. The owner keeps the pet. Whoever joined loses that tab and goes back to
+    /// another pet (or, if it was their only one, a new egg).
     func leaveShared() {
         let wasMine = data.share?.mine ?? true
         data.share = nil
-        if !wasMine, let own = data.waiting {
-            data.pet = own
-            data.stepped = data.simNow
-            data.pet.lastTouched = data.simNow
+        if !wasMine {
+            if let own = data.waiting {
+                // An older save: the pet that waited aside comes back.
+                data.pet = own
+                data.stepped = data.simNow
+                data.pet.lastTouched = data.simNow
+                data.journey = []
+            } else if !others.isEmpty {
+                var list = others
+                let next = list.removeFirst()
+                data.others = list
+                data.pet = next.pet
+                data.stepped = min(next.stepped, data.simNow)
+                data.share = next.share
+                data.journey = next.journey
+                tick()
+                CoParent.shared.switched()
+            } else {
+                data.pet = Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: data.simNow)
+                data.journey = []
+                data.eggsLaid += 1
+            }
+            syncPowers()
+            overlay = nil
+            restoreOverlay()
         }
         data.waiting = nil
         save()
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: true)
+    }
+
+    /// Whether one of your pets (on screen or in a tab) is this shared pet already.
+    func hasShared(record: String) -> Bool {
+        data.share?.record == record || others.contains { $0.share?.record == record }
+    }
+
+    /// A shared pet in a tab, as merged after you'd switched away from it.
+    func updateSlot(record: String, pet p: Pet) {
+        guard var list = data.others, let i = list.firstIndex(where: { $0.share?.record == record }) else { return }
+        list[i].pet = p
+        data.others = list
+        save()
+    }
+
+    /// A tab whose friend stopped sharing (or removed you), found while it wasn't on screen.
+    func dropSlot(_ id: UUID) {
+        data.others = others.filter { $0.id != id }
+        save()
+    }
+
+    /// Older saves kept your own pet in `waiting` while you looked after a friend's: it becomes a tab.
+    private func migrateWaiting() {
+        guard let w = data.waiting else { return }
+        if data.share != nil && !(data.share?.mine ?? true) {
+            data.others = others + [PetSlot(pet: w, stepped: data.simNow, share: nil, journey: nil)]
+        }
+        data.waiting = nil
     }
 
     // MARK: Messages
@@ -1010,7 +1192,14 @@ final class Game {
     /// (the shared pet is stopped, the stats worker deletes this phone's rows, the widget's copy is
     /// wiped), and the app starts again like a fresh install. Purchases stay with Apple.
     func eraseAll() async -> Bool {
+        // Every shared pet stops being shared (yours) or is let go (friends').
         if data.share != nil { await CoParent.shared.leave() }
+        var guardN = 0
+        while let slot = others.first(where: { $0.share != nil }), guardN < Self.maxPets {
+            guardN += 1
+            switchPet(to: slot.id)
+            await CoParent.shared.leave()
+        }
         CloudSave.shared.erase()
         let online = await Stats.shared.forget()
         Shared.eraseAll()

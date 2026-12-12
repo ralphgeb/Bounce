@@ -12,6 +12,9 @@ struct FriendsSheet: View {
     @State private var bad = false
     @State private var shareURL: URL?
     @State private var co = CoParent.shared
+    @State private var myName = ""
+    @State private var confirmStop = false
+    @State private var removing: Member?
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -113,7 +116,7 @@ struct FriendsSheet: View {
     // MARK: Together
 
     @ViewBuilder private var together: some View {
-        Text(L.t("together_line", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name))
+        Text(L.t("together_line2", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name, CoParent.maxFriends))
             .font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.8))
             .fixedSize(horizontal: false, vertical: true)
         if !CoParent.enabled {
@@ -122,56 +125,169 @@ struct FriendsSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
                 .chunky(Theme.lavender, radius: 14)
-        } else if let s = game.data.share {
-            if let url = shareURL ?? s.url.flatMap(URL.init(string:)) {
-                codeCard(text: url.absoluteString, caption: L.t(s.mine ? "together_code" : "together_joined"))
-                ShareLink(item: url, subject: Text("Kibi"), message: Text(L.t("together_text", game.pet.name))) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .bold))
-                        Text(L.t("together_send")).font(Theme.label(16))
-                    }
-                    .frame(maxWidth: .infinity).padding(.vertical, 14)
-                }
-                .buttonStyle(ChunkyStyle(fill: Theme.mint))
-            }
-            HStack(spacing: 8) {
-                Image(systemName: co.problem == nil ? "checkmark.icloud" : "exclamationmark.icloud").font(.system(size: 15, weight: .bold))
-                if let p = co.problem {
-                    Text(p).font(Theme.label(13))
-                } else if let t = co.lastSync {
-                    Text(L.t("synced")).font(Theme.label(13))
-                    Text(t, style: .relative).font(Theme.label(13)).foregroundStyle(Theme.muted)
-                } else {
-                    Text(L.t("syncing")).font(Theme.label(13))
-                }
-                Spacer()
-            }
-            Button {
-                Task { await co.leave() }
-            } label: {
-                Text(L.t(s.mine ? "stop_sharing" : "leave_shared")).font(Theme.label(15)).frame(maxWidth: .infinity).padding(.vertical, 12)
-            }
-            .buttonStyle(ChunkyStyle(fill: Theme.white))
         } else {
-            if game.pet.alive {
-                Button {
-                    Task {
-                        Sound.shared.play("select")
-                        shareURL = await co.startSharing()
+            nameBox
+            if let s = game.data.share {
+                if s.mine { ownerView(s) } else { friendView(s) }
+            } else {
+                if game.pet.alive {
+                    Button {
+                        Task {
+                            Sound.shared.play("select")
+                            shareURL = await co.startSharing()
+                        }
+                    } label: {
+                        HStack(spacing: 10) {
+                            if co.busy { ProgressView().tint(Theme.ink) } else { Image(systemName: "person.2.fill").font(.system(size: 16, weight: .bold)) }
+                            Text(L.t("together_start", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name)).font(Theme.label(16))
+                        }
+                        .frame(maxWidth: .infinity).padding(.vertical, 14)
                     }
-                } label: {
-                    HStack(spacing: 10) {
-                        if co.busy { ProgressView().tint(Theme.ink) } else { Image(systemName: "person.2.fill").font(.system(size: 16, weight: .bold)) }
-                        Text(L.t("together_start", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name)).font(Theme.label(16))
-                    }
-                    .frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .buttonStyle(ChunkyStyle(fill: Theme.mint))
+                    .disabled(co.busy)
                 }
-                .buttonStyle(ChunkyStyle(fill: Theme.mint))
-                .disabled(co.busy)
+                scanButton
+                Text(L.t("together_join_line", Game.maxPets)).font(Theme.body(13)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let p = co.problem { Text(p).font(Theme.body(13)) }
             }
-            scanButton
-            if let p = co.problem { Text(p).font(Theme.body(13)) }
         }
+    }
+
+    /// The name your friends see next to you.
+    private var nameBox: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.t("your_name")).font(Theme.label(14)).foregroundStyle(Theme.muted)
+            TextField(L.t("your_name_hint"), text: $myName)
+                .textInputAutocapitalization(.words)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .font(Theme.body(15))
+                .padding(12)
+                .chunky(Theme.white, radius: 12, shadow: 3)
+                .onSubmit { co.myName = myName }
+                .onChange(of: myName) { _, n in if n.count > 20 { myName = String(n.prefix(20)) } }
+        }
+        .onAppear { myName = co.myName }
+        .onDisappear { if myName != co.myName { co.myName = myName } }
+    }
+
+    /// Your pet, shared: the code to invite more friends, who's looking after it, and removing someone.
+    @ViewBuilder private func ownerView(_ s: PetShare) -> some View {
+        let n = co.friends.count
+        if n < CoParent.maxFriends, let url = shareURL ?? s.url.flatMap(URL.init(string:)) {
+            codeCard(text: url.absoluteString, caption: L.t("together_code2", n, CoParent.maxFriends))
+            ShareLink(item: url, subject: Text("Kibi"), message: Text(L.t("together_text", game.pet.name))) {
+                HStack(spacing: 10) {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .bold))
+                    Text(L.t("together_send")).font(Theme.label(16))
+                }
+                .frame(maxWidth: .infinity).padding(.vertical, 14)
+            }
+            .buttonStyle(ChunkyStyle(fill: Theme.mint))
+        } else if n >= CoParent.maxFriends {
+            Label(L.t("together_full", CoParent.maxFriends), systemImage: "person.3.fill")
+                .font(Theme.label(14)).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14).chunky(Theme.peach, radius: 14)
+        }
+        syncLine
+        memberList(owner: true)
+        Button { confirmStop = true } label: {
+            Text(L.t("stop_sharing")).font(Theme.label(15)).frame(maxWidth: .infinity).padding(.vertical, 12)
+        }
+        .buttonStyle(ChunkyStyle(fill: Theme.white))
+        .confirmationDialog(L.t("stop_sharing_q", game.pet.name), isPresented: $confirmStop, titleVisibility: .visible) {
+            Button(L.t("stop_sharing"), role: .destructive) { Task { await co.leave() } }
+        } message: { Text(L.t("stop_sharing_body")) }
+    }
+
+    /// A friend's pet you're helping with: who owns it and who else helps, and leaving.
+    @ViewBuilder private func friendView(_ s: PetShare) -> some View {
+        Label(L.t("together_joined2", co.owner?.name ?? L.t("owner_anon")), systemImage: "heart.fill")
+            .font(Theme.label(14)).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14).chunky(Theme.lavender, radius: 14)
+        syncLine
+        memberList(owner: false)
+        Button { confirmStop = true } label: {
+            Text(L.t("leave_shared")).font(Theme.label(15)).frame(maxWidth: .infinity).padding(.vertical, 12)
+        }
+        .buttonStyle(ChunkyStyle(fill: Theme.white))
+        .confirmationDialog(L.t("leave_q", game.pet.name), isPresented: $confirmStop, titleVisibility: .visible) {
+            Button(L.t("leave_shared"), role: .destructive) { Task { await co.leave() } }
+        } message: { Text(L.t("leave_body", game.pet.name)) }
+    }
+
+    private var syncLine: some View {
+        HStack(spacing: 8) {
+            Image(systemName: co.problem == nil ? "checkmark.icloud" : "exclamationmark.icloud").font(.system(size: 15, weight: .bold))
+            if let p = co.problem {
+                Text(p).font(Theme.label(13))
+            } else if let t = co.lastSync {
+                Text(L.t("synced")).font(Theme.label(13))
+                Text(t, style: .relative).font(Theme.label(13)).foregroundStyle(Theme.muted)
+            } else {
+                Text(L.t("syncing")).font(Theme.label(13))
+            }
+            Spacer()
+        }
+    }
+
+    /// Everyone looking after the pet: the owner first, then each friend, with when they last
+    /// looked in. The owner can remove a friend.
+    private func memberList(owner: Bool) -> some View {
+        let people = co.members.filter { $0.owner || ($0.gone != true && !co.removed.contains($0.id)) }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(L.t("looking_after")).font(Theme.label(17))
+                Spacer()
+                Text(L.t("friends_count", co.friends.count, CoParent.maxFriends)).font(Theme.label(13)).foregroundStyle(Theme.muted)
+            }
+            .padding(.top, 4)
+            if people.isEmpty {
+                Text(L.t("syncing")).font(Theme.body(13)).foregroundStyle(Theme.muted)
+            }
+            ForEach(people) { m in
+                HStack(spacing: 12) {
+                    Image(systemName: m.owner ? "crown.fill" : "person.fill")
+                        .font(.system(size: 15, weight: .bold))
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(m.owner ? Theme.yellow : Theme.mint))
+                        .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Text(m.name).font(Theme.label(15)).lineLimit(1)
+                            if m.id == co.me { Chip(text: L.t("you"), fill: Theme.peach) }
+                        }
+                        Text(m.owner ? L.t("role_owner") : L.t("last_here", Self.ago(m.changed)))
+                            .font(Theme.body(12)).foregroundStyle(Theme.muted)
+                    }
+                    Spacer(minLength: 4)
+                    if owner && !m.owner {
+                        Button { removing = m } label: {
+                            Text(L.t("remove")).font(Theme.label(13)).padding(.horizontal, 12).padding(.vertical, 8)
+                        }
+                        .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 10))
+                    }
+                }
+                .padding(10)
+                .chunky(Theme.white, radius: 14, shadow: 3)
+            }
+        }
+        .confirmationDialog(L.t("remove_q", removing?.name ?? ""), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                            titleVisibility: .visible) {
+            Button(L.t("remove"), role: .destructive) {
+                if let m = removing { Task { await co.remove(m) } }
+                removing = nil
+            }
+        } message: { Text(L.t("remove_body", removing?.name ?? "", game.pet.name)) }
+    }
+
+    static func ago(_ d: Date) -> String {
+        let s = max(0, Date().timeIntervalSince(d))
+        if s < 120 { return L.t("ago_now") }
+        if s < 3600 { return L.t("ago_min", Int(s / 60)) }
+        if s < 86400 { return L.t("ago_h", Int(s / 3600)) }
+        return L.t("ago_d", Int(s / 86400))
     }
 
     // MARK: Pieces
