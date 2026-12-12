@@ -37,12 +37,24 @@ At most every 10 minutes while open, and when it goes to the background:
 
 People can turn it off in Settings › Share anonymous stats.
 
+## Play dates
+
+The same worker also passes play dates between phones, so both phones see one:
+- `POST /tama/playdate` `{to, card}`: the phone that scanned a friend's code leaves its pet's card
+  (name, animal, stage, hat, and its own mailbox code) in the friend's mailbox (`to`, a random code
+  in their QR code). At most 30 cards wait per mailbox; anything older than two weeks is deleted.
+- `POST /tama/playdate/inbox` `{box}`: a phone picks up its cards; they're deleted as they go.
+
+Play dates need the updated worker (build 111 and later): until it's deployed, only the phone that
+scans sees the play date, as before.
+
 ## Costs
 
 The free Cloudflare plan (100,000 requests and 5 GB of D1 a day) is far more than this needs.
 
 ## Updating the worker
 
-When `worker.js` changes (for example taps per day and each phone's last visit, added in build 108),
+When `worker.js` changes (for example taps per day and each phone's last visit, added in build 108,
+and play dates, added in build 111),
 open the worker on Cloudflare › **Edit code**, replace everything with the new `worker.js`, and
 Deploy. The new tables and columns create themselves on the next request; nothing is lost.
