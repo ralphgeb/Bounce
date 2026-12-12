@@ -252,7 +252,8 @@ extension EnvironmentValues {
 
 enum Layout {
     /// Screenshots: the sideways layout on an upright simulator (debug builds only).
-    static var forced = false
+    /// Read from the launch arguments, so it holds from the very first layout.
+    static var forced = UserDefaults.standard.string(forKey: "demo")?.hasPrefix("split") ?? false
 
     /// Wide enough, and sideways: the pet on the left, everything else on the right.
     static func split(_ size: CGSize) -> Bool { (forced && size.width >= 700) || (size.width >= 760 && size.width > size.height * 1.05) }
