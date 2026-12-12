@@ -367,6 +367,11 @@ final class CoParent {
                 startPolling()
                 return
             }
+            if let me, !members.contains(where: { $0.id == me }) {
+                // Shared before names were kept: add our own line.
+                members.append(Member(id: me, name: shownName, owner: s.mine, joined: s.since, changed: Date()))
+                changed()
+            }
             if let seen = lastSeen, updated <= seen { return }
             // Someone else changed it. Keep anything done here since we last looked, on top.
             let merged = base.map { Self.merge(base: $0, local: game.pet, remote: snap.pet) } ?? snap.pet
