@@ -23,7 +23,7 @@ enum L {
         "gen": ("GEN.%d", "%dだいめ"), "day": ("DAY %d", "%dにちめ"),
         "days": ("%d days", "%d日"), "day1": ("1 day", "1日"), "hours": ("%d hours", "%d時間"),
         "care": ("Care", "おせわ"), "hunger": ("Hunger", "おなか"), "happy": ("Happy", "ごきげん"),
-        "energy": ("Energy", "げんき"), "clean": ("Clean", "きれい"), "health": ("Health", "けんこう"),
+        "energy": ("Energy", "げんき"), "clean": ("Clean", "きれい"), "health": ("Health", "けんこう"), "health_sick": ("Health · sick", "けんこう・かぜ"),
         "discipline": ("Discipline", "しつけ"), "weight": ("Weight", "たいじゅう"), "mistakes": ("Care mistakes", "おせわミス"),
         "age": ("Days alive", "いきた日"), "steps": ("Steps today", "きょうの歩数"), "coins": ("Coins", "コイン"),
 

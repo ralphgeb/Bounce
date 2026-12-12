@@ -2,7 +2,7 @@
 
 Every pet is a simple animal head, as on the old toys: cat, rabbit, dog, bear, chick, and the secret
 unicorn. Each grows through five stages (baby, child, teen, adult, senior) and has expressions:
-idle, blink, happy, sad, sleep, eat, sick. Sprites are 16 x 16 cells; each character is a colour:
+idle, blink, happy, sad, sleep, eat, sick, dead. Sprites are 16 x 16 cells; each character is a colour:
 
   .  clear          k  outline (dark ink)    w  white / eye shine
   b  body           s  body shade            p  pink (blush, inner ears)
@@ -20,7 +20,7 @@ N = 16
 
 SPECIES = ["cat", "rabbit", "dog", "bear", "chick", "fox", "penguin", "unicorn"]
 STAGES = ["baby", "child", "teen", "adult", "senior"]
-MOODS = ["idle", "blink", "happy", "sad", "sleep", "eat", "sick"]
+MOODS = ["idle", "blink", "happy", "sad", "sleep", "eat", "sick", "dead"]
 
 # Head silhouettes: the width of each row, top to bottom (rounded, a little flat at the bottom).
 PROFILE = {
@@ -156,15 +156,21 @@ def face(g, sp, stage, mood, x0, y0, w, h):
             put(g, x, ey + 1, "k"); put(g, x + (1 if left else -1), ey + 1, "k")
         elif mood == "happy":
             put(g, x, ey, "k"); put(g, x - 1, ey + 1, "k"); put(g, x + 1, ey + 1, "k")
-        elif mood == "sick":
+        elif mood == "dead":
             put(g, x - 1, ey, "k"); put(g, x + 1, ey, "k"); put(g, x, ey + 1, "k")
             put(g, x - 1, ey + 2, "k"); put(g, x + 1, ey + 2, "k")
+        elif mood == "sick":
+            # tired, droopy eyes with grey bags under them: unwell, not gone
+            put(g, x, ey + 1, "k"); put(g, x + (1 if left else -1), ey + 1, "k")
+            for gx in (x, x + (1 if left else -1)):
+                if g[ey + 2][gx] in "bs":
+                    g[ey + 2][gx] = "g"
         else:
             put(g, x, ey, "k"); put(g, x, ey + 1, "k")
 
     eye(lx, True); eye(rx, False)
     by = ey + 2
-    if mood != "sick":
+    if mood not in ("sick", "dead"):
         for x in (lx - 1, lx, rx, rx + 1):
             if g[by][x] in "bs" or (sp == "penguin" and g[by][x] == "w"):
                 g[by][x] = "p"
@@ -190,8 +196,16 @@ def face(g, sp, stage, mood, x0, y0, w, h):
         put(g, mx - 1, my, "k"); put(g, mx, my + 1, "k"); put(g, mx + 1, my + 1, "k"); put(g, mx + 2, my, "k")
     elif mood == "sleep":
         put(g, mx, my, "k")
-    elif mood == "sick":
+    elif mood == "dead":
         put(g, mx, my, "k"); put(g, mx + 1, my + 1, "k"); put(g, mx - 1, my + 1, "k")
+    elif mood == "sick":
+        # a wobbly mouth, and a cold sweat drop by the right eye
+        put(g, mx - 1, my + 1, "k"); put(g, mx, my, "k"); put(g, mx + 1, my + 1, "k"); put(g, mx + 2, my, "k")
+        dx = min(N - 2, x0 + w + 2)
+        put(g, dx, ey - 2, "k")
+        put(g, dx - 1, ey - 1, "k"); put(g, dx, ey - 1, "w"); put(g, dx + 1, ey - 1, "k")
+        put(g, dx - 1, ey, "k"); put(g, dx, ey, "w"); put(g, dx + 1, ey, "k")
+        put(g, dx, ey + 1, "k")
     else:
         put(g, mx, my, "k"); put(g, mx + 1, my, "k")
 
@@ -420,6 +434,10 @@ ICONS = {
     ],
     "skull": [
         ".kkkkk.", "kwwwwwk", "kwkwkwk", "kwwwwwk", ".kwkwk.", ".kkkkk.",
+    ],
+    # A thermometer, for a pet that has a cold.
+    "thermo": [
+        "..kk...", ".kwwk..", ".kwwk..", ".kppk..", ".kppk..", "kppppk.", "kppppk.", ".kkkk..",
     ],
     "note": [
         "...kk", "...kk", "...k.", "...k.", ".kkk.", "kkkk.", ".kk..",

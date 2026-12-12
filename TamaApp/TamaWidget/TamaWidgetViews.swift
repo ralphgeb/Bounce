@@ -345,7 +345,7 @@ struct TamaWidgetView: View {
                 header(p, compact: false)
                 bar(t("Hunger", "おなか"), p.hunger, W.yellow)
                 bar(t("Happy", "ごきげん"), p.happy, W.pink)
-                bar(t("Health", "けんこう"), p.health, Color(hex: 0x8FCB6B))
+                bar(p.sick ? t("Health · sick", "けんこう・かぜ") : t("Health", "けんこう"), p.health, p.sick ? W.pink : Color(hex: 0x8FCB6B))
                 Spacer(minLength: 0)
                 buttons(p, count: 4, labels: false)
             }
@@ -364,7 +364,7 @@ struct TamaWidgetView: View {
                 }
                 VStack(spacing: 4) {
                     bar(t("Clean", "きれい"), p.hygiene, W.mint)
-                    bar(t("Health", "けんこう"), p.health, Color(hex: 0x8FCB6B))
+                    bar(p.sick ? t("Health · sick", "けんこう・かぜ") : t("Health", "けんこう"), p.health, p.sick ? W.pink : Color(hex: 0x8FCB6B))
                     bar(t("Discipline", "しつけ"), p.discipline, W.ink.opacity(0.55))
                 }
             }
@@ -557,7 +557,7 @@ struct TamaWidgetView: View {
     }
 
     private func mood(_ p: Pet) -> Mood {
-        if !p.alive { return .sick }
+        if !p.alive { return .dead }
         // Asleep stays asleep, whatever was just pressed (as in the app).
         if p.asleep { return .sleep }
         if let r = entry.reaction {
@@ -588,7 +588,7 @@ struct TamaWidgetView: View {
     private func need(_ p: Pet) -> String? {
         if !p.alive { return "ghost" }
         if p.stage == .egg { return nil }
-        if p.sick { return "skull" }
+        if p.sick { return "thermo" }
         if p.asleep && !p.lightsOff && isNight { return "bulb" }
         if p.isHungry { return "onigiri" }
         if p.poops > 0 { return "poop" }

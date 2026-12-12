@@ -41,7 +41,7 @@ enum Stage: String, Codable, CaseIterable, Identifiable {
 
 /// Faces a pet can make.
 enum Mood: String, CaseIterable {
-    case idle, blink, happy, sad, sleep, eat, sick
+    case idle, blink, happy, sad, sleep, eat, sick, dead
 }
 
 /// Draws pixel art from rows of colour letters: crisp squares, no smoothing.

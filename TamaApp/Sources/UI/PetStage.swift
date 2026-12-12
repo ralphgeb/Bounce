@@ -104,7 +104,7 @@ struct PetStage: View {
     private var mood: Mood {
         let p = game.pet
         if let r = game.reaction, r.until > Date() { return r.mood }
-        if !p.alive { return .sick }
+        if !p.alive { return .dead }
         if p.asleep { return .sleep }
         if p.sick { return .sick }
         if p.isHungry || p.isBored || p.isWeak || p.tantrum || p.isLonely(game.simNow) { return .sad }
@@ -194,7 +194,7 @@ struct PetStage: View {
         case .hungry: return "onigiri"
         case .bored: return "heart_empty"
         case .dirty: return "poop"
-        case .sick: return "skull"
+        case .sick: return "thermo"
         case .sleepyLight: return "bulb"
         case .tantrum: return "tantrum"
         }

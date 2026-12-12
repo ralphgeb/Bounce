@@ -150,6 +150,7 @@ enum Sim {
             if random() < risk * h {
                 p.sick = true
                 p.doses = random() < 0.5 ? 1 : 2
+                p.health = max(1, p.health - 10)       // a cold shows on the health bar straight away
                 ev.append(.gotSick)
             }
         }

@@ -198,7 +198,7 @@ struct HomeView: View {
                 }
                 VStack(spacing: tight ? 5 : 7) {
                     bar("clean", p.hygiene, Theme.mint)
-                    bar("health", p.health, Color(hex: 0x8FCB6B))
+                    bar(p.sick ? "health_sick" : "health", p.health, p.sick ? Theme.pink : Color(hex: 0x8FCB6B))
                     bar("discipline", p.discipline, Theme.ink.opacity(0.55))
                 }
             }

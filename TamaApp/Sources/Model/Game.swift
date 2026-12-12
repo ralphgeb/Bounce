@@ -475,6 +475,7 @@ final class Game {
         if pet.weight > pet.idealWeight + 15 && !pet.sick && Double.random(in: 0..<1) < 0.25 {
             data.pet.sick = true
             data.pet.doses = 1
+            data.pet.health = max(1, pet.health - 10)
         }
         touched()
         react(.eat, "cake", "yum")
