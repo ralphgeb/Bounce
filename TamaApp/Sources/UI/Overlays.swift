@@ -25,7 +25,7 @@ struct OverlayView: View {
 }
 
 /// A sky window for the big moments.
-private struct SkyWindow<Content: View>: View {
+struct SkyWindow<Content: View>: View {
     var night = false
     @ViewBuilder var content: Content
 
@@ -55,7 +55,7 @@ private struct Sparkles: View {
     }
 }
 
-private struct BigButton: View {
+struct BigButton: View {
     let title: String
     var fill: Color = Theme.yellow
     let run: () -> Void

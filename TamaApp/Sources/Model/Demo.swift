@@ -14,6 +14,7 @@ extension Game {
             return
         }
         Prefs.shared.tutorialSeen = true
+        Prefs.shared.onboarded = !scene.hasPrefix("onboarding")
         if scene == "ja" { Prefs.shared.language = .ja } else { Prefs.shared.language = .en }
         let cal = Calendar.current
         let day = cal.startOfDay(for: Date())

@@ -15,9 +15,14 @@ struct HomeView: View {
     @State private var heldKey: String?
     @AppStorage("teach.explained") private var teachExplained = false
 
+    @Environment(\.screenInsets) private var screenInsets
+    @State private var drag: CGFloat = 0
+    @State private var swipedForward = true
+
     var body: some View {
         GeometryReader { geo in
-            if Layout.split(geo.size) {
+            if Layout.split(CGSize(width: geo.size.width - screenInsets.leading - screenInsets.trailing,
+                                   height: geo.size.height - screenInsets.top - screenInsets.bottom)) {
                 split(geo.size)
             } else {
                 let width = min(geo.size.width - 32, 520)   // the margins every row lines up with
@@ -68,7 +73,12 @@ struct HomeView: View {
     /// half has everything else. Feed, Play, the shop and the rest open in the right half too (a
     /// game is played there), and the left half then shows the pet as a quiet emblem.
     private func split(_ size: CGSize) -> some View {
-        let half = (size.width - 16 * 3) / 2
+        // Edge to edge: an even gap from the glass, so each pane's corners follow the screen's.
+        let gap = Layout.gap
+        let pad = EdgeInsets(top: max(gap, screenInsets.top + 2), leading: max(gap, screenInsets.leading),
+                             bottom: gap, trailing: max(gap, screenInsets.trailing))
+        let r = Layout.paneRadius
+        let half = (size.width - pad.leading - pad.trailing - 16) / 2
         let tight = size.height < 640
         return HStack(alignment: .top, spacing: 16) {
             VStack(spacing: 12) {
@@ -76,7 +86,7 @@ struct HomeView: View {
                 if let s = sheet {
                     emblem(open: s)
                 } else {
-                    screen(width: half).frame(maxHeight: .infinity)
+                    screen(width: half, radius: r).frame(maxHeight: .infinity)
                 }
             }
             .frame(width: half)
@@ -88,8 +98,8 @@ struct HomeView: View {
                         .environment(\.inPane, true)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(Theme.paper)
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
+                        .clipShape(RoundedRectangle(cornerRadius: r, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: r, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
                         .id(s)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 } else {
@@ -105,9 +115,7 @@ struct HomeView: View {
             .frame(width: half)
             .frame(maxHeight: .infinity)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 6)
-        .padding(.bottom, 8)
+        .padding(pad)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.snappy(duration: 0.25), value: sheet)
     }
@@ -139,8 +147,8 @@ struct HomeView: View {
                 }
                 .frame(width: g.size.width, height: g.size.height)
             }
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.sky.opacity(0.55)))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.ink.opacity(0.15), lineWidth: 2))
+            .background(RoundedRectangle(cornerRadius: Layout.paneRadius, style: .continuous).fill(Theme.sky.opacity(0.55)))
+            .overlay(RoundedRectangle(cornerRadius: Layout.paneRadius, style: .continuous).strokeBorder(Theme.ink.opacity(0.15), lineWidth: 2))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L.t("pane_back"))
@@ -187,14 +195,12 @@ struct HomeView: View {
     /// Your pets, when there's more than one (a friend's pet you joined gets its own tab). A dot
     /// means that pet is calling for you.
     private var petTabs: some View {
-        struct Tab: Identifiable { var id: String; var slot: UUID?; var pet: Pet; var shared: Bool; var mine: Bool }
-        var tabs = [Tab(id: "now", slot: nil, pet: game.pet, shared: game.data.share != nil, mine: game.data.share?.mine ?? true)]
-        tabs += game.others.map { Tab(id: $0.id.uuidString, slot: $0.id, pet: $0.pet, shared: $0.share != nil, mine: $0.share?.mine ?? true) }
-        tabs.sort { ($0.mine ? 0 : 1, $0.pet.laid) < ($1.mine ? 0 : 1, $1.pet.laid) }
+        let tabs = game.pages
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(tabs) { t in
                     let current = t.slot == nil
+                    let shared = t.share != nil, mine = t.share?.mine ?? true
                     Button {
                         guard let id = t.slot else { return }
                         Sound.shared.play("select", volume: 0.6)
@@ -206,7 +212,7 @@ struct HomeView: View {
                                 .frame(width: 26, height: 26)
                             Text(t.pet.stage == .egg || t.pet.name.isEmpty ? L.t("st.egg") : t.pet.name)
                                 .font(Theme.label(13)).lineLimit(1)
-                            if t.shared && !t.mine {
+                            if shared && !mine {
                                 Image(systemName: "person.2.fill").font(.system(size: 10, weight: .bold))
                             }
                             if !current && (!t.pet.calls.isEmpty || !t.pet.alive) {
@@ -241,7 +247,7 @@ struct HomeView: View {
 
     /// The pet's window. It takes whatever height is left, and the pixel size follows
     /// both the width and that height, so the whole home fits one screen.
-    private func screen(width: CGFloat) -> some View {
+    private func screen(width: CGFloat, radius: CGFloat = 20) -> some View {
         let p = game.pet
         let byWidth = max(5, ((width - 28) * 0.43 / 14).rounded(.down))
         return VStack(alignment: .leading, spacing: 10) {
@@ -275,7 +281,57 @@ struct HomeView: View {
             .foregroundStyle(Theme.ink)
         }
         .padding(12)
-        .chunky(Theme.white, radius: 20)
+        .overlay(alignment: .bottom) { pageDots }
+        .chunky(Theme.white, radius: radius)
+        .offset(x: drag)
+        .contentShape(Rectangle())
+        .gesture(swipe, including: game.petCount > 1 ? .all : .subviews)
+        .id(game.data.pet.laid)
+        .transition(.asymmetric(insertion: .move(edge: swipedForward ? .trailing : .leading).combined(with: .opacity),
+                                removal: .opacity))
+    }
+
+    /// Swipe left or right on the pet for your other pets (a friend's shared pet has its own page).
+    private var swipe: some Gesture {
+        DragGesture(minimumDistance: 24)
+            .onChanged { v in
+                guard abs(v.translation.width) > abs(v.translation.height) else { return }
+                drag = v.translation.width * 0.35
+            }
+            .onEnded { v in
+                let dx = v.translation.width
+                let step = dx < 0 ? 1 : -1
+                if abs(dx) > 70 && abs(dx) > abs(v.translation.height) {
+                    swipedForward = step > 0
+                    var moved = false
+                    withAnimation(.snappy(duration: 0.28)) {
+                        moved = game.swipePet(step)
+                        drag = 0
+                    }
+                    if moved {
+                        Sound.shared.play("select", volume: 0.6)
+                        Haptics.tap(.light)
+                    } else {
+                        Haptics.tap(.rigid)
+                    }
+                } else {
+                    withAnimation(.snappy(duration: 0.2)) { drag = 0 }
+                }
+            }
+    }
+
+    /// Little dots under the pet when there's more than one: which page you're on.
+    @ViewBuilder private var pageDots: some View {
+        let list = game.pages
+        if list.count > 1 {
+            HStack(spacing: 5) {
+                ForEach(list) { p in
+                    Circle().fill(p.slot == nil ? Theme.ink : Theme.ink.opacity(0.2)).frame(width: 6, height: 6)
+                }
+            }
+            .padding(.bottom, 4)
+            .accessibilityHidden(true)
+        }
     }
 
     private var statusColor: Color {
@@ -416,9 +472,11 @@ struct HomeView: View {
             Text(t)
                 .font(Theme.label(14))
                 .foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .chunky(Theme.yellow, radius: 12, shadow: 3)
-                .padding(.top, 6)
+                .padding(.horizontal, 24)
+                .padding(.top, 6 + screenInsets.top)
                 .transition(.move(edge: .top).combined(with: .opacity))
         }
     }

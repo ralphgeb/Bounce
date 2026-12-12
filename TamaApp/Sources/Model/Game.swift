@@ -172,6 +172,8 @@ final class Game {
         data.lastReal = real
         let target = data.simNow.addingTimeInterval(dt * data.speed)
         data.simNow = target
+        // A clock that ran ahead (a synced or shared save) would stop the rules: bring it back.
+        if data.stepped > target { data.stepped = target }
         // Catch up a minute at a time; a month at most (it's long over by then anyway).
         let limit = 30 * 24 * 60
         var n = 0
@@ -190,8 +192,9 @@ final class Game {
         if n >= limit { data.stepped = target }
         for p in pending { data.pet.care(p.action, now: min(p.at, target)) }
         // Your pets in the other tabs live on too (quietly: you hear from the one on screen).
-        if var list = data.others, list.contains(where: { $0.stepped.addingTimeInterval(60) <= target }) {
+        if var list = data.others, list.contains(where: { $0.stepped.addingTimeInterval(60) <= target || $0.stepped > target }) {
             for i in list.indices {
+                if list[i].stepped > target { list[i].stepped = target }
                 var k = 0
                 while list[i].stepped.addingTimeInterval(60) <= target && k < limit {
                     list[i].stepped = list[i].stepped.addingTimeInterval(60)
@@ -474,6 +477,7 @@ final class Game {
 
     private func touched() {
         data.pet.lastTouched = data.simNow
+        Sim.settle(&data.pet, now: data.simNow)
         CoParent.shared.changed()
     }
 
@@ -596,6 +600,7 @@ final class Game {
         } else if !pet.lightsOff && pet.asleep && !Sim.isNight(pet.stage, data.simNow) && pet.energy > 70 {
             data.pet.asleep = false
         }
+        Sim.settle(&data.pet, now: data.simNow)
         CoParent.shared.changed()
         Sound.shared.play("light", volume: 0.7)
         Haptics.tap(.rigid)
@@ -1003,6 +1008,31 @@ final class Game {
     var others: [PetSlot] { data.others ?? [] }
     var petCount: Int { 1 + others.count }
 
+    /// One of your pets, in the steady order the tabs and swiping use.
+    struct Page: Identifiable { var id: String; var slot: UUID?; var pet: Pet; var share: PetShare? }
+
+    /// Your pets, yours first and then friends' (oldest first); `slot` is nil for the one on screen.
+    var pages: [Page] {
+        var all = [Page(id: "now", slot: nil, pet: data.pet, share: data.share)]
+        all += others.map { Page(id: $0.id.uuidString, slot: $0.id, pet: $0.pet, share: $0.share) }
+        return all.sorted { a, b in
+            let ma = (a.share?.mine ?? true) ? 0 : 1, mb = (b.share?.mine ?? true) ? 0 : 1
+            return ma != mb ? ma < mb : a.pet.laid < b.pet.laid
+        }
+    }
+
+    /// Swiping on the pet: the next (1) or previous (-1) pet. False at the end of the row.
+    @discardableResult
+    func swipePet(_ step: Int) -> Bool {
+        let list = pages
+        guard let i = list.firstIndex(where: { $0.slot == nil }) else { return false }
+        let j = i + step
+        guard list.indices.contains(j), let id = list[j].slot else { return false }
+        Stats.shared.tap("swipe_pet")
+        switchPet(to: id)
+        return true
+    }
+
     func setShare(_ s: PetShare?) {
         data.share = s
         save()
@@ -1129,7 +1159,8 @@ final class Game {
         toast = text
         toastTask?.cancel()
         toastTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.8))
+            // Long enough to read: a longer message (an iCloud problem) stays longer.
+            try? await Task.sleep(for: .seconds(max(1.8, Double(text.count) * 0.06)))
             if !Task.isCancelled { self.toast = nil }
         }
     }

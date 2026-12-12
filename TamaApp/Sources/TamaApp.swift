@@ -36,6 +36,7 @@ struct TamaApp: App {
     @State private var game = Game.shared
     @State private var co = CoParent.shared
     @State private var cloud = CloudSave.shared
+    @State private var prefs = Prefs.shared
     @Environment(\.scenePhase) private var phase
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -53,6 +54,12 @@ struct TamaApp: App {
                 #endif
             }
             .appColumn()
+            .overlay {
+                if !prefs.onboarded {
+                    Onboarding(game: game) { withAnimation(.easeOut(duration: 0.3)) { prefs.onboarded = true } }
+                        .transition(.opacity)
+                }
+            }
             .animation(.easeOut(duration: 0.2), value: game.overlay)
             .animation(.spring(response: 0.3, dampingFraction: 0.8), value: game.toast)
             .preferredColorScheme(.light)
@@ -68,9 +75,9 @@ struct TamaApp: App {
                 get: { co.pending != nil },
                 set: { if !$0 { co.declinePending() } })) {
                 if game.petCount < Game.maxPets {
-                    Button(L.t("join_tab", co.pendingName ?? "Kibi")) { Task { await co.acceptPending(replace: false) } }
+                    Button(L.t("join_tab", co.pendingName ?? "Kibi")) { co.acceptPending(replace: false) }
                 }
-                Button(L.t("join_replace", Self.petLabel(game.pet)), role: .destructive) { Task { await co.acceptPending(replace: true) } }
+                Button(L.t("join_replace", Self.petLabel(game.pet)), role: .destructive) { co.acceptPending(replace: true) }
                 Button(L.t("cancel"), role: .cancel) { co.declinePending() }
             } message: {
                 Text(L.t(game.petCount < Game.maxPets ? "join_body2" : "join_body_full", co.pendingName ?? "Kibi", Self.petLabel(game.pet)))

@@ -182,28 +182,36 @@ struct AppColumn: ViewModifier {
     static let portraitWidth: CGFloat = 600
     static let maxHeight: CGFloat = 960
     static let minHeight: CGFloat = 640
+    @Environment(\.inPane) private var inPane
 
     func body(content: Content) -> some View {
-        GeometryReader { geo in
-            let wide = geo.size.width > 600
-            let split = Layout.split(geo.size)
+        GeometryReader { full in
+            // Measured edge to edge, so the two panes can sit an even gap from the glass.
+            let safe = inPane ? full.safeAreaInsets : Layout.insets(full.safeAreaInsets)
+            let inner = CGSize(width: max(0, full.size.width - safe.leading - safe.trailing),
+                               height: max(0, full.size.height - safe.top - safe.bottom))
+            let wide = inner.width > 600
+            let split = Layout.split(inner)
             // Sideways and wide (a foldable opened, an iPad): the whole screen, in two panes.
             // Otherwise a phone-shaped column, a little wider on a big portrait screen.
-            let w = split ? geo.size.width : wide ? min(geo.size.width - 48, Self.portraitWidth) : geo.size.width
-            let h = split ? (Layout.forced ? min(geo.size.height, geo.size.width * 0.7) : geo.size.height)
-                : wide ? min(geo.size.height - 24, Self.maxHeight) : geo.size.height
-            if h < Self.minHeight && !split {
-                ScrollView(showsIndicators: false) {
-                    content
-                        .frame(width: w, height: Self.minHeight)
-                        .frame(maxWidth: .infinity)
-                }
-            } else {
+            let w = split ? full.size.width : wide ? min(inner.width - 48, Self.portraitWidth) : inner.width
+            let h = split ? (Layout.forced ? min(full.size.height, full.size.width * 0.7) : full.size.height)
+                : wide ? min(inner.height - 24, Self.maxHeight) : inner.height
+            let scroll = h < Self.minHeight && !split
+            // One view tree whatever the size: switching trees (the keyboard shrinking the screen
+            // used to do it) rebuilt the home screen and closed the sheet that was open.
+            ScrollView(showsIndicators: false) {
                 content
-                    .frame(width: w, height: h)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .environment(\.screenInsets, split ? safe : EdgeInsets())
+                    .frame(width: w, height: scroll ? Self.minHeight : h)
+                    .frame(maxWidth: .infinity, minHeight: split ? full.size.height : inner.height)
             }
+            .scrollDisabled(!scroll)
+            .scrollBounceBehavior(.basedOnSize)
+            .padding(split ? EdgeInsets() : safe)
         }
+        .ignoresSafeArea(.container)
+        .ignoresSafeArea(.keyboard)
         .background {
             ZStack {
                 Theme.paper
@@ -222,6 +230,7 @@ extension View {
 
 private struct PaneCloseKey: EnvironmentKey { static let defaultValue: (() -> Void)? = nil }
 private struct InPaneKey: EnvironmentKey { static let defaultValue = false }
+private struct ScreenInsetsKey: EnvironmentKey { static let defaultValue = EdgeInsets() }
 
 extension EnvironmentValues {
     /// Set when a screen is shown in the right-hand pane instead of a sheet: how to close it.
@@ -234,6 +243,11 @@ extension EnvironmentValues {
         get { self[InPaneKey.self] }
         set { self[InPaneKey.self] = newValue }
     }
+    /// The two-pane layout runs edge to edge: the status bar, camera and home bar it must clear.
+    var screenInsets: EdgeInsets {
+        get { self[ScreenInsetsKey.self] }
+        set { self[ScreenInsetsKey.self] = newValue }
+    }
 }
 
 enum Layout {
@@ -242,4 +256,26 @@ enum Layout {
 
     /// Wide enough, and sideways: the pet on the left, everything else on the right.
     static func split(_ size: CGSize) -> Bool { (forced && size.width >= 700) || (size.width >= 760 && size.width > size.height * 1.05) }
+
+    /// The gap between the panes and the edge of the glass.
+    static let gap: CGFloat = 14
+
+    /// The rounding of the screen itself (0 when iOS doesn't say).
+    static let screenCorner: CGFloat = {
+        let key = ["_display", "Corner", "Radius"].joined()
+        guard UIScreen.main.responds(to: NSSelectorFromString(key)) else { return 0 }
+        return (UIScreen.main.value(forKey: key) as? CGFloat) ?? 0
+    }()
+
+    /// A pane's corners: the screen's own curve, less the gap, so the two run side by side
+    /// (the way an iPhone's sheets follow its corners).
+    static var paneRadius: CGFloat { screenCorner > 0 ? max(18, screenCorner - gap) : 26 }
+
+    /// The safe area as the geometry gave it, or from the window when it came back empty.
+    static func insets(_ e: EdgeInsets) -> EdgeInsets {
+        if e.top + e.bottom + e.leading + e.trailing > 0 { return e }
+        let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        guard let i = window?.safeAreaInsets else { return e }
+        return EdgeInsets(top: i.top, leading: i.left, bottom: i.bottom, trailing: i.right)
+    }
 }

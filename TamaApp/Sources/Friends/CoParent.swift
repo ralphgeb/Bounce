@@ -169,6 +169,7 @@ final class CoParent {
             offer(meta)
         } catch {
             problem = describe(error)
+            game.say(problem ?? "")
         }
     }
 
@@ -184,14 +185,24 @@ final class CoParent {
     }
 
     /// Yes. `replace`: the shared pet takes the place of the one on screen; otherwise it gets a tab.
-    func acceptPending(replace: Bool) async {
+    /// Takes the invitation at once (the alert clears `pending` as it closes), then joins.
+    func acceptPending(replace: Bool) {
         guard let meta = pending else { return }
         pending = nil
+        game.say(L.t("joining", pendingName ?? "Kibi"))
+        Task { await join(meta, replace: replace) }
+    }
+
+    private func join(_ meta: CKShare.Metadata, replace: Bool) async {
         busy = true
         defer { busy = false }
         do {
             _ = try await container.accept(meta)
-            guard let rootID = meta.hierarchicalRootRecordID else { return }
+            guard let rootID = meta.hierarchicalRootRecordID ?? meta.rootRecord?.recordID else {
+                problem = L.t("share_failed")
+                game.say(problem ?? "")
+                return
+            }
             let rec = try await container.sharedCloudDatabase.record(for: rootID)
             guard let snap = read(rec) else { problem = L.t("share_failed"); return }
             let id = await whoAmI() ?? UUID().uuidString
@@ -222,8 +233,10 @@ final class CoParent {
             startPolling()
             Stats.shared.tap(replace ? "together_join_replace" : "together_join_tab")
             Sound.shared.play("win")
+            game.say(L.t("joined_toast", snap.pet.name))
         } catch {
             problem = describe(error)
+            game.say(problem ?? "")
         }
     }
 

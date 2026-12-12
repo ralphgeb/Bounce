@@ -18,6 +18,8 @@ final class Prefs {
     var haptics: Bool { didSet { d.set(haptics, forKey: "haptics") } }
     var notifications: Bool { didSet { d.set(notifications, forKey: "notify") } }
     var tutorialSeen: Bool { didSet { d.set(tutorialSeen, forKey: "tutorial") } }
+    /// The welcome pages, once (players from before them count as welcomed).
+    var onboarded: Bool { didSet { d.set(onboarded, forKey: "onboarded") } }
     var stepsAsked: Bool { didSet { d.set(stepsAsked, forKey: "stepsAsked") } }
 
     private init() {
@@ -26,6 +28,7 @@ final class Prefs {
         haptics = d.object(forKey: "haptics") as? Bool ?? true
         notifications = d.object(forKey: "notify") as? Bool ?? true
         tutorialSeen = d.bool(forKey: "tutorial")
+        onboarded = d.object(forKey: "onboarded") as? Bool ?? d.bool(forKey: "tutorial")
         stepsAsked = d.bool(forKey: "stepsAsked")
     }
 
@@ -36,6 +39,7 @@ final class Prefs {
         haptics = true
         notifications = true
         tutorialSeen = false
+        onboarded = false
         stepsAsked = false
     }
 

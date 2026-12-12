@@ -333,6 +333,25 @@ enum L {
 
 
         // Tutorial
+        "ob1_t": ("Meet your Kibi", "Kibiにあいさつ"),
+        "ob1_b": ("A tiny pixel pet that lives on your phone. Someone is waiting in this egg: a cat, a rabbit, a fox… or something rarer.",
+                  "スマホのなかにすむ、ちいさなドットのペット。このたまごのなかでだれかがまってるよ。ねこ、うさぎ、きつね…それとももっとめずらしい子？"),
+        "ob2_t": ("It lives in real time", "いつもいきている"),
+        "ob2_b": ("Even with the app closed it gets hungry, sleepy and messy. When it needs you, it calls: answer and it stays happy and healthy.",
+                  "アプリをとじていても、おなかがすいたり、ねむくなったり。よばれたらこたえてあげよう。"),
+        "ob3_t": ("Raise it your way", "そだてかたしだい"),
+        "ob3_b": ("Feed, clean, play, put it to bed, and teach it manners. How you care decides who it grows into, and how long it lives.",
+                  "ごはん、おそうじ、あそび、ねかしつけ、しつけ。おせわしだいで、どんなおとなになるか、どれだけながいきするかがかわるよ。"),
+        "ob4_t": ("Better with friends", "ともだちといっしょ"),
+        "ob4_b": ("Scan a friend's code for a play date on both phones. Or share one pet with up to 5 friends and look after it together: swipe to switch between your pets.",
+                  "ともだちのコードをよみとってあそぼう。1ぴきのペットを5にんまでとシェアして、みんなでおせわも。スワイプでペットをきりかえ。"),
+        "ob5_t": ("Almost ready", "もうすぐ"),
+        "ob5_b": ("Tell friends who you are, and let your pet call you when it needs something. Add the Kibi widget to see it on your home screen.",
+                  "ともだちにみせるなまえと、ペットからのおしらせをせっていしよう。ホームがめんにウィジェットもおけるよ。"),
+        "ob_bell": ("Let it call me", "おしらせをうけとる"),
+        "ob_bell_on": ("It can call you", "おしらせオン"),
+        "ob_bell_off": ("No calls (change in Settings)", "おしらせオフ（せっていでかえられる）"),
+        "ob_start": ("Meet my egg", "たまごにあう"),
         "tut1_t": ("Welcome to Kibi", "Kibiへようこそ"),
         "tut1_b": ("An egg is waiting for you. Tap it to keep it warm and see who hatches: a cat, a rabbit, a dog, a bear, a chick, a fox or a penguin… and people say there's a secret one.",
                    "たまごがまっているよ。タップしてあたためて、だれがうまれるかみてみよう。ねこ、うさぎ、いぬ、くま、ひよこ、きつね、ペンギン…ひみつのなかまもいるらしい。"),
@@ -340,7 +359,7 @@ enum L {
         "tut2_b": ("The bars at the bottom show how it's doing. Feed meals when Hunger is low; snacks cheer it up but add weight. Shop food gives more.",
                    "したのバーがようすだよ。おなかがへったらごはん。おやつはごきげんになるけど、ふとりやすい。ショップのたべものはもっときく。"),
         "tut3_t": ("Clean and care", "おそうじとおくすり"),
-        "tut3_b": ("Wash away the poops before it gets dirty and ill. If it's sick (a skull shows), give medicine until it's better. Tap your pet to stroke it.",
+        "tut3_b": ("Wash away the poops before it gets dirty and ill. If it's sick (a thermometer shows), give medicine until it's better. Tap your pet to stroke it.",
                    "うんちはすぐにおそうじ。ほうっておくとびょうきに。びょうきのときはなおるまでおくすり。ペットをタップするとなでられるよ。"),
         "tut4_t": ("Day and night", "ひるとよる"),
         "tut4_b": ("It sleeps at night: turn the light off so it rests well. The Rest bar shows how sleepy it is.", "よるはねむるよ。でんきをけしてあげよう。「やすみ」のバーはねむさだよ。"),
@@ -409,6 +428,8 @@ enum L {
         "share_blocked": ("%@'s owner removed you, so you can't join again.", "%@のもちぬしにはずされたので、もうはいれません。"),
         "share_full5": ("%@ is already shared with %d friends: ask the owner to make room.", "%@はもう%dにんとシェアしています。もちぬしにたのんでね。"),
         "share_removed": ("%@'s owner stopped sharing with you.", "%@のもちぬしがシェアをおわりにしました。"),
+        "joining": ("Joining %@…", "%@にさんかちゅう…"),
+        "joined_toast": ("%@ is here! Swipe to switch pets.", "%@がきたよ！スワイプでペットをきりかえ。"),
 
         // Notifications
         "n.hungry": ("%@ is hungry!", "%@がおなかをすかせてるよ！"),

@@ -219,6 +219,14 @@ enum Sim {
         return ev
     }
 
+    /// Forgets the calls that were answered (care clears them now, not at the next game minute).
+    static func settle(_ p: inout Pet, now: Date) {
+        for need in Need.allCases where p.calls[need.rawValue] != nil && !isCalling(p, need, now: now) {
+            p.calls[need.rawValue] = nil
+            p.counted.removeAll { $0 == need.rawValue }
+        }
+    }
+
     static func isCalling(_ p: Pet, _ need: Need, now: Date) -> Bool {
         switch need {
         case .hungry: return p.hunger <= 15

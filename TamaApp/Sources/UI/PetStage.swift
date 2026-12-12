@@ -186,7 +186,8 @@ struct PetStage: View {
 
     private func calling(_ p: Pet) -> Need? {
         let order: [Need] = [.sick, .sleepyLight, .hungry, .dirty, .tantrum, .bored]
-        return order.first { p.calls[$0.rawValue] != nil }
+        // Only while the need is still there: a cured pet drops the thermometer at once.
+        return order.first { p.calls[$0.rawValue] != nil && Sim.isCalling(p, $0, now: game.simNow) }
     }
 
     private func icon(for n: Need) -> String {
