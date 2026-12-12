@@ -103,7 +103,7 @@ struct TamaApp: App {
                     if let raw = try? JSONEncoder().encode(game.data) { cloud.saved(raw, now: true) }
                     Stats.shared.ended()
                     Notify.schedule(pet: game.pet, simNow: game.simNow, speed: game.speed)
-                    WidgetLink.write(pet: game.pet, simNow: game.simNow, speed: game.speed, reload: true)
+                    WidgetLink.write(pet: game.pet, simNow: game.simNow, speed: game.speed, coins: game.coins, boxes: game.boxes, reload: true)
                 default:
                     break
                 }

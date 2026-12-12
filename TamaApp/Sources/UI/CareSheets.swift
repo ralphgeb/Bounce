@@ -3,7 +3,10 @@ import SwiftUI
 /// Meal, snack, and anything special bought in the shop.
 struct FeedSheet: View {
     @Bindable var game: Game
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissSheet
+    @Environment(\.paneClose) private var paneClose
+    /// Closes the sheet, or the right-hand pane on a wide screen.
+    private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -62,10 +65,24 @@ struct FeedSheet: View {
 /// screen; and any toys from the shop.
 struct PlaySheet: View {
     @Bindable var game: Game
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissSheet
+    @Environment(\.paneClose) private var paneClose
+    /// Closes the sheet, or the right-hand pane on a wide screen.
+    private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
     @State private var playing: ArcadeGame?
+    @Environment(\.inPane) private var inPane
 
     var body: some View {
+        if inPane, let g = playing {
+            // In the right-hand pane, a game is played right there.
+            ArcadeScreen(game: game, kind: g)
+                .environment(\.paneClose, { playing = nil })
+        } else {
+            list
+        }
+    }
+
+    private var list: some View {
         VStack(spacing: 14) {
             SheetHeader(title: L.t("arcade")) { dismiss() }
             HStack(spacing: 10) {
@@ -98,7 +115,7 @@ struct PlaySheet: View {
         .padding(20)
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
-        .fullScreenCover(item: $playing) { g in
+        .fullScreenCover(item: Binding(get: { inPane ? nil : playing }, set: { playing = $0 })) { g in
             ArcadeScreen(game: game, kind: g)
         }
         .onAppear {
@@ -193,7 +210,10 @@ struct TrailingIcon: LabelStyle {
 /// Walks: real steps from the phone feed into the pet. Shows exactly what each kind of step gives.
 struct WalkSheet: View {
     @Bindable var game: Game
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissSheet
+    @Environment(\.paneClose) private var paneClose
+    /// Closes the sheet, or the right-hand pane on a wide screen.
+    private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
     @State private var checking = false
 
     var body: some View {

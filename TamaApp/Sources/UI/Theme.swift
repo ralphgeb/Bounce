@@ -173,20 +173,26 @@ struct SheetHeader: View {
     }
 }
 
-/// The app's screens are made for a phone. On an iPad, or the big inside screen of a foldable,
-/// they stay phone-sized in the middle with the paper background all around; when a screen is too
-/// short for them (a phone on its side, the small outside screen of a foldable) they scroll.
+/// The app's screens are made for a phone. On a big portrait screen (an iPad, a foldable opened
+/// upright) they stay phone-shaped in the middle with the paper background all around; opened
+/// sideways they get the whole screen, which HomeView splits in two (the pet on the left,
+/// everything else on the right). When a screen is too short (a phone on its side) they scroll.
 struct AppColumn: ViewModifier {
     static let maxWidth: CGFloat = 460
+    static let portraitWidth: CGFloat = 600
     static let maxHeight: CGFloat = 960
     static let minHeight: CGFloat = 640
 
     func body(content: Content) -> some View {
         GeometryReader { geo in
             let wide = geo.size.width > 600
-            let w = wide ? min(geo.size.width - 48, Self.maxWidth) : geo.size.width
-            let h = wide ? min(geo.size.height - 24, Self.maxHeight) : geo.size.height
-            if h < Self.minHeight {
+            let split = Layout.split(geo.size)
+            // Sideways and wide (a foldable opened, an iPad): the whole screen, in two panes.
+            // Otherwise a phone-shaped column, a little wider on a big portrait screen.
+            let w = split ? geo.size.width : wide ? min(geo.size.width - 48, Self.portraitWidth) : geo.size.width
+            let h = split ? (Layout.forced ? min(geo.size.height, geo.size.width * 0.7) : geo.size.height)
+                : wide ? min(geo.size.height - 24, Self.maxHeight) : geo.size.height
+            if h < Self.minHeight && !split {
                 ScrollView(showsIndicators: false) {
                     content
                         .frame(width: w, height: Self.minHeight)
@@ -210,4 +216,30 @@ struct AppColumn: ViewModifier {
 
 extension View {
     func appColumn() -> some View { modifier(AppColumn()) }
+}
+
+// MARK: Two panes (a foldable opened sideways)
+
+private struct PaneCloseKey: EnvironmentKey { static let defaultValue: (() -> Void)? = nil }
+private struct InPaneKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    /// Set when a screen is shown in the right-hand pane instead of a sheet: how to close it.
+    var paneClose: (() -> Void)? {
+        get { self[PaneCloseKey.self] }
+        set { self[PaneCloseKey.self] = newValue }
+    }
+    /// True inside the right-hand pane: games open there too, not full screen.
+    var inPane: Bool {
+        get { self[InPaneKey.self] }
+        set { self[InPaneKey.self] = newValue }
+    }
+}
+
+enum Layout {
+    /// Screenshots: the sideways layout on an upright simulator (debug builds only).
+    static var forced = false
+
+    /// Wide enough, and sideways: the pet on the left, everything else on the right.
+    static func split(_ size: CGSize) -> Bool { (forced && size.width >= 700) || (size.width >= 760 && size.width > size.height * 1.05) }
 }

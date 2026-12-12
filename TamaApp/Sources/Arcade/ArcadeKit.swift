@@ -265,7 +265,10 @@ struct ArcadeResult: Equatable {
 struct ArcadeScreen: View {
     @Bindable var game: Game
     let kind: ArcadeGame
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissSheet
+    @Environment(\.paneClose) private var paneClose
+    /// Closes the sheet, or the right-hand pane on a wide screen.
+    private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
     @State private var result: ArcadeResult?
     @State private var round = 0
     @State private var howTo = false

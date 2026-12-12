@@ -5,7 +5,10 @@ import SwiftUI
 /// carries the pet (name, animal, stage, hat), nothing about you; a shared pet lives in iCloud.
 struct FriendsSheet: View {
     @Bindable var game: Game
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissSheet
+    @Environment(\.paneClose) private var paneClose
+    /// Closes the sheet, or the right-hand pane on a wide screen.
+    private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
     @State private var mode = 0            // 0 play dates, 1 together
     @State private var scanning = false
     @State private var code = ""

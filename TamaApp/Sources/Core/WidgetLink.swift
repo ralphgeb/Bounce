@@ -6,10 +6,11 @@ import WidgetKit
 enum WidgetLink {
     private static var lastReload = Date.distantPast
 
-    static func write(pet: Pet, simNow: Date, speed: Double, reload: Bool) {
-        let g = Game.shared
+    /// Everything comes in as arguments: this runs while the game is still starting up, so it
+    /// mustn't reach for Game.shared.
+    static func write(pet: Pet, simNow: Date, speed: Double, coins: Int, boxes: Int, reload: Bool) {
         var s = WidgetSnapshot(pet: pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
-                         coins: g.coins, boxes: g.boxes)
+                         coins: coins, boxes: boxes)
         // Keep the widget's own little reaction showing if it's very recent.
         if let old = Shared.loadSnapshot() {
             s.spot = old.spot

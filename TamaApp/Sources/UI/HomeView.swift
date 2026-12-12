@@ -11,34 +11,47 @@ struct HomeView: View {
     @State private var sheet: Sheet?
     @State private var prefs = Prefs.shared
     @State private var aboutDiscipline = false
+    @State private var aboutTeach = false
+    @State private var heldKey: String?
+    @AppStorage("teach.explained") private var teachExplained = false
 
     var body: some View {
         GeometryReader { geo in
-            let width = min(geo.size.width - 32, 520)   // the margins every row lines up with
-            let tight = geo.size.height < 640
-            VStack(spacing: tight ? 8 : 12) {
-                topBar
-                if game.petCount > 1 { petTabs }
-                screen(width: width)
-                    .frame(maxHeight: .infinity)
-                actions(tight: tight)
-                care(tight: tight)
+            if Layout.split(geo.size) {
+                split(geo.size)
+            } else {
+                let width = min(geo.size.width - 32, 520)   // the margins every row lines up with
+                let tight = geo.size.height < 640
+                VStack(spacing: tight ? 8 : 12) {
+                    topBar
+                    if game.petCount > 1 { petTabs }
+                    screen(width: width)
+                        .frame(maxHeight: .infinity)
+                    actions(tight: tight)
+                    care(tight: tight)
+                }
+                .frame(width: width)
+                .padding(.top, 6)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .sheet(item: $sheet) { s in
+                    sheetView(s)
+                        .presentationCornerRadius(28)
+                        .presentationBackground(Theme.paper)
+                }
             }
-            .frame(width: width)
-            .padding(.top, 6)
-            .padding(.bottom, 8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .sheet(item: $sheet) { s in
-            sheetView(s)
-                .presentationCornerRadius(28)
-                .presentationBackground(Theme.paper)
         }
         .overlay(alignment: .top) { toast }
         .alert(L.t("discipline_title", Int(game.pet.discipline)), isPresented: $aboutDiscipline) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(L.t("discipline_body", Pet.lessonsPerDay, max(0, Pet.lessonsPerDay - (game.pet.lessonDay == Self.today(game.simNow) ? game.pet.lessons ?? 0 : 0))))
+        }
+        .alert(L.t("teach_title"), isPresented: $aboutTeach) {
+            Button(L.t("teach_now")) { teachExplained = true; game.scold() }
+            Button(L.t("got_it"), role: .cancel) { teachExplained = true }
+        } message: {
+            Text(L.t("teach_body", Int(Pet.calmPoints), Int(Pet.lessonPoints), Pet.lessonsPerDay, Int(Pet.spoilPoints), Int(game.pet.discipline)))
         }
         .onChange(of: sheet) { _, s in if let s { Stats.shared.tap("open:" + s.rawValue) } }
         .onChange(of: game.requestedSheet) { _, s in
@@ -47,6 +60,90 @@ struct HomeView: View {
         .onAppear {
             if let s = game.requestedSheet { sheet = s; game.requestedSheet = nil }
         }
+    }
+
+    // MARK: Sideways on a big screen
+
+    /// A foldable opened sideways (or an iPad): the pet's page fills the left half, and the right
+    /// half has everything else. Feed, Play, the shop and the rest open in the right half too (a
+    /// game is played there), and the left half then shows the pet as a quiet emblem.
+    private func split(_ size: CGSize) -> some View {
+        let half = (size.width - 16 * 3) / 2
+        let tight = size.height < 640
+        return HStack(alignment: .top, spacing: 16) {
+            VStack(spacing: 12) {
+                if game.petCount > 1 { petTabs }
+                if let s = sheet {
+                    emblem(open: s)
+                } else {
+                    screen(width: half).frame(maxHeight: .infinity)
+                }
+            }
+            .frame(width: half)
+            .frame(maxHeight: .infinity)
+            Group {
+                if let s = sheet {
+                    sheetView(s)
+                        .environment(\.paneClose, { withAnimation(.snappy(duration: 0.25)) { sheet = nil } })
+                        .environment(\.inPane, true)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Theme.paper)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
+                        .id(s)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                } else {
+                    VStack(spacing: tight ? 8 : 12) {
+                        topBar
+                        Spacer(minLength: 0)
+                        actions(tight: tight)
+                        care(tight: tight)
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .frame(width: half)
+            .frame(maxHeight: .infinity)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(.snappy(duration: 0.25), value: sheet)
+    }
+
+    /// The pet, pressed into the paper like a stamp, while the right half is busy. Tap to go back.
+    private func emblem(open: Sheet) -> some View {
+        let p = game.pet
+        return Button {
+            Sound.shared.play("tap", volume: 0.6)
+            sheet = nil
+        } label: {
+            GeometryReader { g in
+                let pixel = max(6, min(g.size.width, g.size.height) / 26)
+                VStack(spacing: 18) {
+                    Spacer(minLength: 0)
+                    ZStack {
+                        // Light below and right, a soft dark edge above and left: raised from the paper.
+                        PetSprite(species: p.species, stage: p.stage, mood: p.alive ? .idle : .dead, hat: p.hat, pixel: pixel, form: p.form)
+                            .colorMultiply(.white).saturation(0).brightness(1).opacity(0.9)
+                            .offset(x: 3, y: 3)
+                        PetSprite(species: p.species, stage: p.stage, mood: p.alive ? .idle : .dead, hat: p.hat, pixel: pixel, form: p.form)
+                            .saturation(0).colorMultiply(Theme.skyGrid).opacity(0.85)
+                    }
+                    if p.stage != .egg {
+                        Text(p.name).font(Theme.label(22)).foregroundStyle(Theme.ink.opacity(0.35))
+                    }
+                    Text(L.t("pane_back")).font(Theme.label(13)).foregroundStyle(Theme.muted)
+                    Spacer(minLength: 0)
+                }
+                .frame(width: g.size.width, height: g.size.height)
+            }
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Theme.sky.opacity(0.55)))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.ink.opacity(0.15), lineWidth: 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L.t("pane_back"))
     }
 
     // MARK: Top
@@ -203,15 +300,22 @@ struct HomeView: View {
             }
             HStack(spacing: 10) {
                 action("pill", "medicine", Theme.pink, off) { game.medicine() }
-                action("teach", "teach", game.pet.tantrum ? Theme.lavender : Theme.white, off) { game.scold() }
+                action("teach", "teach", game.pet.tantrum ? Theme.lavender : Theme.white, off, hold: { aboutTeach = true }) {
+                    // The first time, say what Teach does before doing it.
+                    if teachExplained { game.scold() } else { aboutTeach = true }
+                }
                 action("steps", "walk", Theme.mint, false) { sheet = .walk }
                 action("coin", "shop", Theme.yellow, false) { sheet = .shop }
             }
         }
     }
 
-    private func action(_ icon: String, _ key: String, _ fill: Color, _ disabled: Bool, run: @escaping () -> Void) -> some View {
+    /// A care button. `hold`: what pressing and holding it does (Teach explains itself).
+    private func action(_ icon: String, _ key: String, _ fill: Color, _ disabled: Bool, hold: (() -> Void)? = nil,
+                        run: @escaping () -> Void) -> some View {
         Button {
+            // A hold already did its thing: don't also tap.
+            if heldKey == key { heldKey = nil; return }
             Sound.shared.play("tap", volume: 0.6)
             Haptics.tap(.light)
             run()
@@ -225,6 +329,12 @@ struct HomeView: View {
             .padding(.vertical, 8)
         }
         .buttonStyle(ChunkyStyle(fill: fill, radius: 14))
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.45).onEnded { _ in
+            guard let hold else { return }
+            heldKey = key
+            Haptics.tap(.medium)
+            hold()
+        })
         .disabled(disabled)
         .opacity(disabled ? 0.45 : 1)
     }

@@ -6,6 +6,13 @@ import WidgetKit
 /// Set-up scenes for screenshots: launch with `-demo adult` (debug builds only).
 extension Game {
     func demo(_ scene: String) {
+        // split_play: the "play" scene, laid out as on a foldable opened sideways.
+        if scene.hasPrefix("split") {
+            Layout.forced = true
+            let rest = String(scene.dropFirst(5)).trimmingCharacters(in: CharacterSet(charactersIn: "_"))
+            demo(rest.isEmpty ? "adult" : rest)
+            return
+        }
         Prefs.shared.tutorialSeen = true
         if scene == "ja" { Prefs.shared.language = .ja } else { Prefs.shared.language = .en }
         let cal = Calendar.current

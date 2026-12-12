@@ -3,7 +3,10 @@ import SwiftUI
 /// Settings, and (in TestFlight builds only) tools for trying everything quickly.
 struct SettingsSheet: View {
     @Bindable var game: Game
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissSheet
+    @Environment(\.paneClose) private var paneClose
+    /// Closes the sheet, or the right-hand pane on a wide screen.
+    private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
     @State private var prefs = Prefs.shared
     @State private var sharing = Stats.shared.sharing
     @State private var cloudOn = CloudSave.shared.on

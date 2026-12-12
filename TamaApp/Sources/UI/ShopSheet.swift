@@ -5,7 +5,10 @@ import SwiftUI
 struct ShopSheet: View {
     @Bindable var game: Game
     var startTab: Item.Kind? = nil
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissSheet
+    @Environment(\.paneClose) private var paneClose
+    /// Closes the sheet, or the right-hand pane on a wide screen.
+    private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
     @State private var tab = Game.shared.requestedShopTab ?? 0          // 0 food, 1 toys, 2 hats, 3 coins, 4 powers
     @State private var store = CoinStore.shared
     @State private var testPack: CoinStore.Pack?

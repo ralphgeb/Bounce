@@ -137,6 +137,19 @@ final class Game {
         }
         backfillReached()
         migrateWaiting()
+        // Catching up on the time away saves, updates the widget and may tell iCloud, and all of
+        // those reach for Game.shared, which doesn't exist until this init returns. Doing it here
+        // crashed Kibi whenever it was opened after iOS had closed it (a few idle minutes): run it
+        // straight after instead.
+        DispatchQueue.main.async { Game.shared.boot() }
+    }
+
+    @ObservationIgnored private var booted = false
+
+    /// The first catch-up after launch (see init).
+    func boot() {
+        guard !booted else { return }
+        booted = true
         tick()
         restoreOverlay()
     }
@@ -383,7 +396,7 @@ final class Game {
             UserDefaults.standard.set(raw, forKey: Self.key)
             CloudSave.shared.saved(raw)
         }
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: false)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: false)
     }
 
     /// The game from iCloud (your other device was the last to play): it takes over here, and the
@@ -395,7 +408,7 @@ final class Game {
         overlay = nil
         tick()
         if let raw = try? JSONEncoder().encode(data) { UserDefaults.standard.set(raw, forKey: Self.key) }
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: true)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true)
         restoreOverlay()
     }
 
@@ -1042,7 +1055,7 @@ final class Game {
         save()
         restoreOverlay()
         CoParent.shared.switched()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: true)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true)
         Stats.shared.tap("switch_pet")
     }
 
@@ -1079,7 +1092,7 @@ final class Game {
         }
         data.waiting = nil
         save()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: true)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true)
     }
 
     /// Whether one of your pets (on screen or in a tab) is this shared pet already.
@@ -1209,7 +1222,7 @@ final class Game {
         let now = Date()
         data = SaveData(pet: Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
         save()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, reload: true)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true)
         overlay = .tutorial
         Stats.shared.began()
         return online

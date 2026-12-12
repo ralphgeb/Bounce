@@ -369,6 +369,10 @@ enum L {
         "teach_enough": ("Enough for today", "きょうはおしまい"),
         "teach_enough_toast": ("Three lessons today: that's plenty. Teach again when it's naughty.", "きょうは3かいレッスンした。わがままなときにまたしつけよう。"),
         "spoiled_toast": ("Spoiled! A treat stops the tantrum, but Discipline −%d", "あまやかした！しつけ−%d"),
+        "teach_title": ("Teach", "しつけ"),
+        "teach_body": ("Teach helps your pet behave. It never makes it sad.\n\nWhen it's being naughty (a scribble bubble, the button turns lilac), Teach calms it down: Discipline +%d.\n\nWhen it's good, Teach gives a short lesson (sit, wait, say please): Discipline +%d, %d a day.\n\nDon't give a treat during a tantrum: that's spoiling, −%d.\n\nDiscipline now: %d/100. Hold the button to see this again.",
+                       "しつけでおぎょうぎがよくなるよ。かなしませることはないよ。\n\nわがまま（ぐしゃぐしゃのふきだし、ボタンがむらさきに）のときはおちつかせる：しつけ+%d。\n\nいいこのときはみじかいレッスン（おすわり、まて、おねがい）：しつけ+%d、1日%dかい。\n\nわがままのときのおやつはあまやかし：−%d。\n\nいまのしつけ：%d/100。ボタンをながおしするとまたみられるよ。"),
+        "teach_now": ("Teach now", "いましつける"), "got_it": ("Got it", "わかった"),
         "discipline_what": ("What Discipline does", "しつけってなに？"),
         "discipline_title": ("Discipline %d/100", "しつけ %d/100"),
         "discipline_body": ("How well-behaved your pet is.\n\nRaise it with Teach: when it's naughty (the scribble bubble) Teach calms it, +20. When it's good, Teach gives a short lesson, +6, %d a day (%d left today). It never makes it sad.\n\nIt goes down if you give a treat during a tantrum (spoiling, −5) or ignore a tantrum for 15 minutes (−5).\n\nWhy it matters: fewer tantrums, a gold star adult needs 50 or more, and a well-behaved pet lives longer as a senior.",
@@ -376,6 +380,7 @@ enum L {
 
         // Pets in tabs, and sharing with friends
         "on_screen": ("on screen", "ひょうじちゅう"),
+        "pane_back": ("Tap to go back to your pet", "タップでペットにもどる"),
         "join_tab": ("Add %@ as a new pet", "%@をあたらしくくわえる"),
         "join_replace": ("Replace %@", "%@といれかえる"),
         "join_body2": ("%1$@ will live on your phone and your friend's. Add it next to %2$@ (you'll switch between them at the top), or replace %2$@ with it (%2$@ says goodbye).",

@@ -3,7 +3,10 @@ import SwiftUI
 /// Past pets, and which animals you've met (the unicorn stays a secret until it hatches).
 struct AlbumSheet: View {
     @Bindable var game: Game
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissSheet
+    @Environment(\.paneClose) private var paneClose
+    /// Closes the sheet, or the right-hand pane on a wide screen.
+    private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
 
     var body: some View {
         ScrollView(showsIndicators: false) {
