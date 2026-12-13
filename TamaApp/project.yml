@@ -69,6 +69,7 @@ targets:
         TamaStatsURL: $(TAMA_STATS_URL)
         TamaStatsKey: $(TAMA_STATS_KEY)
         NSHealthShareUsageDescription: Kibi reads today's step count from Health (including your Apple Watch) so your walks can feed, cheer up and slim down your pet. Nothing else is read, and your steps stay on your iPhone.
+        NSHealthUpdateUsageDescription: Kibi never writes anything to Health. It only reads today's step count.
         NSMotionUsageDescription: Kibi reads your step count so your walks can feed, cheer up and slim down your pet. Your steps stay on your iPhone.
         CFBundleURLTypes:
           - CFBundleURLName: Kibi
