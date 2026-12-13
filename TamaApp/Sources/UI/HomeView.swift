@@ -48,6 +48,15 @@ struct HomeView: View {
             }
         }
         .overlay(alignment: .top) { toast }
+        .overlayPreferenceValue(CoachKey.self) { anchors in
+            // First launch: a tour of this screen, one part lit up at a time.
+            if !prefs.onboarded {
+                GeometryReader { proxy in
+                    Tour(anchors: anchors, proxy: proxy) { withAnimation(.easeOut(duration: 0.3)) { prefs.onboarded = true } }
+                }
+                .transition(.opacity)
+            }
+        }
         .alert(L.t("teach_title"), isPresented: $aboutTeach) {
             Button(L.t("teach_now")) { teachExplained = true; game.scold() }
             Button(L.t("got_it"), role: .cancel) { teachExplained = true }
@@ -186,6 +195,7 @@ struct HomeView: View {
             iconButton("book", L.t("album")) { sheet = .album }
             iconButton("gear", L.t("settings")) { sheet = .settings }
         }
+        .coach("top")
     }
 
     /// Your pets, when there's more than one (a friend's pet you joined gets its own tab). A dot
@@ -254,6 +264,7 @@ struct HomeView: View {
             }
             .frame(minHeight: 120)
             .overlay(alignment: .topTrailing) { sharedBadge.padding(8) }
+            .coach("pet")
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 5) {
                     if p.stage == .egg {
@@ -274,11 +285,11 @@ struct HomeView: View {
                 }
                 .buttonStyle(ChunkyStyle(fill: Theme.mint, radius: 12))
                 .accessibilityLabel(L.t("friends"))
+                .coach("friends")
             }
             .foregroundStyle(Theme.ink)
         }
         .padding(12)
-        .overlay(alignment: .bottom) { pageDots }
         .chunky(Theme.white, radius: radius)
     }
 
@@ -321,20 +332,6 @@ struct HomeView: View {
                     withAnimation(.snappy(duration: 0.2)) { drag = 0 }
                 }
             }
-    }
-
-    /// Little dots under the pet when there's more than one: which page you're on.
-    @ViewBuilder private var pageDots: some View {
-        let list = game.pages
-        if list.count > 1 {
-            HStack(spacing: 5) {
-                ForEach(list) { p in
-                    Circle().fill(p.slot == nil ? Theme.ink : Theme.ink.opacity(0.2)).frame(width: 6, height: 6)
-                }
-            }
-            .padding(.bottom, 4)
-            .accessibilityHidden(true)
-        }
     }
 
     /// On a shared pet: who else looks after it, on the pet's window (tap for Together).
@@ -393,6 +390,7 @@ struct HomeView: View {
                 action("coin", "shop", Theme.yellow, false) { sheet = .shop }
             }
         }
+        .coach("actions")
     }
 
     /// A care button. `hold`: what pressing and holding it does (Teach explains itself).
@@ -422,6 +420,7 @@ struct HomeView: View {
         })
         .disabled(disabled)
         .opacity(disabled ? 0.45 : 1)
+        .coach(key)
     }
 
     // MARK: Care bars
@@ -456,6 +455,7 @@ struct HomeView: View {
         .padding(12)
         .chunky(Theme.white, radius: 18)
         .opacity(p.stage == .egg ? 0.5 : 1)
+        .coach("bars")
     }
 
     private func bar(_ key: String, _ value: Double, _ color: Color) -> some View {

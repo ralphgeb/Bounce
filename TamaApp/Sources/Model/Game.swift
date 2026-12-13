@@ -302,7 +302,7 @@ final class Game {
             remember()
         } else if pet.stage != .egg && pet.name.isEmpty {
             overlay = .hatch
-        } else if !Prefs.shared.tutorialSeen {
+        } else if !Prefs.shared.tutorialSeen && Prefs.shared.onboarded {
             overlay = .tutorial
         }
     }
@@ -477,7 +477,8 @@ final class Game {
         let clean = String(n.trimmingCharacters(in: .whitespacesAndNewlines).prefix(10))
         data.pet.name = clean.isEmpty ? L.species(pet.species) : clean
         overlay = nil
-        if !Prefs.shared.tutorialSeen { overlay = .tutorial }
+        // The tour at first launch already showed the ropes: no second tutorial when it hatches.
+        if !Prefs.shared.tutorialSeen && Prefs.shared.onboarded { overlay = .tutorial }
         log("j.named", data.pet.name)
         // Ask for notifications now that there's someone to call you (only the first time it matters).
         if Prefs.shared.notifications && UserDefaults.standard.string(forKey: "demo") == nil {
@@ -1187,6 +1188,27 @@ final class Game {
         WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
     }
 
+    /// Another pet of your own, in a tab of its own (an egg): you can share one pet and keep one
+    /// just for you, or share each with different friends.
+    func addEgg() {
+        guard petCount < Self.maxPets else { say(L.t("pets_full", Self.maxPets)); return }
+        Stats.shared.tap("new_pet")
+        CoParent.shared.flush()
+        putAside()
+        data.pet = Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: data.simNow)
+        data.stepped = data.simNow
+        data.share = nil
+        data.journey = []
+        data.eggsLaid += 1
+        overlay = nil
+        reaction = nil
+        syncPowers()
+        save()
+        CoParent.shared.switched()
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: false)
+        say(L.t("new_pet_toast"))
+    }
+
     /// Whether one of your pets (on screen or in a tab) is this shared pet already.
     func hasShared(record: String) -> Bool {
         data.share?.record == record || others.contains { $0.share?.record == record }
@@ -1326,7 +1348,7 @@ final class Game {
         data = SaveData(pet: Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
         save()
         WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
-        overlay = .tutorial
+        overlay = nil               // the tour starts again (Prefs were reset)
         Stats.shared.began()
         return online
     }
@@ -1340,7 +1362,8 @@ final class Game {
         if let s = fresh.nextSpecies.flatMap(Species.init(rawValue:)) { fresh.pet.species = s }
         data = fresh
         Prefs.shared.tutorialSeen = false
-        overlay = .tutorial
+        Prefs.shared.onboarded = false
+        overlay = nil
         save()
     }
 }

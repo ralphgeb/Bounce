@@ -135,6 +135,7 @@ struct FriendsSheet: View {
             if let s = game.data.share {
                 // Who's looking after it comes first; your own name sits below.
                 if s.mine { ownerView(s) } else { friendView(s) }
+                morePets
                 nameBox
             } else {
                 nameBox
@@ -158,6 +159,33 @@ struct FriendsSheet: View {
                 Text(L.t("together_join_line", Game.maxPets)).font(Theme.body(13)).foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 if let p = co.problem { Text(p).font(Theme.body(13)) }
+            }
+        }
+    }
+
+    /// While this pet is shared: join a friend's pet too, or start another pet of your own (each
+    /// gets its own tab: swipe between them).
+    @ViewBuilder private var morePets: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L.t("more_pets")).font(Theme.label(17)).padding(.top, 6)
+            Text(L.t("more_pets_line", game.petCount, Game.maxPets)).font(Theme.body(13)).foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if game.petCount < Game.maxPets {
+                scanButton
+                Button {
+                    Sound.shared.play("select")
+                    game.addEgg()
+                    dismiss()
+                } label: {
+                    HStack(spacing: 10) {
+                        Icon("egg", dot: 2).frame(height: 22)
+                        Text(L.t("new_pet")).font(Theme.label(16))
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
+                .buttonStyle(ChunkyStyle(fill: Theme.white))
+            } else {
+                Text(L.t("pets_full", Game.maxPets)).font(Theme.label(13))
             }
         }
     }
