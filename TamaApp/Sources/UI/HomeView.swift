@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Sheet: String, Identifiable {
-    case feed, play, walk, shop, album, friends, settings
+    case feed, play, walk, shop, album, friends, settings, pets
     var id: String { rawValue }
 }
 
@@ -28,7 +28,7 @@ struct HomeView: View {
                 let tight = geo.size.height < 640
                 VStack(spacing: tight ? 8 : 12) {
                     topBar
-                    if game.petCount > 1 { petTabs }
+                    petTabs
                     page(VStack(spacing: tight ? 8 : 12) {
                         screen(width: width)
                             .frame(maxHeight: .infinity)
@@ -87,7 +87,7 @@ struct HomeView: View {
         let tight = size.height < 640
         return HStack(alignment: .top, spacing: 16) {
             VStack(spacing: 12) {
-                if game.petCount > 1 { petTabs }
+                petTabs
                 if let s = sheet {
                     emblem(open: s)
                 } else {
@@ -198,8 +198,8 @@ struct HomeView: View {
         .coach("top")
     }
 
-    /// Your pets, when there's more than one (a friend's pet you joined gets its own tab). A dot
-    /// means that pet is calling for you.
+    /// Your pets along the top (a friend's pet you joined gets its own tab), and + for Your pets:
+    /// hatch another or join a friend's (Kibi Plus). A dot means that pet is calling for you.
     private var petTabs: some View {
         let tabs = game.pages
         return ScrollView(.horizontal, showsIndicators: false) {
@@ -211,7 +211,7 @@ struct HomeView: View {
                         guard let id = t.slot else { return }
                         Sound.shared.play("select", volume: 0.6)
                         Haptics.tap(.light)
-                        withAnimation(.snappy(duration: 0.2)) { game.switchPet(to: id) }
+                        show(id)
                     } label: {
                         HStack(spacing: 6) {
                             PetSprite(species: t.pet.species, stage: t.pet.stage, mood: t.pet.alive ? .idle : .dead, pixel: 1.6)
@@ -231,6 +231,20 @@ struct HomeView: View {
                     .buttonStyle(ChunkyStyle(fill: current ? Theme.yellow : Theme.white, radius: 10))
                     .accessibilityLabel(t.pet.name + (current ? ", " + L.t("on_screen") : ""))
                 }
+                Button {
+                    Sound.shared.play("tap", volume: 0.6)
+                    sheet = .pets
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "plus").font(.system(size: 13, weight: .black))
+                        if game.petCount == 1 { Text(L.t("pets_add")).font(Theme.label(13)) }
+                    }
+                    .padding(.horizontal, game.petCount == 1 ? 10 : 0)
+                    .frame(minWidth: 36).frame(height: 36)
+                }
+                .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 10))
+                .accessibilityLabel(L.t("pets_title"))
+                .coach("pets")
             }
             .padding(.horizontal, 1).padding(.bottom, 4)
         }
@@ -294,23 +308,39 @@ struct HomeView: View {
     }
 
     /// A whole page per pet: swiping moves everything below the top bar (the pet, its buttons and
-    /// its bars) and the next pet's page slides in.
+    /// its bars). The pages cross-fade with a short slide, inside one stack, so nothing around
+    /// them moves.
     private func page<V: View>(_ content: V) -> some View {
-        content
-            .offset(x: drag)
-            .contentShape(Rectangle())
-            .simultaneousGesture(swipe, including: game.petCount > 1 ? .all : .subviews)
-            .id(game.data.pet.laid)
-            .transition(.asymmetric(insertion: .move(edge: swipedForward ? .trailing : .leading).combined(with: .opacity),
-                                    removal: .move(edge: swipedForward ? .leading : .trailing).combined(with: .opacity)))
+        let shift: CGFloat = 36
+        return ZStack {
+            content
+                .id(game.data.pet.laid)
+                .transition(.asymmetric(insertion: .offset(x: swipedForward ? shift : -shift).combined(with: .opacity),
+                                        removal: .offset(x: swipedForward ? -shift : shift).combined(with: .opacity)))
+        }
+        .offset(x: drag)
+        .contentShape(Rectangle())
+        .simultaneousGesture(swipe, including: game.petCount > 1 ? .all : .subviews)
     }
+
+    /// Shows another pet, sliding the way its tab lies.
+    private func show(_ id: UUID) {
+        let list = game.pages
+        let from = list.firstIndex { $0.slot == nil } ?? 0, to = list.firstIndex { $0.slot == id } ?? 0
+        swipedForward = to > from
+        withAnimation(Self.turn) { game.switchPet(to: id) }
+    }
+
+    static let turn = Animation.easeInOut(duration: 0.3)
 
     /// Swipe left or right on the pet for your other pets (a friend's shared pet has its own page).
     private var swipe: some Gesture {
         DragGesture(minimumDistance: 24)
             .onChanged { v in
                 guard abs(v.translation.width) > abs(v.translation.height) else { return }
-                drag = v.translation.width * 0.35
+                // A little give, firmer the further you pull.
+                let x = v.translation.width
+                drag = x / (1 + abs(x) / 160) * 0.5
             }
             .onEnded { v in
                 let dx = v.translation.width
@@ -318,7 +348,7 @@ struct HomeView: View {
                 if abs(dx) > 70 && abs(dx) > abs(v.translation.height) {
                     swipedForward = step > 0
                     var moved = false
-                    withAnimation(.snappy(duration: 0.28)) {
+                    withAnimation(Self.turn) {
                         moved = game.swipePet(step)
                         drag = 0
                     }
@@ -445,11 +475,11 @@ struct HomeView: View {
                 VStack(spacing: tight ? 5 : 7) {
                     bar("clean", p.hygiene, Theme.mint)
                     bar(p.sick ? "health_sick" : "health", p.health, p.sick ? Theme.pink : Color(hex: 0x8FCB6B))
-                    bar("discipline", p.discipline, Color(hex: 0xA38BE6))
+                    // Care mistakes share the discipline line, so every pet's page is the same
+                    // height and swiping between them doesn't jump.
+                    bar("discipline", p.discipline, Color(hex: 0xA38BE6),
+                        note: p.careMistakes > 0 ? L.t("mistakes_short", p.careMistakes) : nil)
                 }
-            }
-            if p.careMistakes > 0 {
-                Text("\(L.t("mistakes")) \(p.careMistakes)").font(Theme.label(11)).foregroundStyle(Theme.muted)
             }
         }
         .padding(12)
@@ -458,9 +488,15 @@ struct HomeView: View {
         .coach("bars")
     }
 
-    private func bar(_ key: String, _ value: Double, _ color: Color) -> some View {
+    private func bar(_ key: String, _ value: Double, _ color: Color, note: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(L.t(key)).font(Theme.label(11)).lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: 4) {
+                Text(L.t(key)).font(Theme.label(11)).lineLimit(1).minimumScaleFactor(0.7)
+                if let note {
+                    Spacer(minLength: 2)
+                    Text(note).font(Theme.label(10)).foregroundStyle(Theme.pink).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
             PixelBar(value: value, fill: color, segments: 8, height: 10)
         }
         .accessibilityElement(children: .combine)
@@ -486,6 +522,7 @@ struct HomeView: View {
         case .album: AlbumSheet(game: game)
         case .friends: FriendsSheet(game: game)
         case .settings: SettingsSheet(game: game)
+        case .pets: PetsSheet(game: game)
         }
     }
 
@@ -499,7 +536,7 @@ struct HomeView: View {
                 .chunky(Theme.yellow, radius: 12, shadow: 3)
                 .padding(.horizontal, 24)
                 // Below the top bar, over the pet's window: the coins and buttons stay in sight.
-                .padding(.top, (game.petCount > 1 ? 118 : 70) + screenInsets.top)
+                .padding(.top, 118 + screenInsets.top)
                 .transition(.move(edge: .top).combined(with: .opacity))
         }
     }

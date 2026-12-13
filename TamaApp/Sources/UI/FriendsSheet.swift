@@ -25,22 +25,77 @@ struct FriendsSheet: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
                 SheetHeader(title: L.t("friends")) { dismiss() }
+                petHeader
                 HStack(spacing: 10) {
                     tab(1, L.t("tab_together"))
                     tab(0, L.t("tab_visit"))
                 }
-                if mode == 0 { visits } else { together }
-                if !game.data.friends.isEmpty { friendsList }
+                if mode == 0 {
+                    visits
+                    if !game.data.friends.isEmpty { friendsList }
+                } else {
+                    together
+                }
             }
             .padding(20)
         }
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
         .onChange(of: code) { bad = false }
-        .sheet(isPresented: $scanning) { scanner }
+        .sheet(isPresented: $scanning) { ScanSheet(game: game) { scanning = false; dismiss() } }
         .onAppear {
             if let u = game.data.share?.url { shareURL = URL(string: u) }
         }
+    }
+
+    private var petName: String { game.pet.stage == .egg || game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name }
+
+    /// The pet this page is about, who it's shared with, and the way to your other pets.
+    private var petHeader: some View {
+        let p = game.pet
+        return HStack(spacing: 12) {
+            ZStack(alignment: .bottom) {
+                GridSky(night: false, cell: 12)
+                Rectangle().fill(Theme.mint).frame(height: 8)
+                PetSprite(species: p.species, stage: p.stage, mood: p.alive ? .happy : .dead, hat: p.hat, pixel: 2.6, form: p.form)
+                    .padding(.bottom, 5)
+            }
+            .frame(width: 70, height: 64)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.ink, lineWidth: 2))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(petName).font(Theme.label(18)).lineLimit(1)
+                HStack(spacing: 5) {
+                    Image(systemName: game.data.share == nil ? "person.fill" : "person.2.fill").font(.system(size: 11, weight: .bold))
+                    Text(shareState).font(Theme.body(12)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(game.data.share == nil ? Theme.muted : Theme.ink)
+            }
+            Spacer(minLength: 4)
+            Button {
+                Sound.shared.play("tap", volume: 0.6)
+                dismiss()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { game.requestedSheet = .pets }
+            } label: {
+                VStack(spacing: 1) {
+                    Image(systemName: "square.grid.2x2.fill").font(.system(size: 15, weight: .bold))
+                    Text("\(game.petCount)/\(Game.maxPets)").font(Theme.label(11))
+                }
+                .frame(width: 48, height: 48)
+            }
+            .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 12))
+            .accessibilityLabel(L.t("your_pets"))
+        }
+        .padding(10)
+        .chunky(game.data.share == nil ? Theme.white : (game.data.share?.mine ?? true) ? Theme.mint.opacity(0.35) : Theme.lavender, radius: 18)
+    }
+
+    private var shareState: String {
+        guard let s = game.data.share else { return L.t("share_state_none") }
+        let names = co.members.filter { !$0.owner && $0.id != co.me && $0.gone != true && !co.removed.contains($0.id) }.map(\.name)
+        if !s.mine { return L.t("share_state_friend", co.owner?.name ?? L.t("owner_anon")) }
+        if names.isEmpty { return L.t("share_state_waiting") }
+        return L.t("share_state_mine", ListFormatter.localizedString(byJoining: names))
     }
 
     private func tab(_ m: Int, _ title: String) -> some View {
@@ -120,73 +175,45 @@ struct FriendsSheet: View {
     // MARK: Together
 
     @ViewBuilder private var together: some View {
-        if game.data.share == nil {
-            Text(L.t("together_line2", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name, CoParent.maxFriends))
-                .font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.8))
-                .fixedSize(horizontal: false, vertical: true)
-        }
         if !CoParent.enabled {
             Label(L.t("together_setup"), systemImage: "icloud")
                 .font(Theme.label(14))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
                 .chunky(Theme.lavender, radius: 14)
+        } else if let s = game.data.share {
+            if s.mine { ownerView(s) } else { friendView(s) }
+            nameBox.padding(.top, 4)
         } else {
-            if let s = game.data.share {
-                // Who's looking after it comes first; your own name sits below.
-                if s.mine { ownerView(s) } else { friendView(s) }
-                morePets
-                nameBox
-            } else {
-                nameBox
-                if game.pet.alive {
-                    Button {
-                        Task {
-                            Sound.shared.play("select")
-                            shareURL = await co.startSharing()
-                        }
-                    } label: {
-                        HStack(spacing: 10) {
-                            if co.busy { ProgressView().tint(Theme.ink) } else { Image(systemName: "person.2.fill").font(.system(size: 16, weight: .bold)) }
-                            Text(L.t("together_start", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name)).font(Theme.label(16))
-                        }
-                        .frame(maxWidth: .infinity).padding(.vertical, 14)
-                    }
-                    .buttonStyle(ChunkyStyle(fill: Theme.mint))
-                    .disabled(co.busy)
-                }
-                scanButton
-                Text(L.t("together_join_line", Game.maxPets)).font(Theme.body(13)).foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let p = co.problem { Text(p).font(Theme.body(13)) }
-            }
-        }
-    }
-
-    /// While this pet is shared: join a friend's pet too, or start another pet of your own (each
-    /// gets its own tab: swipe between them).
-    @ViewBuilder private var morePets: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L.t("more_pets")).font(Theme.label(17)).padding(.top, 6)
-            Text(L.t("more_pets_line", game.petCount, Game.maxPets)).font(Theme.body(13)).foregroundStyle(Theme.muted)
+            Text(L.t("together_line2", petName, CoParent.maxFriends))
+                .font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
-            if game.petCount < Game.maxPets {
-                scanButton
+            if game.pet.alive {
                 Button {
-                    Sound.shared.play("select")
-                    game.addEgg()
-                    dismiss()
+                    Task {
+                        Sound.shared.play("select")
+                        shareURL = await co.startSharing()
+                    }
                 } label: {
                     HStack(spacing: 10) {
-                        Icon("egg", dot: 2).frame(height: 22)
-                        Text(L.t("new_pet")).font(Theme.label(16))
+                        if co.busy { ProgressView().tint(Theme.ink) } else { Image(systemName: "person.2.fill").font(.system(size: 16, weight: .bold)) }
+                        Text(L.t("together_start", petName)).font(Theme.label(16))
                     }
-                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                    .frame(maxWidth: .infinity).padding(.vertical, 14)
                 }
-                .buttonStyle(ChunkyStyle(fill: Theme.white))
-            } else {
-                Text(L.t("pets_full", Game.maxPets)).font(Theme.label(13))
+                .buttonStyle(ChunkyStyle(fill: Theme.mint))
+                .disabled(co.busy)
             }
+            if let p = co.problem { Text(p).font(Theme.body(13)) }
+            VStack(alignment: .leading, spacing: 10) {
+                Text(L.t("join_friend_title")).font(Theme.label(17))
+                Text(game.canAddPet ? L.t("together_join_line", Game.maxPets) : L.t("together_join_plus", petName, Game.maxPets))
+                    .font(Theme.body(13)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                scanButton
+            }
+            .padding(.top, 6)
+            nameBox.padding(.top, 4)
         }
     }
 
@@ -246,7 +273,6 @@ struct FriendsSheet: View {
     @ViewBuilder private func ownerView(_ s: PetShare) -> some View {
         let n = co.friends.count
         memberList(owner: true)
-        syncLine
         if n < CoParent.maxFriends, let url = shareURL ?? s.url.flatMap(URL.init(string:)) {
             codeCard(text: url.absoluteString, caption: L.t("together_code2"))
             ShareLink(item: url, subject: Text("Kibi"), message: Text(L.t("together_text", game.pet.name))) {
@@ -262,6 +288,7 @@ struct FriendsSheet: View {
                 .font(Theme.label(14)).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14).chunky(Theme.peach, radius: 14)
         }
+        syncLine
         Button { confirmStop = true } label: {
             Text(L.t("stop_sharing")).font(Theme.label(15)).frame(maxWidth: .infinity).padding(.vertical, 12)
         }
@@ -273,9 +300,6 @@ struct FriendsSheet: View {
 
     /// A friend's pet you're helping with: who owns it and who else helps, and leaving.
     @ViewBuilder private func friendView(_ s: PetShare) -> some View {
-        Label(L.t("together_joined2", co.owner?.name ?? L.t("owner_anon")), systemImage: "heart.fill")
-            .font(Theme.label(14)).frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14).chunky(Theme.lavender, radius: 14)
         memberList(owner: false)
         syncLine
         Button { confirmStop = true } label: {
@@ -293,8 +317,10 @@ struct FriendsSheet: View {
             if let p = co.problem {
                 Text(p).font(Theme.label(13))
             } else if let t = co.lastSync {
-                Text(L.t("synced")).font(Theme.label(13))
-                Text(t, style: .relative).font(Theme.label(13)).foregroundStyle(Theme.muted)
+                Text(L.t("sync_now")).font(Theme.label(13))
+                TimelineView(.periodic(from: .now, by: 20)) { _ in
+                    Text(Self.ago(t)).font(Theme.label(13)).foregroundStyle(Theme.muted)
+                }
             } else {
                 Text(L.t("syncing")).font(Theme.label(13))
             }
@@ -396,31 +422,6 @@ struct FriendsSheet: View {
                 .chunky(Theme.white, radius: 14, shadow: 3)
             }
         }
-    }
-
-    private var scanner: some View {
-        VStack(spacing: 14) {
-            SheetHeader(title: L.t("scan_code")) { scanning = false }
-            if CodeScanner.available {
-                CodeScanner { s in
-                    scanning = false
-                    Haptics.notify(.success)
-                    handle(s)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
-                Text(L.t("scan_line")).font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.75)).multilineTextAlignment(.center)
-            } else {
-                Spacer()
-                Image(systemName: "camera").font(.system(size: 40, weight: .bold))
-                Text(L.t("no_camera")).font(Theme.label(15)).multilineTextAlignment(.center)
-                Spacer()
-            }
-        }
-        .padding(20)
-        .foregroundStyle(Theme.ink)
-        .presentationBackground(Theme.paper)
-        .presentationCornerRadius(28)
     }
 
     /// A scanned or pasted code: a play date, or an invitation to look after a pet together.

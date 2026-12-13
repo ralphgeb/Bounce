@@ -1064,8 +1064,12 @@ final class Game {
 
     // MARK: Looking after one pet together, and more than one pet
 
-    /// The most pets one phone looks after: your own and up to five shared ones.
-    static let maxPets = 6
+    /// The most pets one phone looks after (yours and friends' together). More than one is a
+    /// Kibi Plus perk; pets you already have stay if Plus ends.
+    static let maxPets = 4
+
+    /// Whether another pet can get a tab now (Kibi Plus, and a free place).
+    var canAddPet: Bool { Plus.shared.active && petCount < Self.maxPets }
 
     var others: [PetSlot] { data.others ?? [] }
     var petCount: Int { 1 + others.count }
@@ -1192,6 +1196,7 @@ final class Game {
     /// just for you, or share each with different friends.
     func addEgg() {
         guard petCount < Self.maxPets else { say(L.t("pets_full", Self.maxPets)); return }
+        guard Plus.shared.active else { say(L.t("pets_plus")); return }
         Stats.shared.tap("new_pet")
         CoParent.shared.flush()
         putAside()
@@ -1207,6 +1212,22 @@ final class Game {
         CoParent.shared.switched()
         WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: false)
         say(L.t("new_pet_toast"))
+    }
+
+    /// Says goodbye to one of your own pets in a tab (not shared, so nobody else loses it). It goes
+    /// into the album like any pet that leaves.
+    func releasePet(_ id: UUID) {
+        guard let slot = others.first(where: { $0.id == id }), slot.share == nil else { return }
+        let p = slot.pet
+        if p.stage != .egg {
+            data.album.append(Memory(name: p.name, species: p.species, stage: p.stage, generation: p.generation,
+                                     days: p.ageDays(data.simNow), cause: .away, careMistakes: p.careMistakes, died: data.simNow, form: p.form))
+        }
+        data.others = others.filter { $0.id != id }
+        Stats.shared.tap("release_pet")
+        save()
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+        say(L.t("released", p.stage == .egg || p.name.isEmpty ? L.t("st.egg") : p.name))
     }
 
     /// Whether one of your pets (on screen or in a tab) is this shared pet already.

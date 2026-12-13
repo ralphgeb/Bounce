@@ -81,7 +81,8 @@ extension Game {
         Plus.shared.demoOff = true
         if scene == "powers" { d.owned += ["p_shield", "clover"] }
         // Pets in tabs, and a pet looked after together.
-        if ["tabs", "together", "joined"].contains(scene) {
+        if scene == "pets_plus" { Plus.shared.demoOn = true }
+        if ["tabs", "together", "joined", "pets", "pets_plus"].contains(scene) {
             var friendPet = Pet(species: .fox, generation: 1, now: now.addingTimeInterval(-4 * 86400))
             friendPet.stage = .child; friendPet.name = "Biscuit"; friendPet.hatched = friendPet.laid; friendPet.stageStart = now
             friendPet.lastTouched = now; friendPet.hunger = 14; friendPet.calls["hungry"] = now
@@ -89,7 +90,7 @@ extension Game {
             egg.lastTouched = now
             let shared = PetShare(record: "demo", zone: "Pets", owner: "someone", mine: false, url: nil, since: now)
             d.others = [PetSlot(pet: friendPet, stepped: now, share: shared, journey: [])]
-            if scene == "tabs" { d.others?.append(PetSlot(pet: egg, stepped: now, share: nil, journey: [])) }
+            if scene == "tabs" || scene == "pets" { d.others?.append(PetSlot(pet: egg, stepped: now, share: nil, journey: [])) }
             if scene == "together" {
                 d.share = PetShare(record: "demo2", zone: "Pets", owner: "me", mine: true, url: "https://www.icloud.com/share/0abcDEFghiJKLmnoPQRstu", since: now)
             }
@@ -124,6 +125,7 @@ extension Game {
         case "visit": overlay = .visit(d.friends[0], came: true)
         case "visit_out": overlay = .visit(d.friends[0], came: false)
         case "together", "joined": requestedSheet = .friends
+        case "pets", "pets_plus": requestedSheet = .pets
         case "tutorial": overlay = .tutorial
         case "away":
             overlay = .away(AwayReport(pet: data.pet.name, since: Date().addingTimeInterval(-8 * 3600), lines: [

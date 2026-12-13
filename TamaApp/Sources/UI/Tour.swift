@@ -32,6 +32,7 @@ struct Tour: View {
         ("teach", "tour_teach"),
         ("play", "tour_play"),
         ("friends", "tour_friends"),
+        ("pets", "tour_pets"),
         ("bars", "tour_bars"),
         ("top", "tour_top"),
         (nil, "tour_ready"),

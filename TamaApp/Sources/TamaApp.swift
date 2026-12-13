@@ -67,13 +67,14 @@ struct TamaApp: App {
             .alert(L.t("join_title", co.pendingName ?? "Kibi"), isPresented: Binding(
                 get: { co.pending != nil },
                 set: { if !$0 { co.declinePending() } })) {
-                if game.petCount < Game.maxPets {
+                if game.canAddPet {
                     Button(L.t("join_tab", co.pendingName ?? "Kibi")) { co.acceptPending(replace: false) }
                 }
                 Button(L.t("join_replace", Self.petLabel(game.pet)), role: .destructive) { co.acceptPending(replace: true) }
                 Button(L.t("cancel"), role: .cancel) { co.declinePending() }
             } message: {
-                Text(L.t(game.petCount < Game.maxPets ? "join_body2" : "join_body_full", co.pendingName ?? "Kibi", Self.petLabel(game.pet)))
+                Text(L.t(game.canAddPet ? "join_body2" : game.petCount >= Game.maxPets ? "join_body_full" : "join_body_plus",
+                         co.pendingName ?? "Kibi", Self.petLabel(game.pet)))
             }
             .alert(L.t("cloud_title"), isPresented: Binding(
                 get: { cloud.choice != nil },

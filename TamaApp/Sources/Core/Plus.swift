@@ -26,10 +26,13 @@ final class Plus {
     var message: String?
     /// Screenshots of the Plus offer.
     @ObservationIgnored var demoOff = false
+    /// Screenshots of what members see.
+    @ObservationIgnored var demoOn = false
 
     @ObservationIgnored private var updates: Task<Void, Never>?
 
     var active: Bool {
+        if demoOn { return true }
         if demoOff { return false }
         return subscribed || (testUntil.map { $0 > Date() } ?? false)
     }
@@ -134,6 +137,7 @@ struct PlusCard: View {
             if !compact {
                 VStack(alignment: .leading, spacing: 8) {
                     perk("ball", "plus_p1")
+                    perk("egg", "plus_p4")
                     perk("bolt", "plus_p2")
                     perk("heart", "plus_p3")
                 }

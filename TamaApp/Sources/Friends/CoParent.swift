@@ -256,7 +256,7 @@ final class CoParent {
             startPolling()
             Stats.shared.tap(replace ? "together_join_replace" : "together_join_tab")
             Sound.shared.play("win")
-            game.say(L.t("joined_toast", snap.pet.name))
+            game.say(L.t(replace ? "joined_toast_one" : "joined_toast", snap.pet.name))
         } catch {
             problem = describe(error)
             game.say(problem ?? "")

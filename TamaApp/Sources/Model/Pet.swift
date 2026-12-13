@@ -8,6 +8,8 @@ enum Need: String, Codable, CaseIterable {
 /// How a pet's life ended.
 enum Cause: String, Codable {
     case hunger, sick, sad, dirty, age
+    /// Not a death: you let the pet go to a new home to make room.
+    case away
 }
 
 /// One pet, and everything about how it's doing. Stats run 0…100; 100 is best.

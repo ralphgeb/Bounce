@@ -48,7 +48,7 @@ struct AlbumSheet: View {
                 } else {
                     ForEach(Array(game.data.album.reversed())) { m in
                         HStack(spacing: 14) {
-                            PetSprite(species: m.species, stage: m.stage, mood: m.cause == .age ? .happy : .sleep, pixel: 3.5, form: m.form)
+                            PetSprite(species: m.species, stage: m.stage, mood: m.cause == .age || m.cause == .away ? .happy : .sleep, pixel: 3.5, form: m.form)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(m.name).font(Theme.label(17))
                                 Text("\(L.species(m.species)) · \(L.stage(m.stage)) · \(L.t("gen", m.generation))").font(Theme.body(12))
