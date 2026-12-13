@@ -259,7 +259,7 @@ struct FriendsSheet: View {
         } message: { Text(L.t("leave_body", game.pet.name)) }
     }
 
-    private var syncLine: some View {
+    @ViewBuilder private var syncLine: some View {
         HStack(spacing: 8) {
             Image(systemName: co.problem == nil ? "checkmark.icloud" : "exclamationmark.icloud").font(.system(size: 15, weight: .bold))
             if let p = co.problem {
