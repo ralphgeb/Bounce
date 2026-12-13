@@ -69,7 +69,14 @@ final class CoParent {
     var pending: CKShare.Metadata?
     var pendingName: String?
     /// Who looks after the pet on screen, and who the owner removed.
-    var members: [Member] = []
+    var members: [Member] = [] {
+        // Remembered per pet, so swiping back to a shared pet shows its friends at once.
+        didSet {
+            guard !members.isEmpty, members != oldValue, let r = game.data.share?.record,
+                  let raw = try? JSONEncoder().encode(members) else { return }
+            UserDefaults.standard.set(raw, forKey: "co.members." + r)
+        }
+    }
     var removed: [String] = []
     /// This phone's iCloud user (to find our own line in `members`).
     private(set) var me: String?
@@ -358,6 +365,10 @@ final class CoParent {
     /// seconds while someone else was just active, 6 when it's quiet).
     func startPolling() {
         guard active, UserDefaults.standard.string(forKey: "demo") == nil else { return }
+        if members.isEmpty, let r = game.data.share?.record, let raw = UserDefaults.standard.data(forKey: "co.members." + r),
+           let list = try? JSONDecoder().decode([Member].self, from: raw) {
+            members = list         // the last list we saw, until iCloud answers
+        }
         poll?.cancel()
         poll = Task { @MainActor in
             while !Task.isCancelled {
