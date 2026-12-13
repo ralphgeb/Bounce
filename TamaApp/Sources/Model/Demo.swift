@@ -15,8 +15,12 @@ extension Game {
         }
         Prefs.shared.tutorialSeen = true
         // tour, tour3…: the first-launch tour (at that stop).
-        Prefs.shared.onboarded = !scene.hasPrefix("tour")
-        if scene.hasPrefix("tour") { Tour.startStep = max(0, (Int(scene.dropFirst(4)) ?? 1) - 1) }
+        // The tour may already be up from the first launch: close it, then open it at the stop.
+        Prefs.shared.onboarded = true
+        if scene.hasPrefix("tour") {
+            Tour.startStep = max(0, (Int(scene.dropFirst(4)) ?? 1) - 1)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { Prefs.shared.onboarded = false }
+        }
         if scene == "ja" { Prefs.shared.language = .ja } else { Prefs.shared.language = .en }
         let cal = Calendar.current
         let day = cal.startOfDay(for: Date())
