@@ -48,6 +48,10 @@ struct PetsSheet: View {
         }
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
+        .confirmationDialog(L.t("pets_add_q"), isPresented: $adding, titleVisibility: .visible) {
+            Button(L.t("hatch_egg")) { hatch() }
+            Button(L.t("join_friend_pet")) { scanning = true }
+        }
         .sheet(isPresented: $scanning) { ScanSheet(game: game) { scanning = false; dismiss() } }
         .confirmationDialog(L.t("let_go_q", name(letGo?.pet)), isPresented: Binding(get: { letGo != nil }, set: { if !$0 { letGo = nil } }),
                             titleVisibility: .visible) {
@@ -147,10 +151,6 @@ struct PetsSheet: View {
         }
         .buttonStyle(.plain)
         .disabled(!open)
-        .confirmationDialog(L.t("pets_add_q"), isPresented: $adding, titleVisibility: .visible) {
-            Button(L.t("hatch_egg")) { hatch() }
-            Button(L.t("join_friend_pet")) { scanning = true }
-        }
     }
 
     private var addButtons: some View {
