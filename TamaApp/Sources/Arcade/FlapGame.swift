@@ -66,12 +66,13 @@ struct FlapGame: View {
                               mood: over ? .sad : (flapFrame > 0 ? .happy : .idle),
                               hat: pet.hat, pixel: (u * 0.62).rounded(), form: pet.form)
                         .rotationEffect(.degrees(over ? 90 : max(-18, min(35, vy * 0.6))))
-                        .position(x: Self.petX * u, y: y * u)
+                        // Hovering in the middle until the first tap.
+                        .position(x: Self.petX * u, y: (running || over ? y : (h - ground) / 2) * u)
                     if !running && !over { PressStart { start(height: h - ground) } }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { flap() }
-                .onAppear { worldH = h - ground; y = (h - ground) / 2 }
+                .onAppear { worldH = h - ground }
             }
             .gameScreen()
             Text(L.t("g.flap_line")).font(Theme.label(13)).foregroundStyle(Theme.ink.opacity(0.7))
