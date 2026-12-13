@@ -96,6 +96,14 @@ struct PlaySheet: View {
             Text(L.t("arcade_line")).font(Theme.body(12)).foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
+            ToyBox(game: game) {
+                dismiss()
+                // Once this sheet has gone, the Shop opens.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(550))
+                    game.requestedSheet = .shop
+                }
+            }
             if !game.canPlay {
                 Text(game.pet.asleep ? L.t("sleeping_now") : L.t("too_tired"))
                     .font(Theme.label(15))
@@ -109,7 +117,6 @@ struct PlaySheet: View {
                 }
                 .padding(.horizontal, 2).padding(.vertical, 6)
                 if !Plus.shared.active { PlusCard(compact: true).padding(.top, 10).padding(.horizontal, 2) }
-                if !game.toys.isEmpty { toys.padding(.top, 10) }
             }
         }
         .padding(20)
@@ -175,29 +182,98 @@ struct PlaySheet: View {
         .opacity(game.canPlay ? 1 : 0.5)
     }
 
-    private var toys: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(L.t("toys")).font(Theme.label(16))
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(game.toys, id: \.self) { id in
-                        Button {
-                            game.playToy(id)
-                            dismiss()
-                        } label: {
-                            VStack(spacing: 6) {
-                                Icon(id, dot: 4).frame(height: 36)
-                                Text(L.t("item." + id)).font(Theme.label(12))
+}
+
+/// The toy box, at the top of Play: your pet in its little window with the toys you own lying
+/// about on the grass. Tap one and it plays with it right there. No toys yet? Empty outlines
+/// of what the Shop has, and a way there.
+struct ToyBox: View {
+    @Bindable var game: Game
+    var openShop: () -> Void
+    @State private var beat = 0
+    @State private var using: String?
+    @State private var spot: CGFloat = 0
+    private let timer = Timer.publish(every: 0.4, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        let toys = game.toys
+        let p = game.pet
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(L.t("toy_box")).font(Theme.label(16))
+                Spacer()
+                Text(toys.isEmpty ? L.t("toy_box_none") : L.t(using == nil ? "toy_box_tap" : "toy_box_fun"))
+                    .font(Theme.label(12)).foregroundStyle(Theme.muted)
+            }
+            ZStack(alignment: .bottomLeading) {
+                GridSky(cell: 16)
+                Rectangle().fill(Theme.mint).frame(height: 12)
+                    .overlay(Rectangle().fill(Theme.ink).frame(height: 2), alignment: .top)
+                GeometryReader { g in
+                    let n = max(1, toys.isEmpty ? 4 : toys.count)
+                    let slot = (g.size.width - 70) / CGFloat(n)
+                    ZStack(alignment: .bottomLeading) {
+                        // The toys, each bobbing to its own beat.
+                        if toys.isEmpty {
+                            ForEach(Array(["ball", "kite", "yarn", "robot"].enumerated()), id: \.offset) { i, id in
+                                Icon(id, dot: 3).saturation(0).opacity(0.25)
+                                    .offset(x: 70 + CGFloat(i) * slot + (slot - 36) / 2, y: -14)
                             }
-                            .frame(width: 96).padding(.vertical, 10)
+                        } else {
+                            ForEach(Array(toys.enumerated()), id: \.element) { i, id in
+                                Button { play(id, at: 70 + CGFloat(i) * slot + (slot - 36) / 2) } label: {
+                                    Icon(id, dot: 3)
+                                        .frame(width: 40, height: 44)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(!game.canPlay)
+                                .offset(x: 70 + CGFloat(i) * slot + (slot - 40) / 2,
+                                        y: -12 - ((beat + i) % 3 == 0 ? 4 : 0) - (using == id ? 18 : 0))
+                                .accessibilityLabel(L.t("item." + id))
+                            }
                         }
-                        .buttonStyle(RetroButtonStyle(fill: Theme.white))
+                        // The pet, who runs over to the toy you tapped.
+                        PetSprite(species: p.species, stage: p.stage,
+                                  mood: p.asleep ? .sleep : (using != nil ? .happy : (beat % 6 == 0 ? .blink : .idle)),
+                                  hat: p.hat, pixel: 3, flipped: spot > 0, form: p.form)
+                            .offset(x: 8 + spot, y: -12 - (using != nil && beat % 2 == 0 ? 6 : 0))
+                            .animation(.snappy(duration: 0.35), value: spot)
+                        if using != nil {
+                            Icon("heart", dot: 2.5).offset(x: 30 + spot, y: -70 - CGFloat(beat % 2) * 4)
+                        }
                     }
+                    .frame(width: g.size.width, height: g.size.height, alignment: .bottomLeading)
                 }
-                .padding(.vertical, 6).padding(.horizontal, 2)
+            }
+            .frame(height: 112)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
+            if toys.isEmpty {
+                Button(action: openShop) {
+                    HStack(spacing: 8) {
+                        Icon("kite", dot: 2).frame(height: 20)
+                        Text(L.t("toy_box_shop")).font(Theme.label(14))
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 10)
+                }
+                .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 12))
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .onReceive(timer) { _ in beat += 1 }
+    }
+
+    private func play(_ id: String, at x: CGFloat) {
+        guard using == nil else { return }
+        spot = max(0, x - 50)
+        using = id
+        Haptics.tap(.light)
+        game.playToy(id)
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.6))
+            using = nil
+            spot = 0
+        }
     }
 }
 

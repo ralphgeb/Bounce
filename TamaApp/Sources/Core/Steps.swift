@@ -1,7 +1,9 @@
 import CoreMotion
 import Foundation
+import HealthKit
 
-/// Today's steps from the iPhone's motion chip (no Health access needed). Asks permission the
+/// Today's steps, the same number Apple Health shows (it adds an Apple Watch's steps to the
+/// iPhone's), or the iPhone's motion chip on its own if Health isn't allowed. Asks permission the
 /// first time it's used; your steps never leave the phone.
 @MainActor
 enum Steps {
@@ -16,8 +18,38 @@ enum Steps {
 
     static var allowed: Bool { CMPedometer.authorizationStatus() == .authorized }
 
-    /// Steps since midnight, or nil if they can't be read.
+    private static let health = HKHealthStore()
+
+    /// Steps since midnight (the higher of Health's count and the iPhone's), or nil if neither can be read.
     static func today() async -> Int? {
+        let fromHealth = await healthToday()
+        let fromPhone = await phoneToday()
+        switch (fromHealth, fromPhone) {
+        case let (h?, p?): return max(h, p)
+        case let (h?, nil): return h
+        default: return fromPhone
+        }
+    }
+
+    /// Apple Health's step count for today (iPhone and Apple Watch together, without counting twice).
+    private static func healthToday() async -> Int? {
+        guard HKHealthStore.isHealthDataAvailable(), let type = HKQuantityType.quantityType(forIdentifier: .stepCount) else { return nil }
+        let store = health
+        // Shows Apple's Health permission sheet the first time only.
+        try? await store.requestAuthorization(toShare: [], read: [type])
+        let start = Calendar.current.startOfDay(for: Date())
+        let range = HKQuery.predicateForSamples(withStart: start, end: Date(), options: .strictStartDate)
+        return await withCheckedContinuation { (cont: CheckedContinuation<Int?, Never>) in
+            let q = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: range, options: .cumulativeSum) { @Sendable _, stats, _ in
+                let n = stats?.sumQuantity()?.doubleValue(for: .count())
+                cont.resume(returning: n.map { Int($0) })
+            }
+            store.execute(q)
+        }
+    }
+
+    /// The iPhone's own count, from its motion chip.
+    private static func phoneToday() async -> Int? {
         guard available, !denied else { return nil }
         let start = Calendar.current.startOfDay(for: Date())
         let p = pedometer

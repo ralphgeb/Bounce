@@ -233,7 +233,6 @@ final class Stats {
             "coins": s.coins,
             "energy": s.boxes ?? 0,
             "streak": s.streak ?? 0,
-            "steps_today": g.stepsToday,
             "games_won": s.gamesWon,
             "played_today": s.playedDay == Self.gameDay ? (s.played ?? []) : [],
             "best": s.arcade ?? [:],

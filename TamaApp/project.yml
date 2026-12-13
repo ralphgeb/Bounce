@@ -36,6 +36,9 @@ targets:
         # The same pet on all your devices (iCloud key-value storage, Sources/Core/CloudSave.swift).
         com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
         keychain-access-groups: ["$(AppIdentifierPrefix)com.ralphgeb.bounce.shared"]
+        # Today's steps as Apple Health counts them (with an Apple Watch's), read only (Sources/Core/Steps.swift).
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     info:
       path: Sources/Info.plist
       properties:
@@ -65,6 +68,7 @@ targets:
         # GitHub secrets TAMA_STATS_URL and TAMA_STATS_KEY; empty means the app sends nothing.
         TamaStatsURL: $(TAMA_STATS_URL)
         TamaStatsKey: $(TAMA_STATS_KEY)
+        NSHealthShareUsageDescription: Kibi reads today's step count from Health (including your Apple Watch) so your walks can feed, cheer up and slim down your pet. Nothing else is read, and your steps stay on your iPhone.
         NSMotionUsageDescription: Kibi reads your step count so your walks can feed, cheer up and slim down your pet. Your steps stay on your iPhone.
         CFBundleURLTypes:
           - CFBundleURLName: Kibi

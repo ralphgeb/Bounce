@@ -904,7 +904,7 @@ final class Game {
             data.stepTreats = 0
             data.bigWalk = false
         }
-        if let s = await Steps.today() { data.stepsToday = s }
+        if let s = await Steps.today() { data.stepsToday = max(data.stepsToday, s) }   // never counts down within a day
         applySteps()
     }
 
