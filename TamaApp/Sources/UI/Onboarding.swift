@@ -12,7 +12,8 @@ struct Onboarding: View {
     @State private var asked = false
     @FocusState private var typing: Bool
     private let timer = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
-    static let pages = 5
+    static let keys = ["ob1", "ob2", "ob3", "ob3b", "ob4", "ob5"]
+    static var pages: Int { keys.count }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -76,8 +77,8 @@ struct Onboarding: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 18) {
                 SkyWindow(night: i == 1) { picture(i).frame(maxWidth: .infinity) }
-                Text(L.t("ob\(i + 1)_t")).font(Theme.label(26)).multilineTextAlignment(.center)
-                Text(L.t("ob\(i + 1)_b")).font(Theme.body(16)).multilineTextAlignment(.center)
+                Text(L.t(Self.keys[i] + "_t")).font(Theme.label(26)).multilineTextAlignment(.center)
+                Text(L.t(Self.keys[i] + "_b")).font(Theme.body(16)).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 if i == Self.pages - 1 { lastPage }
             }
@@ -156,6 +157,13 @@ struct Onboarding: View {
                 }
             }
         case 3:
+            // A life: young to old, and the potion that buys time back.
+            HStack(alignment: .bottom, spacing: 14) {
+                PetSprite(species: .bear, stage: .senior, mood: beat % 4 == 0 ? .blink : .idle, pixel: 5)
+                Icon("p_mend", dot: 4).offset(y: -30 + up)
+                Icon("heart", dot: 4).offset(y: -60)
+            }
+        case 4:
             // Friends: a play date, and one pet looked after by several people.
             HStack(alignment: .bottom, spacing: 8) {
                 PetSprite(species: .dog, stage: .child, mood: .happy, pixel: 5).offset(y: up)

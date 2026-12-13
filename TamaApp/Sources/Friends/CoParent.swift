@@ -23,8 +23,17 @@ struct Member: Codable, Identifiable, Equatable {
     var gone: Bool?          // they left
 }
 
+/// One thing someone did for a shared pet ("Sam fed it"), for the "while you were away" summary.
+struct Deed: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var who: String          // their member id
+    var name: String
+    var what: String         // fed, snack, cleaned, medicine, light, taught, played, stroked, walked
+    var at: Date
+}
+
 /// What goes up to iCloud: the pet and the game clock it was saved at, so the other phone can
-/// run the clock on from there, and who's looking after it.
+/// run the clock on from there, who's looking after it, and what each of them did lately.
 private struct Snapshot: Codable {
     var pet: Pet
     var simNow: Date
@@ -33,6 +42,7 @@ private struct Snapshot: Codable {
     var by: String
     var members: [Member]?
     var removed: [String]?
+    var log: [Deed]?
 }
 
 /// Looking after one pet together: the pet is kept in iCloud (an Apple share, the same thing
@@ -63,6 +73,10 @@ final class CoParent {
     var removed: [String] = []
     /// This phone's iCloud user (to find our own line in `members`).
     private(set) var me: String?
+    /// What everyone did lately (the newest 80, from the last three days).
+    private var log: [Deed] = []
+    /// The app just came to the front: the next news is a summary, not a passing message.
+    private var justOpened = true
 
     /// The name friends see for you.
     var myName: String {
@@ -227,6 +241,8 @@ final class CoParent {
                 members.insert(Member(id: "owner", name: L.t("owner_anon"), owner: true, joined: Date(), changed: Date()), at: 0)
             }
             removed = snap.removed ?? []
+            log = snap.log ?? []
+            UserDefaults.standard.set(Date(), forKey: "co.seen." + rootID.recordName)   // old news isn't news
             base = snap.pet
             lastSeen = rec["updated"] as? Date
             pushNow()
@@ -301,7 +317,7 @@ final class CoParent {
         guard active else { return }
         pushTask?.cancel()
         pushTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.5))
+            try? await Task.sleep(for: .seconds(0.4))
             if Task.isCancelled { return }
             pushNow()
         }
@@ -330,6 +346,7 @@ final class CoParent {
 
     private func reset() {
         base = nil
+        log = []
         lastSeen = nil
         members = []
         removed = []
@@ -337,15 +354,60 @@ final class CoParent {
         lastSync = nil
     }
 
-    /// Checks for the other phones' changes every 15 seconds while the app is open.
+    /// Checks for the other phones' changes every few seconds while the app is open (every 3
+    /// seconds while someone else was just active, 6 when it's quiet).
     func startPolling() {
         guard active, UserDefaults.standard.string(forKey: "demo") == nil else { return }
         poll?.cancel()
         poll = Task { @MainActor in
             while !Task.isCancelled {
                 await pull()
-                try? await Task.sleep(for: .seconds(15))
+                let busy = members.contains { $0.id != me && Date().timeIntervalSince($0.changed) < 120 }
+                try? await Task.sleep(for: .seconds(busy ? 3 : 6))
             }
+        }
+    }
+
+    /// The app came to the front: catch up now, and sum up what friends did meanwhile.
+    func opened() {
+        justOpened = true
+        startPolling()
+    }
+
+    /// Something done for the shared pet on screen, for the friends' summary.
+    func note(_ what: String) {
+        guard active, let me else { return }
+        log.append(Deed(who: me, name: shownName, what: what, at: Date()))
+        trimLog()
+    }
+
+    private func trimLog() {
+        let cutoff = Date().addingTimeInterval(-3 * 86400)
+        log = Array(log.filter { $0.at > cutoff }.sorted { $0.at < $1.at }.suffix(80))
+    }
+
+    /// Everything friends did that this phone hasn't shown yet: a summary card when you've just
+    /// opened the app, otherwise a passing message ("Sam fed Uni").
+    private func report(_ remote: [Deed], record: String) {
+        let key = "co.seen." + record
+        let seen = UserDefaults.standard.object(forKey: key) as? Date ?? .distantPast
+        let fresh = remote.filter { $0.who != me && $0.at > seen }.sorted { $0.at < $1.at }
+        let wasOpening = justOpened
+        justOpened = false
+        guard let last = fresh.last else { return }
+        UserDefaults.standard.set(last.at, forKey: key)
+        let pet = game.pet.name
+        if wasOpening && fresh.count > 1 {
+            var order: [String] = []
+            var byName: [String: [String: Int]] = [:]
+            for d in fresh {
+                if byName[d.name] == nil { order.append(d.name) }
+                byName[d.name, default: [:]][d.what, default: 0] += 1
+            }
+            let lines = order.map { n in AwayLine(name: n, deeds: byName[n] ?? [:]) }
+            game.showAway(AwayReport(pet: pet, since: fresh.first?.at ?? Date(), lines: lines))
+        } else {
+            game.say(L.t("deed_toast", last.name, L.t("deed." + last.what), pet))
         }
     }
 
@@ -370,6 +432,8 @@ final class CoParent {
             problem = nil
             members = Self.mergeMembers(members, snap.members ?? [])
             removed = Array(Set(removed).union(snap.removed ?? []))
+            log = Self.mergeLog(log, snap.log ?? [])
+            report(snap.log ?? [], record: s.record)
             if !s.mine, let me, removed.contains(me) {
                 // The owner took us off this pet.
                 if let shareRef = rec.share { _ = try? await container.sharedCloudDatabase.modifyRecords(saving: [], deleting: [shareRef.recordID]) }
@@ -422,6 +486,7 @@ final class CoParent {
                 }
                 snap.members = Self.mergeMembers(local.members ?? [], remote?.members ?? [])
                 snap.removed = Array(Set(local.removed ?? []).union(remote?.removed ?? []))
+                snap.log = Self.mergeLog(local.log ?? [], remote?.log ?? [])
                 fill(rec, snap)
                 _ = try await db.modifyRecords(saving: [rec], deleting: [], savePolicy: .ifServerRecordUnchanged)
                 if game.data.share?.record == s.record {
@@ -432,6 +497,7 @@ final class CoParent {
                     lastSeen = rec["updated"] as? Date
                     members = snap.members ?? members
                     removed = snap.removed ?? removed
+                    log = snap.log ?? log
                     lastSync = Date()
                     problem = nil
                 } else {
@@ -455,7 +521,15 @@ final class CoParent {
             m[i].name = shownName
         }
         return Snapshot(pet: game.pet, simNow: game.simNow, stepped: game.data.stepped, real: game.data.lastReal,
-                        by: UIDevice.current.name, members: m, removed: removed)
+                        by: UIDevice.current.name, members: m, removed: removed, log: log)
+    }
+
+    /// Both logs together, each deed once, newest 80.
+    static func mergeLog(_ a: [Deed], _ b: [Deed]) -> [Deed] {
+        var seen = Set<UUID>()
+        let cutoff = Date().addingTimeInterval(-3 * 86400)
+        let all = (a + b).filter { seen.insert($0.id).inserted && $0.at > cutoff }.sorted { $0.at < $1.at }
+        return Array(all.suffix(80))
     }
 
     /// Both lists of who's looking after the pet: for each person, the line their phone changed last.

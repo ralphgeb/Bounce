@@ -12,11 +12,11 @@ struct TamaWidgets: WidgetBundle {
 /// The pet with its care bars and buttons.
 struct TamaWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TamaWidget", provider: PetProvider()) { entry in
+        AppIntentConfiguration(kind: "TamaWidget", intent: PickPet.self, provider: PetProvider()) { entry in
             TamaWidgetView(entry: entry)
         }
         .configurationDisplayName("Kibi")
-        .description("Your pet on your home screen. Feed it, clean up and give it a pat right here.")
+        .description("Your pet on your home screen. Feed it, clean up and give it a pat right here. Got more than one? Edit the widget to choose which.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -24,7 +24,7 @@ struct TamaWidget: Widget {
 /// Just the pet, wandering in its window: no buttons or bars. Tap it for a pat.
 struct TamaPetWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "TamaPetOnly", provider: PetProvider()) { entry in
+        AppIntentConfiguration(kind: "TamaPetOnly", intent: PickPet.self, provider: PetProvider()) { entry in
             TamaWidgetView(entry: entry, petOnly: true)
         }
         .configurationDisplayName("Kibi · just the pet")

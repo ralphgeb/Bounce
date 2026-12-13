@@ -15,6 +15,7 @@ struct OverlayView: View {
                 case .death(let m): GoodbyeCard(game: game, memory: m)
                 case .visit(let f, let came): VisitCard(game: game, friend: f, came: came)
                 case .tutorial: TutorialCard(game: game)
+                case .away(let r): AwayCard(game: game, report: r)
                 }
             }
             .padding(20)
@@ -229,6 +230,61 @@ struct VisitCard: View {
         .padding(20)
         .chunky(Theme.white, radius: 24)
         .onReceive(timer) { _ in beat += 1 }
+    }
+}
+
+/// What friends did for a shared pet while you were away: "Sam fed it 2×, cleaned it".
+struct AwayCard: View {
+    @Bindable var game: Game
+    let report: AwayReport
+    @State private var beat = 0
+    private let timer = Timer.publish(every: 0.45, on: .main, in: .common).autoconnect()
+    private static let order = ["fed", "snack", "cleaned", "medicine", "calmed", "taught", "played", "light"]
+
+    var body: some View {
+        let p = game.pet
+        VStack(spacing: 14) {
+            SkyWindow {
+                HStack(alignment: .bottom, spacing: 10) {
+                    PetSprite(species: p.species, stage: p.stage, mood: p.alive ? .happy : .dead, hat: p.hat, pixel: 7, form: p.form)
+                        .offset(y: beat % 2 == 0 ? 0 : -6)
+                    Icon("heart", dot: 4).offset(y: -60 - CGFloat(beat % 3) * 4)
+                }
+            }
+            PixelText(L.t("away_title"), dot: 3)
+            Text(L.t("away_line", report.pet)).font(Theme.label(17)).multilineTextAlignment(.center)
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(report.lines) { line in
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "person.fill").font(.system(size: 13, weight: .bold))
+                            .frame(width: 28, height: 28)
+                            .background(Circle().fill(Theme.mint))
+                            .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(line.name).font(Theme.label(15))
+                            Text(words(line)).font(Theme.body(13)).foregroundStyle(Theme.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .chunky(Theme.paper, radius: 14, shadow: 3)
+            BigButton(title: L.t("away_ok")) { game.overlay = nil }
+        }
+        .padding(20)
+        .chunky(Theme.white, radius: 24)
+        .onReceive(timer) { _ in beat += 1 }
+    }
+
+    private func words(_ line: AwayLine) -> String {
+        let keys = Self.order.filter { line.deeds[$0] != nil } + line.deeds.keys.filter { !Self.order.contains($0) }.sorted()
+        return keys.map { k in
+            let n = line.deeds[k] ?? 1
+            return L.t("did." + k) + (n > 1 ? " ×\(n)" : "")
+        }.joined(separator: ", ")
     }
 }
 

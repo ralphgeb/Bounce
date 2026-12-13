@@ -85,12 +85,14 @@ struct ShopSheet: View {
     }
 
     private func cell(_ item: Item) -> some View {
-        let owned = item.kind != .food && game.owns(item.id)
+        let owned = item.kind != .food && item.id != "p_mend" && game.owns(item.id)
         let wearing = game.pet.hat == item.id
         let afford = game.coins >= item.price
         return Button {
             if item.id == "p_youth" {
                 youth = true
+            } else if item.id == "p_mend" {
+                game.mendMistake()
             } else if item.kind == .hat && owned {
                 game.wear(wearing ? nil : item.id)
             } else if !owned {

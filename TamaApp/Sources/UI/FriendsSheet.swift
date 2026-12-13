@@ -9,13 +9,15 @@ struct FriendsSheet: View {
     @Environment(\.paneClose) private var paneClose
     /// Closes the sheet, or the right-hand pane on a wide screen.
     private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
-    @State private var mode = 0            // 0 play dates, 1 together
+    @State private var mode = 1            // 1 together (first), 0 play dates
     @State private var scanning = false
     @State private var code = ""
     @State private var bad = false
     @State private var shareURL: URL?
     @State private var co = CoParent.shared
     @State private var myName = ""
+    @State private var editingName = false
+    @FocusState private var nameFocus: Bool
     @State private var confirmStop = false
     @State private var removing: Member?
 
@@ -24,8 +26,8 @@ struct FriendsSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 SheetHeader(title: L.t("friends")) { dismiss() }
                 HStack(spacing: 10) {
-                    tab(0, L.t("tab_visit"))
                     tab(1, L.t("tab_together"))
+                    tab(0, L.t("tab_visit"))
                 }
                 if mode == 0 { visits } else { together }
                 if !game.data.friends.isEmpty { friendsList }
@@ -38,7 +40,6 @@ struct FriendsSheet: View {
         .sheet(isPresented: $scanning) { scanner }
         .onAppear {
             if let u = game.data.share?.url { shareURL = URL(string: u) }
-            if game.data.share != nil { mode = 1 }
         }
     }
 
@@ -119,9 +120,11 @@ struct FriendsSheet: View {
     // MARK: Together
 
     @ViewBuilder private var together: some View {
-        Text(L.t("together_line2", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name, CoParent.maxFriends))
-            .font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.8))
-            .fixedSize(horizontal: false, vertical: true)
+        if game.data.share == nil {
+            Text(L.t("together_line2", game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name, CoParent.maxFriends))
+                .font(Theme.body(14)).foregroundStyle(Theme.ink.opacity(0.8))
+                .fixedSize(horizontal: false, vertical: true)
+        }
         if !CoParent.enabled {
             Label(L.t("together_setup"), systemImage: "icloud")
                 .font(Theme.label(14))
@@ -129,10 +132,12 @@ struct FriendsSheet: View {
                 .padding(14)
                 .chunky(Theme.lavender, radius: 14)
         } else {
-            nameBox
             if let s = game.data.share {
+                // Who's looking after it comes first; your own name sits below.
                 if s.mine { ownerView(s) } else { friendView(s) }
+                nameBox
             } else {
+                nameBox
                 if game.pet.alive {
                     Button {
                         Task {
@@ -157,27 +162,63 @@ struct FriendsSheet: View {
         }
     }
 
-    /// The name your friends see next to you.
-    private var nameBox: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(L.t("your_name")).font(Theme.label(14)).foregroundStyle(Theme.muted)
-            TextField(L.t("your_name_hint"), text: $myName)
-                .textInputAutocapitalization(.words)
-                .autocorrectionDisabled()
-                .submitLabel(.done)
-                .font(Theme.body(15))
-                .padding(12)
-                .chunky(Theme.white, radius: 12, shadow: 3)
-                .onSubmit { co.myName = myName }
-                .onChange(of: myName) { _, n in if n.count > 20 { myName = String(n.prefix(20)) } }
+    /// The name your friends see next to you: set once, then kept (Edit to change it on purpose).
+    @ViewBuilder private var nameBox: some View {
+        let saved = co.myName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if saved.isEmpty || editingName {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(L.t("your_name")).font(Theme.label(14)).foregroundStyle(Theme.muted)
+                HStack(spacing: 10) {
+                    TextField(L.t("your_name_hint"), text: $myName)
+                        .textInputAutocapitalization(.words)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .focused($nameFocus)
+                        .font(Theme.body(15))
+                        .padding(12)
+                        .chunky(Theme.white, radius: 12, shadow: 3)
+                        .onSubmit(saveName)
+                        .onChange(of: myName) { _, n in if n.count > 20 { myName = String(n.prefix(20)) } }
+                    Button(L.t("save"), action: saveName)
+                        .font(Theme.label(15)).padding(.horizontal, 16).frame(height: 46)
+                        .buttonStyle(ChunkyStyle(fill: Theme.yellow, radius: 12))
+                        .disabled(myName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .onAppear { myName = co.myName }
+        } else {
+            HStack(spacing: 10) {
+                Image(systemName: "person.crop.circle.fill").font(.system(size: 20, weight: .bold))
+                Text(L.t("you_appear_as")).font(Theme.body(14)).foregroundStyle(Theme.muted)
+                Text(saved).font(Theme.label(16)).lineLimit(1)
+                Spacer(minLength: 4)
+                Button {
+                    myName = saved
+                    editingName = true
+                    nameFocus = true
+                } label: {
+                    Image(systemName: "pencil").font(.system(size: 15, weight: .bold)).frame(width: 38, height: 34)
+                }
+                .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 10))
+                .accessibilityLabel(L.t("edit_name"))
+            }
         }
-        .onAppear { myName = co.myName }
-        .onDisappear { if myName != co.myName { co.myName = myName } }
+    }
+
+    private func saveName() {
+        let n = myName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty else { return }
+        co.myName = n
+        nameFocus = false
+        editingName = false
+        Sound.shared.play("select", volume: 0.6)
     }
 
     /// Your pet, shared: the code to invite more friends, who's looking after it, and removing someone.
     @ViewBuilder private func ownerView(_ s: PetShare) -> some View {
         let n = co.friends.count
+        memberList(owner: true)
+        syncLine
         if n < CoParent.maxFriends, let url = shareURL ?? s.url.flatMap(URL.init(string:)) {
             codeCard(text: url.absoluteString, caption: L.t("together_code2"))
             ShareLink(item: url, subject: Text("Kibi"), message: Text(L.t("together_text", game.pet.name))) {
@@ -193,8 +234,6 @@ struct FriendsSheet: View {
                 .font(Theme.label(14)).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14).chunky(Theme.peach, radius: 14)
         }
-        syncLine
-        memberList(owner: true)
         Button { confirmStop = true } label: {
             Text(L.t("stop_sharing")).font(Theme.label(15)).frame(maxWidth: .infinity).padding(.vertical, 12)
         }
@@ -209,8 +248,8 @@ struct FriendsSheet: View {
         Label(L.t("together_joined2", co.owner?.name ?? L.t("owner_anon")), systemImage: "heart.fill")
             .font(Theme.label(14)).frame(maxWidth: .infinity, alignment: .leading)
             .padding(14).chunky(Theme.lavender, radius: 14)
-        syncLine
         memberList(owner: false)
+        syncLine
         Button { confirmStop = true } label: {
             Text(L.t("leave_shared")).font(Theme.label(15)).frame(maxWidth: .infinity).padding(.vertical, 12)
         }
@@ -233,6 +272,8 @@ struct FriendsSheet: View {
             }
             Spacer()
         }
+        Text(L.t("sync_note")).font(Theme.body(12)).foregroundStyle(Theme.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Everyone looking after the pet: the owner first, then each friend, with when they last

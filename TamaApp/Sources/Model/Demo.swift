@@ -123,6 +123,11 @@ extension Game {
         case "visit_out": overlay = .visit(d.friends[0], came: false)
         case "together", "joined": requestedSheet = .friends
         case "tutorial": overlay = .tutorial
+        case "away":
+            overlay = .away(AwayReport(pet: data.pet.name, since: Date().addingTimeInterval(-8 * 3600), lines: [
+                AwayLine(name: "Sam", deeds: ["fed": 2, "cleaned": 1, "light": 1]),
+                AwayLine(name: "Noor", deeds: ["played": 1, "medicine": 2, "taught": 1]),
+            ]))
         case _ where scene.hasPrefix("tut") && Int(scene.dropFirst(3)) != nil:
             requestedTutorialPage = (Int(scene.dropFirst(3)) ?? 1) - 1
             overlay = .tutorial

@@ -32,12 +32,18 @@ struct CareIntent: AppIntent {
     static var isDiscoverable: Bool { false }
 
     @Parameter(title: "Care") var action: String
+    /// Which pet's widget it was ("" for the pet on screen).
+    @Parameter(title: "Pet") var pet: String
 
     init() {}
-    init(_ a: CareAction) { action = a.rawValue }
+    init(_ a: CareAction, pet key: String? = nil) {
+        action = a.rawValue
+        pet = key ?? ""
+    }
 
     func perform() async throws -> some IntentResult {
-        guard let a = CareAction(rawValue: action), var s = Shared.loadSnapshot() else { return .result() }
+        let key: String? = pet.isEmpty ? nil : pet
+        guard let a = CareAction(rawValue: action), var s = Shared.loadSnapshot(pet: key) else { return .result() }
         let now = Date()
         var p = s.pet
         var sim = s.simNow
@@ -51,18 +57,49 @@ struct CareIntent: AppIntent {
         // Every press sends the pet hopping somewhere new.
         let old = s.spot ?? 0
         s.spot = ([-3, -2, -1, 0, 1, 2, 3].filter { abs($0 - old) >= 2 }).randomElement() ?? 0
-        Shared.saveSnapshot(s)
-        if did { Shared.addAction(WidgetAction(action: a, at: now)) }
+        // The copy for this pet, and the on-screen copy too when it's the pet on screen.
+        Shared.saveSnapshot(s, pet: p.widgetKey)
+        if key == nil || Shared.loadSnapshot()?.pet.widgetKey == p.widgetKey { Shared.saveSnapshot(s) }
+        if did { Shared.addAction(WidgetAction(action: a, at: now, pet: p.widgetKey)) }
         // Every Kibi widget on the home screen shows the same moment, not just the one tapped.
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }
 }
 
+// MARK: Which pet
+
+/// One of your pets, to pick in the widget's settings (hold the widget › Edit Widget).
+struct PetChoice: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Pet" }
+    static var defaultQuery = PetChoiceQuery()
+    var id: String
+    var name: String
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
+}
+
+struct PetChoiceQuery: EntityQuery {
+    func entities(for identifiers: [String]) async throws -> [PetChoice] {
+        Shared.loadPets().filter { identifiers.contains($0.key) }.map { PetChoice(id: $0.key, name: $0.name) }
+    }
+    func suggestedEntities() async throws -> [PetChoice] {
+        Shared.loadPets().map { PetChoice(id: $0.key, name: $0.name + ($0.shared == true ? " 👥" : "")) }
+    }
+}
+
+struct PickPet: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource { "Which pet" }
+    static var description: IntentDescription { "Show one of your pets. Leave it empty for the pet on screen in the app." }
+    @Parameter(title: "Pet") var pet: PetChoice?
+    init() {}
+}
+
 // MARK: Timeline
 
 struct PetEntry: TimelineEntry {
     let date: Date
+    /// Which pet (nil: the one on screen in the app).
+    var petKey: String? = nil
     let pet: Pet?
     let simNow: Date
     let japanese: Bool
@@ -74,7 +111,7 @@ struct PetEntry: TimelineEntry {
     var reaction: String?
 }
 
-struct PetProvider: TimelineProvider {
+struct PetProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> PetEntry {
         var p = Pet(species: .cat, generation: 1, now: Date())
         p.stage = .teen
@@ -84,13 +121,13 @@ struct PetProvider: TimelineProvider {
         return PetEntry(date: Date(), pet: p, simNow: Date(), japanese: false, coins: 120, boxes: 3)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (PetEntry) -> Void) {
-        completion(context.isPreview ? placeholder(in: context) : (entries().first ?? placeholder(in: context)))
+    func snapshot(for configuration: PickPet, in context: Context) async -> PetEntry {
+        context.isPreview ? placeholder(in: context) : (Self.entries(configuration.pet?.id).first ?? placeholder(in: context))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<PetEntry>) -> Void) {
-        let list = entries()
-        completion(Timeline(entries: list.isEmpty ? [placeholder(in: context)] : list, policy: .atEnd))
+    func timeline(for configuration: PickPet, in context: Context) async -> Timeline<PetEntry> {
+        let list = Self.entries(configuration.pet?.id)
+        return Timeline(entries: list.isEmpty ? [placeholder(in: context)] : list, policy: .atEnd)
     }
 
     /// Where the pet stands in a given minute: it wanders to a new spot every minute, the same
@@ -102,15 +139,16 @@ struct PetProvider: TimelineProvider {
 
     /// Now (with a reaction to the last press, if it was just now), then a new spot every minute
     /// for an hour, then every five minutes for two more hours. The pet is run forward each time.
-    private func entries() -> [PetEntry] {
-        guard let s = Shared.loadSnapshot() else { return [] }
+    static func entries(_ key: String? = nil) -> [PetEntry] {
+        guard let s = Shared.loadSnapshot(pet: key) else { return [] }
+        let chosen = key != nil && s.pet.widgetKey == key ? key : nil
         var p = s.pet
         var sim = s.simNow
         let now = Date()
         PetClock.advance(&p, &sim, from: s.real, to: now, speed: s.speed)
         var out: [PetEntry] = []
         func entry(_ d: Date, spot: Int, beat: Int, reaction: String? = nil) -> PetEntry {
-            PetEntry(date: d, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
+            PetEntry(date: d, petKey: chosen, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
                      wander: spot, beat: beat, reaction: reaction)
         }
         var t = now
@@ -444,7 +482,7 @@ struct TamaWidgetView: View {
         let dark = isNight || p.lightsOff
         let off = !p.alive || p.stage == .egg
         // The whole window is a button: tap the pet and it gets a pat and hops somewhere new.
-        return Button(intent: CareIntent(.pat)) {
+        return Button(intent: CareIntent(.pat, pet: entry.petKey)) {
             windowBody(p, pixel: pixel, dark: dark)
         }
         .buttonStyle(.plain)
@@ -617,7 +655,7 @@ struct TamaWidgetView: View {
 
     private func careButton(_ a: CareAction, _ p: Pet, label: Bool) -> some View {
         let off = !p.alive || p.stage == .egg
-        return Button(intent: CareIntent(a)) {
+        return Button(intent: CareIntent(a, pet: entry.petKey)) {
             VStack(spacing: 2) {
                 WidgetPixels(rows: Art.icon(icon(a)), colors: Art.iconColors(accent: W.yellow))
                     .frame(height: label ? 18 : 17)

@@ -22,10 +22,24 @@ struct WidgetSnapshot: Codable {
     var spot: Int?
 }
 
-/// A button pressed on the widget.
+/// A button pressed on the widget, and which pet's widget it was (nil: the pet on screen).
 struct WidgetAction: Codable {
     var action: CareAction
     var at: Date
+    var pet: String?
+}
+
+/// One of your pets, for choosing which one a widget shows.
+struct PetRef: Codable, Equatable {
+    var key: String
+    var name: String
+    var species: String
+    var shared: Bool?
+}
+
+extension Pet {
+    /// Tells your pets apart for the widgets (when it was laid, and what it is).
+    var widgetKey: String { "\(Int(laid.timeIntervalSince1970))-\(species.rawValue)" }
 }
 
 /// The care the widget can give, the same as the buttons in the app.
@@ -129,13 +143,36 @@ enum Shared {
         return g
     }
 
-    static func loadSnapshot() -> WidgetSnapshot? {
+    private static let petsKey = "tama.pets"
+
+    /// The pet on screen (`pet` nil), or one pet by its key; a pet that's gone falls back to the
+    /// one on screen.
+    static func loadSnapshot(pet: String? = nil) -> WidgetSnapshot? {
+        if let pet, let raw = read(snapshotKey + "." + pet), let s = try? JSONDecoder().decode(WidgetSnapshot.self, from: raw) {
+            return s
+        }
         guard let raw = read(snapshotKey) else { return nil }
         return try? JSONDecoder().decode(WidgetSnapshot.self, from: raw)
     }
 
-    static func saveSnapshot(_ s: WidgetSnapshot) {
-        if let raw = try? JSONEncoder().encode(s) { write(snapshotKey, raw) }
+    /// Saves the pet on screen (`pet` nil), or one pet by its key.
+    static func saveSnapshot(_ s: WidgetSnapshot, pet: String? = nil) {
+        guard let raw = try? JSONEncoder().encode(s) else { return }
+        write(pet.map { snapshotKey + "." + $0 } ?? snapshotKey, raw)
+    }
+
+    /// All your pets, for the widget's "which pet" choice.
+    static func loadPets() -> [PetRef] {
+        guard let raw = read(petsKey) else { return [] }
+        return (try? JSONDecoder().decode([PetRef].self, from: raw)) ?? []
+    }
+
+    static func savePets(_ list: [PetRef]) {
+        let old = loadPets()
+        guard list != old, let raw = try? JSONEncoder().encode(list) else { return }
+        write(petsKey, raw)
+        // Pets that are gone: their copies go too.
+        for p in old where !list.contains(where: { $0.key == p.key }) { delete(snapshotKey + "." + p.key) }
     }
 
     static func pendingActions() -> [WidgetAction] {
@@ -158,6 +195,8 @@ enum Shared {
 
     /// Settings › Delete all my data: the widget's copy of the pet and its button presses.
     static func eraseAll() {
+        for p in loadPets() { delete(snapshotKey + "." + p.key) }
+        delete(petsKey)
         delete(snapshotKey)
         delete(actionsKey)
     }

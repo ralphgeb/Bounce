@@ -80,6 +80,8 @@ enum Overlay: Equatable, Identifiable {
     /// A play date: `came` when the friend scanned your code (they came over), not you theirs.
     case visit(Friend, came: Bool = false)
     case tutorial
+    /// What friends did for a shared pet while you were away.
+    case away(AwayReport)
 
     var id: String {
         switch self {
@@ -88,8 +90,23 @@ enum Overlay: Equatable, Identifiable {
         case .death(let m): return "death" + m.id.uuidString
         case .visit(let f, _): return "visit" + f.id
         case .tutorial: return "tutorial"
+        case .away(let r): return "away" + r.id.uuidString
         }
     }
+}
+
+/// Who did what for a shared pet while you were away.
+struct AwayLine: Equatable, Identifiable {
+    var name: String
+    var deeds: [String: Int]          // what → how many times
+    var id: String { name }
+}
+
+struct AwayReport: Equatable {
+    var id = UUID()
+    var pet: String
+    var since: Date
+    var lines: [AwayLine]
 }
 
 /// The game: the pet, the clock, coins and the shop, friends and the album. Saves itself.
@@ -165,9 +182,16 @@ final class Game {
             lastWidgetCheck = real
             presses = Shared.takeActions()
         }
-        var pending: [(at: Date, action: CareAction)] = presses.map { p in
-            (data.simNow.addingTimeInterval(max(0, min(p.at, real).timeIntervalSince(data.lastReal)) * data.speed), p.action)
+        // Each press goes to the pet whose widget it was (the one on screen, or one in a tab).
+        let here = data.pet.widgetKey
+        func when(_ p: WidgetAction) -> Date {
+            data.simNow.addingTimeInterval(max(0, min(p.at, real).timeIntervalSince(data.lastReal)) * data.speed)
         }
+        let keys = Set(others.map { $0.pet.widgetKey })
+        func away(_ p: WidgetAction) -> Bool { p.pet.map { $0 != here && keys.contains($0) } ?? false }
+        let elsewhere = presses.filter(away)
+        var pending: [(at: Date, action: CareAction)] = presses.filter { !away($0) }.map { (when($0), $0.action) }
+        let pendingOthers: [(at: Date, action: CareAction, pet: String)] = elsewhere.map { (when($0), $0.action, $0.pet ?? "") }
         let dt = max(0, real.timeIntervalSince(data.lastReal))
         data.lastReal = real
         let target = data.simNow.addingTimeInterval(dt * data.speed)
@@ -202,6 +226,12 @@ final class Game {
                     k += 1
                 }
                 if k >= limit { list[i].stepped = target }
+            }
+            data.others = list
+        }
+        if !pendingOthers.isEmpty, var list = data.others {
+            for p in pendingOthers {
+                if let i = list.firstIndex(where: { $0.pet.widgetKey == p.pet }) { _ = list[i].pet.care(p.action, now: min(p.at, target)) }
             }
             data.others = list
         }
@@ -399,7 +429,7 @@ final class Game {
             UserDefaults.standard.set(raw, forKey: Self.key)
             CloudSave.shared.saved(raw)
         }
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: false)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: false, others: widgetOthers, shared: data.share != nil)
     }
 
     /// The game from iCloud (your other device was the last to play): it takes over here, and the
@@ -411,7 +441,7 @@ final class Game {
         overlay = nil
         tick()
         if let raw = try? JSONEncoder().encode(data) { UserDefaults.standard.set(raw, forKey: Self.key) }
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         restoreOverlay()
     }
 
@@ -505,6 +535,7 @@ final class Game {
         data.pet.weight += 1
         touched()
         react(.eat, "onigiri", "yum")
+        CoParent.shared.note("fed")
         Sound.shared.play("eat")
         Haptics.tap(.light)
         save()
@@ -527,6 +558,7 @@ final class Game {
         }
         touched()
         react(.eat, "cake", "yum")
+        CoParent.shared.note("snack")
         Sound.shared.play("eat")
         Haptics.tap(.light)
         save()
@@ -548,6 +580,7 @@ final class Game {
         if item.boxes > 0 { addBoxes(item.boxes) }
         touched()
         react(.eat, item.icon, "yum")
+        CoParent.shared.note("fed")
         Sound.shared.play("eat")
         Haptics.tap(.light)
         save()
@@ -564,6 +597,7 @@ final class Game {
         data.pet.hygiene = 100
         touched()
         react(.happy, "sparkle", "sparkly")
+        CoParent.shared.note("cleaned")
         Sound.shared.play("clean")
         Haptics.tap(.medium)
         save()
@@ -586,6 +620,7 @@ final class Game {
         data.pet.health = min(100, pet.health + 10)
         touched()
         react(pet.sick ? .sick : .happy, "pill", "better")
+        CoParent.shared.note("medicine")
         Sound.shared.play("medicine")
         Haptics.tap(.light)
         save()
@@ -605,6 +640,7 @@ final class Game {
         Sound.shared.play("light", volume: 0.7)
         Haptics.tap(.rigid)
         say(L.t(pet.lightsOff ? "lights_off" : "lights_on"))
+        if pet.lightsOff { CoParent.shared.note("light") }
         save()
     }
 
@@ -618,13 +654,15 @@ final class Game {
             say(L.t("teach_calm_toast", Int(Pet.calmPoints)))
             Sound.shared.play("scold")
             log("j.calmed")
+            CoParent.shared.note("calmed")
         case .learned:
             let lessons = [("teach_sit"), ("teach_wait"), ("teach_please"), ("teach_share")]
             react(.happy, "teach", lessons.randomElement() ?? "teach_sit", seconds: 2)
             say(L.t("teach_learn_toast", Int(Pet.lessonPoints), Pet.lessonsPerDay - (pet.lessons ?? 0)))
             Sound.shared.play("select")
+            CoParent.shared.note("taught")
         case .enough:
-            react(.blink, "z", "teach_enough")
+            react(.idle, "teach", "teach_enough", seconds: 1.4)    // not "z": it isn't sleepy, just done for the day
             say(L.t("teach_enough_toast"))
             Sound.shared.play("nope", volume: 0.6)
         case .asleep:
@@ -660,6 +698,7 @@ final class Game {
         if toy.tiring >= 10 { data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1) }
         touched()
         react(.happy, id == "musicbox" ? "note" : id, "pet_happy")
+        CoParent.shared.note("played")
         Sound.shared.play(id == "musicbox" ? "music" : "win")
         save()
     }
@@ -741,7 +780,28 @@ final class Game {
         CoParent.shared.changed()
     }
 
-    func buyAndUse(_ id: String) {
+    /// The mending potion: bought and drunk at once, it takes back one care mistake (so the pet
+    /// lives longer: each mistake costs it more than a day).
+    func mendMistake() {
+        Stats.shared.tap("mend")
+        guard let item = Item.find("p_mend") else { return }
+        guard canAct, pet.careMistakes > 0 else {
+            say(L.t("mend_none"))
+            Sound.shared.play("nope")
+            return
+        }
+        guard data.coins >= item.price else { say(L.t("not_enough")); Sound.shared.play("nope"); return }
+        data.coins -= item.price
+        data.pet.careMistakes -= 1
+        touched()
+        react(.happy, "p_mend", "mend_yum", seconds: 2)
+        say(L.t("mend_toast", pet.careMistakes))
+        Sound.shared.play("medicine")
+        Haptics.notify(.success)
+        save()
+    }
+
+        func buyAndUse(_ id: String) {
         Stats.shared.tap("buy_use:" + id)
         guard let item = Item.find(id), buy(item) else { return }
         data.food[id, default: 0] -= 1
@@ -758,6 +818,7 @@ final class Game {
     func finishArcade(_ id: String, won: Bool, score: Int, picked: Int = 0) -> (coins: Int, best: Bool) {
         Stats.shared.tap((won ? "won:" : "lost:") + id)
         guard canAct else { return (0, false) }
+        CoParent.shared.note("played")
         data.pet.happy = min(100, pet.happy + (won ? 30 : 12))
         data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1)
         var coins = picked
@@ -1007,6 +1068,7 @@ final class Game {
 
     var others: [PetSlot] { data.others ?? [] }
     var petCount: Int { 1 + others.count }
+    private var widgetOthers: [(pet: Pet, shared: Bool)] { others.map { ($0.pet, $0.share != nil) } }
 
     /// One of your pets, in the steady order the tabs and swiping use.
     struct Page: Identifiable { var id: String; var slot: UUID?; var pet: Pet; var share: PetShare? }
@@ -1085,7 +1147,7 @@ final class Game {
         save()
         restoreOverlay()
         CoParent.shared.switched()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         Stats.shared.tap("switch_pet")
     }
 
@@ -1122,7 +1184,7 @@ final class Game {
         }
         data.waiting = nil
         save()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
     }
 
     /// Whether one of your pets (on screen or in a tab) is this shared pet already.
@@ -1154,6 +1216,16 @@ final class Game {
     }
 
     // MARK: Messages
+
+    /// Friends' news for the shared pet: a card, unless something bigger is showing (then a message).
+    func showAway(_ r: AwayReport) {
+        if overlay == nil {
+            overlay = .away(r)
+        } else {
+            let names = r.lines.map(\.name).joined(separator: ", ")
+            say(L.t("away_toast", names, r.pet))
+        }
+    }
 
     func say(_ text: String) {
         toast = text
@@ -1253,7 +1325,7 @@ final class Game {
         let now = Date()
         data = SaveData(pet: Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
         save()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true)
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         overlay = .tutorial
         Stats.shared.began()
         return online

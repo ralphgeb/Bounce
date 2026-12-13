@@ -5,10 +5,13 @@ import WidgetKit
 @MainActor
 enum WidgetLink {
     private static var lastReload = Date.distantPast
+    private static var lastOthers = Date.distantPast
 
     /// Everything comes in as arguments: this runs while the game is still starting up, so it
     /// mustn't reach for Game.shared.
-    static func write(pet: Pet, simNow: Date, speed: Double, coins: Int, boxes: Int, reload: Bool) {
+    /// `others`: the pets in your other tabs (each can have a widget of its own); nil leaves them be.
+    static func write(pet: Pet, simNow: Date, speed: Double, coins: Int, boxes: Int, reload: Bool,
+                      others: [(pet: Pet, shared: Bool)]? = nil, shared: Bool = false) {
         var s = WidgetSnapshot(pet: pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
                          coins: coins, boxes: boxes)
         // Keep the widget's own little reaction showing if it's very recent.
@@ -20,6 +23,21 @@ enum WidgetLink {
             }
         }
         Shared.saveSnapshot(s)
+        Shared.saveSnapshot(s, pet: pet.widgetKey)
+        if let others, reload || Date().timeIntervalSince(lastOthers) > 5 * 60 {
+            lastOthers = Date()
+            for o in others {
+                var t = WidgetSnapshot(pet: o.pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
+                                       coins: coins, boxes: boxes)
+                if let old = Shared.loadSnapshot(pet: o.pet.widgetKey), old.pet.widgetKey == o.pet.widgetKey {
+                    t.spot = old.spot
+                }
+                Shared.saveSnapshot(t, pet: o.pet.widgetKey)
+            }
+            let all = [(pet: pet, shared: shared)] + others
+            Shared.savePets(all.map { PetRef(key: $0.pet.widgetKey, name: $0.pet.name.isEmpty ? L.species($0.pet.species) : $0.pet.name,
+                                             species: $0.pet.species.rawValue, shared: $0.shared) })
+        }
         if reload || Date().timeIntervalSince(lastReload) > 15 * 60 {
             lastReload = Date()
             WidgetCenter.shared.reloadAllTimelines()

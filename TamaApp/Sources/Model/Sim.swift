@@ -21,10 +21,12 @@ enum Sim {
         }
     }
 
-    /// Days it lives if it isn't neglected: 14, plus up to 8 for good care.
-    /// Days a senior lives: fewer care mistakes and more discipline, longer (up to 4 days for manners).
+    /// Days it lives: 4 at the very least, up to 20 with no care mistakes (each one takes 1.2 days
+    /// off), and up to 4 more for good manners. Neglect can end it before it's ever a senior.
+    static let shortestLife = 4.0
+    static let longestLife = 24.0
     static func lifespan(mistakes: Int, discipline: Double = 0) -> Double {
-        14 + max(0, 8 - Double(mistakes) * 0.6) + min(4, max(0, discipline) / 25)
+        shortestLife + max(0, 16 - Double(mistakes) * 1.2) + min(4, max(0, discipline) / 25)
     }
 
     static func bedtime(_ s: Stage) -> Int {
@@ -160,7 +162,7 @@ enum Sim {
         // Health: hurt by neglect, slowly mends when all is well.
         var hurt = 0.0
         if p.sick { hurt += 6 }
-        if p.hunger <= 0 { hurt += 8 }
+        if p.hunger <= 0 { hurt += 14 }         // starving: about seven hours from full health
         if p.happy <= 0 { hurt += 4 }
         if p.poops >= 3 { hurt += 3 }
         if p.hygiene <= 0 { hurt += 2 }
@@ -210,10 +212,12 @@ enum Sim {
             p.died = now
             p.cause = p.hunger <= 0 ? .hunger : p.sick ? .sick : p.happy <= 0 ? .sad : .dirty
             ev.append(.died)
-        } else if p.stage == .senior && p.lifeDays(now) >= p.lifespan {
+        } else if p.lifeDays(now) >= lifespan(mistakes: p.careMistakes, discipline: p.discipline) {
+            // Its time: old age for a senior; too many care mistakes wear out a younger one.
+            // (A potion that takes back a mistake buys it time.)
             p.alive = false
             p.died = now
-            p.cause = .age
+            p.cause = p.stage == .senior ? .age : .dirty
             ev.append(.died)
         }
         return ev

@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The arcade games.
 enum ArcadeGame: String, CaseIterable, Identifiable {
-    case guess, catcher, maze, bounce, match, stack, memory, hop
+    case guess, catcher, maze, bounce, match, flap, memory, hop
     var id: String { rawValue }
 
     @MainActor var title: String { L.t("g." + rawValue) }
@@ -20,7 +20,7 @@ enum ArcadeGame: String, CaseIterable, Identifiable {
         case .maze: return Theme.mint
         case .bounce: return Theme.pink
         case .match: return Theme.peach
-        case .stack: return Theme.sky
+        case .flap: return Theme.sky
         case .memory: return Theme.lavender
         case .hop: return Color(hex: 0xB9D97A)
         }
@@ -31,7 +31,6 @@ enum ArcadeGame: String, CaseIterable, Identifiable {
         switch self {
         case .maze: return "loop_maze"
         case .match, .memory: return "loop_calm"
-        case .stack: return "loop_arcade"
         default: return "loop_arcade"
         }
     }
@@ -40,7 +39,7 @@ enum ArcadeGame: String, CaseIterable, Identifiable {
     var prize: Int {
         switch self {
         case .guess: return 10
-        case .match, .memory, .stack: return 30
+        case .match, .memory, .flap: return 30
         default: return 20
         }
     }
@@ -366,7 +365,7 @@ struct ArcadeScreen: View {
         case .maze: MazeGame(pet: p, seed: ProcessInfo.processInfo.arguments.contains("-demo") ? 42 : UInt64.random(in: 1...UInt64.max), finish: finish)
         case .bounce: BounceGame(pet: p, finish: finish, picked: { picked += $0 })
         case .match: MatchGame(finish: finish)
-        case .stack: StackGame(pet: p, finish: finish)
+        case .flap: FlapGame(pet: p, finish: finish)
         case .memory: MemoryGame(finish: finish)
         case .hop: HopGame(pet: p, finish: finish)
         }
@@ -469,7 +468,7 @@ struct HowToCard: View {
         case .maze: return ["bulb", "foot", "book"]
         case .bounce: return ["ball", "sparkle", "coin"]
         case .match: return ["apple", "candy", "sparkle"]
-        case .stack: return ["bang", "rock", "sparkle"]
+        case .flap: return ["heart", "clover", "coin"]
         case .memory: return ["cookie", "donut", "bang"]
         case .hop: return ["foot", "poop", "coin"]
         }
@@ -553,9 +552,9 @@ enum ArcadeArt {
             ".kk..kk...", "krrkkrrk..", "krrkkrrk..", ".kk..kk...", "...kk..kk.",
             "..kyykkeek", "..kyykkeek", "...kk..kk.", ".kk..kk...", "kllkkllk..",
         ],
-        "stack": [
-            "....kk....", "...kwwk...", "...kkkk...", "..kkkkkk..", "..kyyyyk..",
-            "..kkkkkk..", ".kkkkkkk..", ".kppppppk.", "kkkkkkkkkk", "kmmmmmmmmk",
+        "flap": [
+            "kkk.......", "kek.......", "kek...kkk.", "kek...kek.", "kkk.kkkek.",
+            "....kwwkek", "...kwwwkkk", "kkk.kkk...", "kek.......", "kek.......",
         ],
         "memory": [
             "kkkk..kkkk", "klllk.kwwk", "kl.lk.kwrk", "kll.k.kwwk", "kl.lk.kwwk",

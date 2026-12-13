@@ -98,7 +98,7 @@ struct TamaApp: App {
                     Stats.shared.began()
                     game.checkWidget()
                     game.tick()
-                    co.startPolling()
+                    co.opened()
                     PlayDates.shared.start()
                     Phone.check()
                     Task { if Steps.allowed || Prefs.shared.stepsAsked { await game.updateSteps() } }
@@ -110,7 +110,8 @@ struct TamaApp: App {
                     if let raw = try? JSONEncoder().encode(game.data) { cloud.saved(raw, now: true) }
                     Stats.shared.ended()
                     Notify.schedule(pet: game.pet, simNow: game.simNow, speed: game.speed)
-                    WidgetLink.write(pet: game.pet, simNow: game.simNow, speed: game.speed, coins: game.coins, boxes: game.boxes, reload: true)
+                    WidgetLink.write(pet: game.pet, simNow: game.simNow, speed: game.speed, coins: game.coins, boxes: game.boxes, reload: true,
+                                     others: game.others.map { ($0.pet, $0.share != nil) }, shared: game.data.share != nil)
                 default:
                     break
                 }

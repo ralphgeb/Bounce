@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Catch: stars and hearts fall; slide your pet under them and dodge the skulls. 25 seconds,
-/// 10 to win. Everything falls in whole rows, like an old handheld.
+/// Catch: stars and hearts fall; slide your pet under them and dodge the skulls. 20 seconds,
+/// 12 to win; fewer good things fall, more skulls, and everything speeds up. Everything falls in whole rows, like an old handheld.
 struct CatchGame: View {
     let pet: Pet
     let finish: (Bool, Int) -> Void
@@ -15,8 +15,8 @@ struct CatchGame: View {
 
     private static let cols = 7
     private static let rows = 10
-    private static let length = 25.0
-    private static let goal = 10
+    private static let length = 20.0
+    private static let goal = 12
 
     @State private var col = 3
     @State private var drops: [Drop] = []
@@ -92,11 +92,11 @@ struct CatchGame: View {
         moodTime -= dt
         if moodTime <= 0 { mood = .idle }
         let gone = Self.length - left
-        let speed = 6.0 + gone * 0.2
+        let speed = 7.5 + gone * 0.45
         if spawn <= 0 {
-            spawn = max(0.4, 0.85 - gone * 0.02)
+            spawn = max(0.36, 0.7 - gone * 0.017)
             let r = Double.random(in: 0..<1)
-            let kind = r < 0.24 ? "skull" : r < 0.62 ? "star" : r < 0.94 ? "heart" : "coin"
+            let kind = r < 0.42 ? "skull" : r < 0.72 ? "star" : r < 0.94 ? "heart" : "coin"
             drops.append(Drop(col: Int.random(in: 0..<Self.cols), row: 0, kind: kind))
         }
         var keep: [Drop] = []
@@ -104,7 +104,7 @@ struct CatchGame: View {
             d.row += speed * dt
             if Int(d.row) >= Self.rows - 2 && Int(d.row) <= Self.rows - 1 && d.col == col {
                 if d.kind == "skull" {
-                    score = max(0, score - 2)
+                    score = max(0, score - 3)
                     mood = .sad
                     Sound.shared.play("no", volume: 0.7)
                     Haptics.tap(.heavy)

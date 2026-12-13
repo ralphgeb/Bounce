@@ -60,6 +60,7 @@ struct Item: Identifiable, Equatable {
         Item(id: "p_shield", kind: .power, price: 2000),
         Item(id: "p_belly", kind: .power, price: 2000),
         Item(id: "p_youth", kind: .power, price: 2000),
+        Item(id: "p_mend", kind: .power, price: 300),     // takes back one care mistake (used at once)
         // Hats
         Item(id: "hat_bow", kind: .hat, price: 250),
         Item(id: "hat_flower", kind: .hat, price: 300),

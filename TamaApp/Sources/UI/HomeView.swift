@@ -10,7 +10,6 @@ struct HomeView: View {
     @Bindable var game: Game
     @State private var sheet: Sheet?
     @State private var prefs = Prefs.shared
-    @State private var aboutDiscipline = false
     @State private var aboutTeach = false
     @State private var heldKey: String?
     @AppStorage("teach.explained") private var teachExplained = false
@@ -30,10 +29,12 @@ struct HomeView: View {
                 VStack(spacing: tight ? 8 : 12) {
                     topBar
                     if game.petCount > 1 { petTabs }
-                    screen(width: width)
-                        .frame(maxHeight: .infinity)
-                    actions(tight: tight)
-                    care(tight: tight)
+                    page(VStack(spacing: tight ? 8 : 12) {
+                        screen(width: width)
+                            .frame(maxHeight: .infinity)
+                        actions(tight: tight)
+                        care(tight: tight)
+                    })
                 }
                 .frame(width: width)
                 .padding(.top, 6)
@@ -47,11 +48,6 @@ struct HomeView: View {
             }
         }
         .overlay(alignment: .top) { toast }
-        .alert(L.t("discipline_title", Int(game.pet.discipline)), isPresented: $aboutDiscipline) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(L.t("discipline_body", Pet.lessonsPerDay, max(0, Pet.lessonsPerDay - (game.pet.lessonDay == Self.today(game.simNow) ? game.pet.lessons ?? 0 : 0))))
-        }
         .alert(L.t("teach_title"), isPresented: $aboutTeach) {
             Button(L.t("teach_now")) { teachExplained = true; game.scold() }
             Button(L.t("got_it"), role: .cancel) { teachExplained = true }
@@ -86,7 +82,7 @@ struct HomeView: View {
                 if let s = sheet {
                     emblem(open: s)
                 } else {
-                    screen(width: half, radius: r).frame(maxHeight: .infinity)
+                    page(screen(width: half, radius: r).frame(maxHeight: .infinity))
                 }
             }
             .frame(width: half)
@@ -257,6 +253,7 @@ struct HomeView: View {
                     .frame(width: g.size.width, height: g.size.height)
             }
             .frame(minHeight: 120)
+            .overlay(alignment: .topTrailing) { sharedBadge.padding(8) }
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 5) {
                     if p.stage == .egg {
@@ -283,12 +280,18 @@ struct HomeView: View {
         .padding(12)
         .overlay(alignment: .bottom) { pageDots }
         .chunky(Theme.white, radius: radius)
-        .offset(x: drag)
-        .contentShape(Rectangle())
-        .gesture(swipe, including: game.petCount > 1 ? .all : .subviews)
-        .id(game.data.pet.laid)
-        .transition(.asymmetric(insertion: .move(edge: swipedForward ? .trailing : .leading).combined(with: .opacity),
-                                removal: .opacity))
+    }
+
+    /// A whole page per pet: swiping moves everything below the top bar (the pet, its buttons and
+    /// its bars) and the next pet's page slides in.
+    private func page<V: View>(_ content: V) -> some View {
+        content
+            .offset(x: drag)
+            .contentShape(Rectangle())
+            .simultaneousGesture(swipe, including: game.petCount > 1 ? .all : .subviews)
+            .id(game.data.pet.laid)
+            .transition(.asymmetric(insertion: .move(edge: swipedForward ? .trailing : .leading).combined(with: .opacity),
+                                    removal: .move(edge: swipedForward ? .leading : .trailing).combined(with: .opacity)))
     }
 
     /// Swipe left or right on the pet for your other pets (a friend's shared pet has its own page).
@@ -331,6 +334,32 @@ struct HomeView: View {
             }
             .padding(.bottom, 4)
             .accessibilityHidden(true)
+        }
+    }
+
+    /// On a shared pet: who else looks after it, on the pet's window (tap for Together).
+    @ViewBuilder private var sharedBadge: some View {
+        if let share = game.data.share {
+            let co = CoParent.shared
+            let others = co.members.filter { $0.id != co.me && $0.gone != true && !co.removed.contains($0.id) }.map(\.name)
+            Button {
+                Sound.shared.play("tap", volume: 0.6)
+                sheet = .friends
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "person.2.fill").font(.system(size: 11, weight: .bold))
+                    Text(others.isEmpty ? L.t(share.mine ? "shared_waiting" : "shared_badge")
+                                        : L.t("shared_with", others.joined(separator: ", ")))
+                        .font(Theme.label(12)).lineLimit(1)
+                }
+                .padding(.horizontal, 9).frame(height: 26)
+                .background(Capsule().fill(Theme.lavender))
+                .overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 2))
+                .foregroundStyle(Theme.ink)
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: 220, alignment: .trailing)
+            .accessibilityLabel(L.t("tab_together"))
         }
     }
 
@@ -417,14 +446,7 @@ struct HomeView: View {
                 VStack(spacing: tight ? 5 : 7) {
                     bar("clean", p.hygiene, Theme.mint)
                     bar(p.sick ? "health_sick" : "health", p.health, p.sick ? Theme.pink : Color(hex: 0x8FCB6B))
-                    Button { aboutDiscipline = true } label: {
-                        HStack(alignment: .bottom, spacing: 4) {
-                            bar("discipline", p.discipline, Color(hex: 0xA38BE6))
-                            Image(systemName: "info.circle.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.muted)
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(L.t("discipline_what"))
+                    bar("discipline", p.discipline, Color(hex: 0xA38BE6))
                 }
             }
             if p.careMistakes > 0 {
