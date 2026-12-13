@@ -476,7 +476,8 @@ struct HomeView: View {
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .chunky(Theme.yellow, radius: 12, shadow: 3)
                 .padding(.horizontal, 24)
-                .padding(.top, 6 + screenInsets.top)
+                // Below the top bar, over the pet's window: the coins and buttons stay in sight.
+                .padding(.top, (game.petCount > 1 ? 118 : 70) + screenInsets.top)
                 .transition(.move(edge: .top).combined(with: .opacity))
         }
     }

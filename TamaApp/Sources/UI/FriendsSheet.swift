@@ -179,7 +179,7 @@ struct FriendsSheet: View {
     @ViewBuilder private func ownerView(_ s: PetShare) -> some View {
         let n = co.friends.count
         if n < CoParent.maxFriends, let url = shareURL ?? s.url.flatMap(URL.init(string:)) {
-            codeCard(text: url.absoluteString, caption: L.t("together_code2", n, CoParent.maxFriends))
+            codeCard(text: url.absoluteString, caption: L.t("together_code2"))
             ShareLink(item: url, subject: Text("Kibi"), message: Text(L.t("together_text", game.pet.name))) {
                 HStack(spacing: 10) {
                     Image(systemName: "square.and.arrow.up").font(.system(size: 16, weight: .bold))

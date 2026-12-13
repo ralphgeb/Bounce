@@ -408,7 +408,7 @@ enum L {
         "together_line2": ("Share %@ with up to %d friends: everyone sees the same pet, and whatever anyone does shows on every phone. No sign-in, it goes through iCloud.",
                            "%@を%dにんまでのともだちとシェア。みんなにおなじペットがみえて、だれかのおせわがみんなにとどきます。iCloudをつかうので、ログインはいりません。"),
         "together_join_line": ("Got a friend's code? Scan it to help look after their pet: it can replace yours or get its own tab (up to %d pets).", "ともだちのコードをよみとると、そのペットをいっしょにそだてられます。いまのペットといれかえるか、べつにくわえるか（%dひきまで）えらべるよ。"),
-        "together_code2": ("Friends scan this to look after the same pet · %d of %d", "ともだちがよみとると、おなじペットをそだてられます・%d/%d"),
+        "together_code2": ("Friends scan this to look after the same pet", "ともだちがよみとると、おなじペットをそだてられます"),
         "together_full": ("Shared with %d friends: that's the most. Remove someone to invite another.", "%dにんとシェアちゅう：これがさいだい。だれかをはずすとまたさそえます。"),
         "together_joined2": ("%@'s pet: you're helping look after it.", "%@のペット：いっしょにそだてています。"),
         "your_name": ("Your name (friends see it)", "あなたのなまえ（ともだちにみえる）"), "your_name_hint": ("e.g. Sam", "れい：さくら"),
