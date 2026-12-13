@@ -87,7 +87,7 @@ struct FriendsSheet: View {
             .accessibilityLabel(L.t("your_pets"))
         }
         .padding(10)
-        .chunky(game.data.share == nil ? Theme.white : (game.data.share?.mine ?? true) ? Theme.mint.opacity(0.35) : Theme.lavender, radius: 18)
+        .chunky(game.data.share == nil ? Theme.white : (game.data.share?.mine ?? true) ? Color(hex: 0xD3F1EA) : Theme.lavender, radius: 18)
     }
 
     private var shareState: String {

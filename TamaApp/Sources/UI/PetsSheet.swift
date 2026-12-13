@@ -144,7 +144,7 @@ struct PetsSheet: View {
                 Text(L.t(open ? "pets_free" : "pets_locked")).font(Theme.label(13)).multilineTextAlignment(.center)
             }
             .foregroundStyle(open ? Theme.ink : Theme.muted)
-            .frame(maxWidth: .infinity, minHeight: 156)
+            .frame(maxWidth: .infinity, minHeight: 172)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.white.opacity(open ? 0.7 : 0.35)))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Theme.ink.opacity(open ? 0.6 : 0.3), style: StrokeStyle(lineWidth: 2.5, dash: [7, 6])))
