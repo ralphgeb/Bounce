@@ -15,7 +15,8 @@ struct CoachKey: PreferenceKey {
 extension View {
     /// Marks a part of the home screen the tour can point at.
     func coach(_ id: String) -> some View {
-        anchorPreference(key: CoachKey.self, value: .bounds) { [id: $0] }
+        // Added to what's inside (the care buttons each have a spot within "actions").
+        transformAnchorPreference(key: CoachKey.self, value: .bounds) { $0[id] = $1 }
     }
 }
 
