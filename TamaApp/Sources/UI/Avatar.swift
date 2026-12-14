@@ -85,7 +85,8 @@ struct Avatar: Equatable {
 
     /// A random face: with Kibi Plus from everything, otherwise from the free parts.
     @MainActor
-    static func random(plus: Bool = Plus.shared.active) -> Avatar {
+    static func random(plus: Bool? = nil) -> Avatar {
+        let plus = plus ?? Plus.shared.active
         var a = Avatar()
         for p in Part.allCases { a[p] = .random(in: 0..<(plus ? p.count : p.free)) }
         // Most people have hair.
