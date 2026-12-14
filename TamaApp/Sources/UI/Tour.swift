@@ -18,6 +18,11 @@ extension View {
         // Added to what's inside (the care buttons each have a spot within "actions").
         transformAnchorPreference(key: CoachKey.self, value: .bounds) { $0[id] = $1 }
     }
+
+    /// Only marks the spot when `on` (a pet's page sliding in shouldn't move the tour's light).
+    func coach(_ id: String, _ on: Bool) -> some View {
+        transformAnchorPreference(key: CoachKey.self, value: .bounds) { if on { $0[id] = $1 } }
+    }
 }
 
 struct Tour: View {
@@ -74,7 +79,6 @@ struct Tour: View {
     /// The note: under the lit part if there's room, otherwise above it; in the middle for cards.
     @ViewBuilder private func note(_ key: String, hole: CGRect?) -> some View {
         let w = min(proxy.size.width - 32, 420)
-        let x = (proxy.size.width - w) / 2
         let card = VStack(alignment: .leading, spacing: 10) {
             HStack {
                 PixelText("\(step + 1)/\(Self.stops.count)", dot: 2, color: Theme.muted)
@@ -85,7 +89,7 @@ struct Tour: View {
                 }
             }
             Text(L.t(key + "_t")).font(Theme.label(20))
-            Text(L.t(key + "_b")).font(Theme.body(15)).fixedSize(horizontal: false, vertical: true)
+            Text(L.t(key == "tour_pet" && Game.shared.pet.stage == .egg ? "tour_pet_b_egg" : key + "_b")).font(Theme.body(15)).fixedSize(horizontal: false, vertical: true)
             if key == "tour_ready" { ready }
             HStack(spacing: 10) {
                 if step > 0 {
@@ -109,18 +113,21 @@ struct Tour: View {
         .foregroundStyle(Theme.ink)
         .chunky(Theme.white, radius: 20)
 
-        if let hole {
-            let below = hole.maxY + 14
-            let roomBelow = proxy.size.height - below
-            if roomBelow > 230 {
-                card.offset(x: x, y: below)
-            } else {
-                card.frame(height: max(0, hole.minY - 14), alignment: .bottom).offset(x: x)
-            }
-        } else {
-            card.offset(y: typing ? -110 : 0)       // above the keyboard while typing your name
-                .frame(width: proxy.size.width, height: proxy.size.height)
+        // One shape for every stop (so nothing crossfades between layouts): a full-width box the
+        // card sits in, below the lit part, above it, or in the middle. Each step's card is its
+        // own piece, so its words and buttons arrive together and never slide at different speeds.
+        let below = (hole?.maxY ?? 0) + 14
+        let under = hole != nil && proxy.size.height - below > 230
+        let boxH: CGFloat = hole == nil ? proxy.size.height : under ? proxy.size.height - below : max(0, hole!.minY - 14)
+        let align: Alignment = hole == nil ? .center : under ? .top : .bottom
+        let y: CGFloat = hole == nil ? (typing ? -110 : 0) : under ? below : 0
+        ZStack {
+            card
+                .id(step)
+                .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.97)), removal: .identity))
         }
+        .frame(width: proxy.size.width, height: boxH, alignment: align)
+        .offset(y: y)
     }
 
     /// Last stop: your name for friends, and the reminders.

@@ -30,12 +30,14 @@ struct HomeView: View {
                 VStack(spacing: tight ? 8 : 12) {
                     topBar
                     petTabs
-                    page(VStack(spacing: tight ? 8 : 12) {
-                        screen(width: width)
-                            .frame(maxHeight: .infinity)
-                        actions(tight: tight)
-                        care(tight: tight)
-                    })
+                    page { peek in
+                        VStack(spacing: tight ? 8 : 12) {
+                            screen(width: width, peek: peek)
+                                .frame(maxHeight: .infinity)
+                            actions(tight: tight, peek: peek)
+                            care(tight: tight, peek: peek)
+                        }
+                    }
                 }
                 .frame(width: width)
                 .padding(.top, 6)
@@ -98,7 +100,7 @@ struct HomeView: View {
                 if let s = sheet {
                     emblem(open: s)
                 } else {
-                    page(screen(width: half, radius: r).frame(maxHeight: .infinity))
+                    page { peek in screen(width: half, radius: r, peek: peek).frame(maxHeight: .infinity) }
                 }
             }
             .frame(width: half)
@@ -274,18 +276,24 @@ struct HomeView: View {
 
     /// The pet's window. It takes whatever height is left, and the pixel size follows
     /// both the width and that height, so the whole home fits one screen.
-    private func screen(width: CGFloat, radius: CGFloat = 20) -> some View {
-        let p = game.pet
+    /// `peek`: the same page for a pet next door, drawn still while it slides in.
+    private func screen(width: CGFloat, radius: CGFloat = 20, peek: Game.Page? = nil) -> some View {
+        let p = peek?.pet ?? game.pet
         let byWidth = max(5, ((width - 28) * 0.43 / 14).rounded(.down))
         return VStack(alignment: .leading, spacing: 10) {
             GeometryReader { g in
                 let pixel = max(4, min(byWidth, (g.size.height / 19).rounded(.down)))
-                PetStage(game: game, pixel: pixel)
-                    .frame(width: g.size.width, height: g.size.height)
+                if peek != nil {
+                    stillWindow(p, pixel: pixel)
+                        .frame(width: g.size.width, height: g.size.height)
+                } else {
+                    PetStage(game: game, pixel: pixel)
+                        .frame(width: g.size.width, height: g.size.height)
+                }
             }
             .frame(minHeight: 120)
-            .overlay(alignment: .topTrailing) { sharedBadge.padding(8) }
-            .coach("pet")
+            .overlay(alignment: .topTrailing) { if peek == nil { sharedBadge.padding(8) } }
+            .coach("pet", peek == nil)
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 5) {
                     Group {
@@ -305,7 +313,7 @@ struct HomeView: View {
                         if p.stage != .egg {
                             Chip(text: "\(L.species(p.species)) · \(p.sage == true ? L.t("sage") : L.stage(p.stage))", fill: p.form == 1 || p.sage == true ? Theme.yellow : Theme.peach, icon: p.form == 1 || p.sage == true ? "star" : nil)
                         }
-                        Chip(text: L.t(Sim.status(p, now: game.simNow)), fill: statusColor)
+                        Chip(text: L.t(Sim.status(p, now: game.simNow)), fill: statusColor(p))
                     }
                 }
                 Spacer(minLength: 0)
@@ -314,7 +322,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(ChunkyStyle(fill: Theme.mint, radius: 12))
                 .accessibilityLabel(L.t("friends"))
-                .coach("friends")
+                .coach("friends", peek == nil)
             }
             .foregroundStyle(Theme.ink)
         }
@@ -322,17 +330,19 @@ struct HomeView: View {
         .chunky(Theme.white, radius: radius)
     }
 
-    /// A whole page per pet. Swiping drags the whole page with your finger and the next pet's card
-    /// comes in right behind it; let go past a third of the way (or flick) and it carries on across.
-    private func page<V: View>(_ content: V) -> some View {
+    /// A whole page per pet. Swiping drags the whole page with your finger and the next pet's page
+    /// (the very same layout, drawn still) comes in right behind it; let go past a third of the way
+    /// (or flick) and it carries on across.
+    private func page<V: View>(@ViewBuilder _ content: @escaping (Game.Page?) -> V) -> some View {
         let gap: CGFloat = 16
         return ZStack {
-            content
+            content(nil)
                 .offset(x: drag)
             if drag != 0, let n = neighbour(drag < 0 ? 1 : -1) {
-                peekCard(n)
+                content(n)
                     .offset(x: drag + (drag < 0 ? 1 : -1) * (pageWidth + gap))
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
         .background(GeometryReader { g in
@@ -351,26 +361,26 @@ struct HomeView: View {
         return list[i + step]
     }
 
-    /// The next pet's card while it slides in: its window and name, the size of a whole page.
-    private func peekCard(_ t: Game.Page) -> some View {
-        let p = t.pet
-        return VStack(alignment: .leading, spacing: 10) {
-            ZStack(alignment: .bottom) {
-                GridSky(night: false, cell: 20)
-                Rectangle().fill(Theme.mint).frame(height: 14)
-                    .overlay(Rectangle().fill(Theme.ink).frame(height: 2), alignment: .top)
-                PetSprite(species: p.species, stage: p.stage, mood: p.alive ? .idle : .dead, hat: p.sage == true && p.hat == nil ? "hat_sage" : p.hat,
-                          pixel: 7, form: p.form)
-                    .padding(.bottom, 14)
+    /// The pet's window without the motion: its sky, ground, mess and the pet standing in the middle.
+    private func stillWindow(_ p: Pet, pixel: CGFloat) -> some View {
+        let night = Sim.isNight(p.stage == .egg ? .child : p.stage, game.simNow)
+        let mood: Mood = !p.alive ? .dead : p.asleep ? .sleep : p.sick ? .sick : .idle
+        return ZStack(alignment: .bottom) {
+            GridSky(night: night, cell: pixel * 2)
+            Rectangle().fill(Theme.mint).frame(height: pixel * 1.5)
+                .overlay(Rectangle().fill(Theme.ink).frame(height: 2), alignment: .top)
+            HStack(alignment: .bottom, spacing: pixel * 0.5) {
+                ForEach(0..<p.poops, id: \.self) { _ in Icon("poop", dot: pixel * 0.45) }
             }
-            .frame(maxHeight: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
-            Text(p.stage == .egg || p.name.isEmpty ? L.t("st.egg") : p.name).font(Theme.label(22)).lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.trailing, pixel).padding(.bottom, pixel * 1.5)
+            PetSprite(species: p.species, stage: p.stage, mood: mood, hat: p.sage == true && p.hat == nil ? "hat_sage" : p.hat,
+                      pixel: pixel, form: p.form)
+                .offset(y: -pixel * 1.5)
+            if p.lightsOff { Rectangle().fill(Theme.ink.opacity(0.78)) }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .chunky(Theme.white, radius: 20)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
     }
 
     /// Slides the page off to one side, then shows the pet that came in (its card is already
@@ -451,8 +461,8 @@ struct HomeView: View {
         }
     }
 
-    private var statusColor: Color {
-        switch Sim.status(game.pet, now: game.simNow) {
+    private func statusColor(_ p: Pet) -> Color {
+        switch Sim.status(p, now: game.simNow) {
         case "ok", "asleep", "egg_status": return Theme.mint
         case "sick", "weak", "hungry": return Theme.pink
         default: return Theme.yellow
@@ -461,31 +471,31 @@ struct HomeView: View {
 
     // MARK: Buttons
 
-    private func actions(tight: Bool) -> some View {
-        let p = game.pet
+    private func actions(tight: Bool, peek: Game.Page? = nil) -> some View {
+        let p = peek?.pet ?? game.pet
         let off = p.stage == .egg || !p.alive
         return VStack(spacing: tight ? 8 : 10) {
             HStack(spacing: 10) {
-                action("onigiri", "feed", Theme.yellow, off) { sheet = .feed }
-                action("ball", "play", Theme.lilac, off) { sheet = .play }
-                action("sparkle", "wash", Theme.mint, off) { game.clean() }
-                action("bulb", "light", p.lightsOff ? Theme.night : Theme.white, off) { game.toggleLight() }
+                action("onigiri", "feed", Theme.yellow, off, coach: peek == nil) { sheet = .feed }
+                action("ball", "play", Theme.lilac, off, coach: peek == nil) { sheet = .play }
+                action("sparkle", "wash", Theme.mint, off, coach: peek == nil) { game.clean() }
+                action("bulb", "light", p.lightsOff ? Theme.night : Theme.white, off, coach: peek == nil) { game.toggleLight() }
             }
             HStack(spacing: 10) {
-                action("pill", "medicine", Theme.pink, off) { game.medicine() }
-                action("teach", "teach", game.pet.tantrum ? Theme.lavender : Theme.white, off, hold: { aboutTeach = true }) {
+                action("pill", "medicine", Theme.pink, off, coach: peek == nil) { game.medicine() }
+                action("teach", "teach", p.tantrum ? Theme.lavender : Theme.white, off, coach: peek == nil, hold: { aboutTeach = true }) {
                     // The first time, say what Teach does before doing it.
                     if teachExplained { game.scold() } else { aboutTeach = true }
                 }
-                action("steps", "walk", Theme.mint, false) { sheet = .walk }
-                action("coin", "shop", Theme.yellow, false) { sheet = .shop }
+                action("steps", "walk", Theme.mint, false, coach: peek == nil) { sheet = .walk }
+                action("coin", "shop", Theme.yellow, false, coach: peek == nil) { sheet = .shop }
             }
         }
-        .coach("actions")
+        .coach("actions", peek == nil)
     }
 
     /// A care button. `hold`: what pressing and holding it does (Teach explains itself).
-    private func action(_ icon: String, _ key: String, _ fill: Color, _ disabled: Bool, hold: (() -> Void)? = nil,
+    private func action(_ icon: String, _ key: String, _ fill: Color, _ disabled: Bool, coach: Bool = true, hold: (() -> Void)? = nil,
                         run: @escaping () -> Void) -> some View {
         Button {
             // A hold already did its thing: don't also tap.
@@ -511,14 +521,14 @@ struct HomeView: View {
         })
         .disabled(disabled)
         .opacity(disabled ? 0.45 : 1)
-        .coach(key)
+        .coach(key, coach)
     }
 
     // MARK: Care bars
 
     /// Six short bars in two columns, with weight, age and steps on the header line.
-    private func care(tight: Bool) -> some View {
-        let p = game.pet
+    private func care(tight: Bool, peek: Game.Page? = nil) -> some View {
+        let p = peek?.pet ?? game.pet
         return VStack(alignment: .leading, spacing: tight ? 6 : 8) {
             HStack(spacing: 10) {
                 PixelText(L.t("care"), dot: 2)
@@ -543,7 +553,7 @@ struct HomeView: View {
         .padding(12)
         .chunky(Theme.white, radius: 18)
         .opacity(p.stage == .egg ? 0.5 : 1)
-        .coach("bars")
+        .coach("bars", peek == nil)
     }
 
     private func bar(_ key: String, _ value: Double, _ color: Color, note: String? = nil) -> some View {

@@ -93,6 +93,7 @@ struct TamaApp: App {
                     game.checkWidget()
                     game.tick()
                     co.opened()
+                    GameCenter.shared.opened()
                     PlayDates.shared.start()
                     Phone.check()
                     Task { if Steps.allowed || Prefs.shared.stepsAsked { await game.updateSteps() } }

@@ -1,31 +1,95 @@
 import SwiftUI
 
-/// Your face for friends: a little pixel creature you put together in Settings (head shape,
-/// colour, eyes, mouth, what's on top and the background). Friends see it next to your name on a
-/// pet you look after together. It travels as a short code ("2.5.1.3.4.0").
+/// Your face for friends: a little pixel person you put together in Settings (face, skin, hair,
+/// hair colour, eyes, mouth, hat, background and top). Friends see it next to your name on a pet
+/// you look after together. It travels as a short code ("0.2.1.3.0.0.4.1.2"). About half of each
+/// kind of part comes with Kibi Plus. The art lives in AvatarArt.swift (tools/make_avatars.py).
 struct Avatar: Equatable {
-    var shape = 0, color = 0, eyes = 0, mouth = 0, top = 0, back = 0
+    var face = 0, skin = 0, hair = 1, hairColor = 1, eyes = 0, mouth = 0, hat = 0, back = 0, shirt = 0
 
-    static let shapes = 4, colors = 10, eyeKinds = 6, mouths = 6, tops = 8, backs = 8
+    enum Part: String, CaseIterable, Identifiable {
+        case face, skin, hair, hairColor, eyes, mouth, hat, back, shirt
+        var id: String { rawValue }
+        var count: Int {
+            switch self {
+            case .face: return AvatarArt.faces.count
+            case .skin: return AvatarArt.skins.count
+            case .hair: return AvatarArt.hair.count
+            case .hairColor: return AvatarArt.hairColors.count
+            case .eyes: return AvatarArt.eyes.count
+            case .mouth: return AvatarArt.mouths.count
+            case .hat: return AvatarArt.hats.count
+            case .back: return AvatarArt.backs.count
+            case .shirt: return AvatarArt.shirts.count
+            }
+        }
+        /// The first ones are free; the rest come with Kibi Plus.
+        var free: Int { AvatarArt.free[rawValue] ?? count }
+        var title: String { L.t("avatar_" + rawValue) }
+    }
 
-    static let palette: [Color] = [0xFFD9B3, 0xF2B48C, 0xB97A52, 0x7A4A2E, 0xFFBE45, 0xFF8C6E,
-                                   0x5CCAB6, 0x6E9BF5, 0xB79CF2, 0xF0F0EA].map { Color(hex: $0) }
-    static let backgrounds: [Color] = [0xDDE7C7, 0xD6E6FA, 0xF7D3A6, 0xFFD6CC, 0xCDEFE8, 0xE9DDFB,
-                                       0xFFF0B8, 0x22304F].map { Color(hex: $0) }
+    subscript(part: Part) -> Int {
+        get {
+            switch part {
+            case .face: return face
+            case .skin: return skin
+            case .hair: return hair
+            case .hairColor: return hairColor
+            case .eyes: return eyes
+            case .mouth: return mouth
+            case .hat: return hat
+            case .back: return back
+            case .shirt: return shirt
+            }
+        }
+        set {
+            let v = ((newValue % part.count) + part.count) % part.count
+            switch part {
+            case .face: face = v
+            case .skin: skin = v
+            case .hair: hair = v
+            case .hairColor: hairColor = v
+            case .eyes: eyes = v
+            case .mouth: mouth = v
+            case .hat: hat = v
+            case .back: back = v
+            case .shirt: shirt = v
+            }
+        }
+    }
 
-    var code: String { [shape, color, eyes, mouth, top, back].map(String.init).joined(separator: ".") }
+    static func locked(_ part: Part, _ i: Int) -> Bool { i >= part.free }
+
+    /// Whether this face uses anything from Kibi Plus.
+    var usesPlus: Bool { Part.allCases.contains { Self.locked($0, self[$0]) } }
+
+    var code: String { Part.allCases.map { String(self[$0]) }.joined(separator: ".") }
 
     init() {}
     init?(code: String?) {
-        guard let parts = code?.split(separator: ".").compactMap({ Int($0) }), parts.count == 6 else { return nil }
-        shape = parts[0] % Self.shapes; color = parts[1] % Self.colors; eyes = parts[2] % Self.eyeKinds
-        mouth = parts[3] % Self.mouths; top = parts[4] % Self.tops; back = parts[5] % Self.backs
+        guard let parts = code?.split(separator: ".").compactMap({ Int($0) }) else { return nil }
+        if parts.count == Part.allCases.count {
+            for (p, v) in zip(Part.allCases, parts) { self[p] = v }
+        } else if parts.count == 6 {
+            // The first avatars (shape, colour, eyes, mouth, top, background): kept as close as we can.
+            face = parts[0] % 3
+            skin = parts[1] % AvatarArt.skins.count
+            eyes = parts[2] % AvatarArt.eyes.count
+            mouth = parts[3] % AvatarArt.mouths.count
+            hat = [0, 5, 6, 0, 0, 0, 3, 4][parts[4] % 8]
+            back = parts[5] % AvatarArt.backs.count
+        } else {
+            return nil
+        }
     }
 
-    static func random() -> Avatar {
+    /// A random face: with Kibi Plus from everything, otherwise from the free parts.
+    @MainActor
+    static func random(plus: Bool = Plus.shared.active) -> Avatar {
         var a = Avatar()
-        a.shape = .random(in: 0..<shapes); a.color = .random(in: 0..<colors); a.eyes = .random(in: 0..<eyeKinds)
-        a.mouth = .random(in: 0..<mouths); a.top = .random(in: 0..<tops); a.back = .random(in: 0..<backs)
+        for p in Part.allCases { a[p] = .random(in: 0..<(plus ? p.count : p.free)) }
+        // Most people have hair.
+        if a.hair == 0 && Bool.random() { a.hair = 1 }
         return a
     }
 
@@ -35,66 +99,44 @@ struct Avatar: Equatable {
         set { UserDefaults.standard.set(newValue?.code, forKey: "me.avatar") }
     }
 
-    // MARK: Drawing (a 16 × 16 grid)
+    // MARK: Drawing (20 × 20)
 
-    enum Cell { case ink, skin, shade, white, pink, accent }
-
-    /// The cells, row by row from the top, for the face.
-    func cells() -> [[Cell?]] {
-        var g = [[Cell?]](repeating: [Cell?](repeating: nil, count: 16), count: 16)
-        func put(_ x: Int, _ y: Int, _ c: Cell) { if (0..<16).contains(x) && (0..<16).contains(y) { g[y][x] = c } }
-        // Head: rows 5…14, a shape per kind (left edge for each row; mirrored).
-        let rows: [Int]
-        switch shape {
-        case 1: rows = [3, 2, 2, 2, 2, 2, 2, 2, 2, 3]          // square
-        case 2: rows = [5, 4, 3, 3, 3, 3, 3, 3, 4, 5]          // tall (narrow)
-        case 3: rows = [3, 2, 1, 1, 1, 1, 1, 1, 2, 3]          // wide
-        default: rows = [5, 3, 2, 2, 1, 1, 2, 2, 3, 5]         // round
+    /// Each cell's colour, row by row, with nil where the background shows.
+    func pixels() -> [[Color?]] {
+        var g = [[Color?]](repeating: [Color?](repeating: nil, count: 20), count: 20)
+        let skinC = AvatarArt.skins[skin], hairC = AvatarArt.hairColors[hairColor], shirtC = AvatarArt.shirts[shirt]
+        func colour(_ ch: Character) -> Color? {
+            switch ch {
+            case "s": return Color(hex: skinC)
+            case "d": return Color(hex: Self.scale(skinC, 0.85))
+            case "h": return Color(hex: hairC)
+            case "H": return Color(hex: Self.lift(hairC))
+            case "c": return Color(hex: shirtC)
+            case "C": return Color(hex: Self.scale(shirtC, 0.8))
+            default: return AvatarArt.fixed[ch].map { Color(hex: $0) }
+            }
         }
-        for (i, l) in rows.enumerated() {
-            let y = 5 + i, r = 15 - l
-            for x in l...r { put(x, y, (x == l || x == r) ? .ink : .skin) }
-            if i == 0 || i == rows.count - 1 { for x in l...r { put(x, y, .ink) } }
+        var layers = [AvatarArt.body, AvatarArt.faces[face], AvatarArt.cheeks, AvatarArt.eyes[eyes], AvatarArt.mouths[mouth]]
+        if !AvatarArt.hair[hair].isEmpty { layers.append(AvatarArt.hair[hair]) }
+        if !AvatarArt.hats[hat].isEmpty { layers.append(AvatarArt.hats[hat]) }
+        for layer in layers {
+            for (y, row) in layer.enumerated() where y < 20 {
+                for (x, ch) in row.enumerated() where x < 20 && ch != "." {
+                    if let c = colour(ch) { g[y][x] = c }
+                }
+            }
         }
-        // A bit of shade along the bottom.
-        for x in (rows[8] + 1)...(14 - rows[8]) { put(x, 13, .shade) }
-        // Top: none, cat ears, bunny ears, antenna, tuft, horn, crown, bow.
-        let lx = rows[0], rx = 15 - rows[0]
-        switch top {
-        case 1: for (x, y) in [(lx, 4), (lx, 3), (lx + 1, 4), (rx, 4), (rx, 3), (rx - 1, 4)] { put(x, y, .ink) }
-            put(lx + 1, 5, .pink); put(rx - 1, 5, .pink)
-        case 2: for y in 0...4 { put(5, y, .ink); put(10, y, .ink) }
-            for y in 1...4 { put(6, y, .pink); put(9, y, .pink) }
-            put(6, 0, .ink); put(9, 0, .ink)
-        case 3: for y in 2...4 { put(8, y, .ink) }; put(7, 1, .accent); put(8, 1, .accent); put(7, 2, .accent)
-        case 4: for (x, y) in [(6, 4), (7, 3), (8, 4), (8, 2), (9, 3), (10, 4)] { put(x, y, .ink) }
-        case 5: put(7, 4, .accent); put(8, 4, .accent); put(7, 3, .accent); put(8, 2, .accent); put(8, 3, .ink)
-        case 6: for x in 5...10 { put(x, 4, .accent) }; for x in [5, 7, 8, 10] { put(x, 3, .accent) }; put(5, 2, .accent); put(10, 2, .accent); put(7, 2, .accent)
-        case 7: for (x, y) in [(9, 3), (9, 4), (10, 4), (11, 3), (11, 4), (12, 4), (12, 3), (10, 3)] { put(x, y, .pink) }; put(10, 4, .ink)
-        default: break
-        }
-        // Eyes.
-        switch eyes {
-        case 1: for x in [5, 6, 9, 10] { put(x, 9, .ink) }                                // sleepy lines
-        case 2: put(5, 8, .ink); put(6, 9, .ink); put(10, 8, .ink); put(9, 9, .ink)        // happy arcs
-        case 3: for (x, y) in [(5, 8), (6, 8), (5, 9), (6, 9), (9, 8), (10, 8), (9, 9), (10, 9)] { put(x, y, .ink) }
-            put(5, 8, .white); put(9, 8, .white)                                           // big shiny
-        case 4: put(5, 9, .ink); put(10, 9, .ink); put(6, 8, .ink); put(9, 8, .ink)        // determined
-        case 5: put(5, 8, .ink); put(5, 9, .ink); put(10, 9, .ink); put(9, 9, .ink)        // wink
-        default: put(5, 8, .ink); put(5, 9, .ink); put(10, 8, .ink); put(10, 9, .ink)     // dots
-        }
-        // Mouth.
-        switch mouth {
-        case 1: for x in 7...8 { put(x, 11, .ink) }; put(6, 10, .ink); put(9, 10, .ink)   // big smile
-        case 2: put(7, 11, .ink); put(8, 11, .ink); put(7, 12, .pink); put(8, 12, .pink)  // tongue
-        case 3: put(7, 11, .ink); put(8, 11, .ink); put(7, 10, .ink); put(8, 10, .ink)    // o
-        case 4: put(6, 11, .ink); put(7, 10, .ink); put(8, 11, .ink); put(9, 10, .ink)    // cat w
-        case 5: for x in 6...9 { put(x, 11, .ink) }                                       // flat
-        default: put(7, 11, .ink); put(8, 11, .ink); put(6, 10, .ink); put(9, 10, .ink)   // smile
-        }
-        // Cheeks.
-        put(4, 10, .pink); put(11, 10, .pink)
         return g
+    }
+
+    private static func scale(_ c: UInt32, _ f: Double) -> UInt32 {
+        let r = UInt32(Double((c >> 16) & 255) * f), g = UInt32(Double((c >> 8) & 255) * f), b = UInt32(Double(c & 255) * f)
+        return r << 16 | g << 8 | b
+    }
+
+    private static func lift(_ c: UInt32) -> UInt32 {
+        let r = min(255, ((c >> 16) & 255) + 60), g = min(255, ((c >> 8) & 255) + 60), b = min(255, (c & 255) + 60)
+        return r << 16 | g << 8 | b
     }
 }
 
@@ -104,47 +146,46 @@ struct AvatarView: View {
     var size: CGFloat = 40
 
     var body: some View {
-        let cells = avatar.cells()
-        let skin = Avatar.palette[avatar.color]
+        let px = avatar.pixels()
         Canvas { ctx, s in
-            let p = s.width / 16
-            for (y, row) in cells.enumerated() {
+            let p = s.width / 20
+            for (y, row) in px.enumerated() {
                 for (x, c) in row.enumerated() {
                     guard let c else { continue }
-                    let color: Color
-                    switch c {
-                    case .ink: color = Theme.ink
-                    case .skin: color = skin
-                    case .shade: color = skin.opacity(0.75)
-                    case .white: color = .white
-                    case .pink: color = Theme.pink
-                    case .accent: color = Theme.yellow
-                    }
-                    ctx.fill(Path(CGRect(x: CGFloat(x) * p, y: CGFloat(y) * p, width: p + 0.3, height: p + 0.3)), with: .color(color))
+                    ctx.fill(Path(CGRect(x: CGFloat(x) * p, y: CGFloat(y) * p, width: p + 0.35, height: p + 0.35)), with: .color(c))
                 }
             }
         }
-        .padding(size * 0.06)
         .frame(width: size, height: size)
-        .background(Avatar.backgrounds[avatar.back])
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).strokeBorder(Theme.ink, lineWidth: max(1.5, size / 22)))
+        .background(Color(hex: AvatarArt.backs[avatar.back]))
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous).strokeBorder(Theme.ink, lineWidth: max(1.5, size / 22)))
     }
 }
 
-/// Settings: make your avatar. Each row shows the choices drawn on your current face.
+/// Settings: make your avatar. Each row shows its choices drawn on your current face; the ones
+/// with a lock come with Kibi Plus (you can try them on, and keep them once you have Plus).
 struct AvatarEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var a = Avatar.mine ?? Avatar.random()
+    @State private var plus = Plus.shared
+    @State private var showPlus = false
     var saved: (Avatar) -> Void = { _ in }
 
+    /// The rows, in the order you'd build a face.
+    private static let rows: [Avatar.Part] = [.hair, .hairColor, .hat, .eyes, .mouth, .skin, .face, .shirt, .back]
+
     var body: some View {
+        let needsPlus = a.usesPlus && !plus.active
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
                 SheetHeader(title: L.t("avatar_title")) { dismiss() }
                 HStack {
                     Spacer()
                     AvatarView(avatar: a, size: 150)
+                        .overlay(alignment: .topTrailing) {
+                            if needsPlus { plusBadge.offset(x: 8, y: -8) }
+                        }
                         .animation(.snappy(duration: 0.2), value: a)
                     Spacer()
                 }
@@ -158,51 +199,91 @@ struct AvatarEditor: View {
                     }
                     .buttonStyle(ChunkyStyle(fill: Theme.white))
                     Button {
+                        if needsPlus { showPlus = true; return }
                         Avatar.mine = a
                         saved(a)
                         Sound.shared.play("win", volume: 0.6)
                         dismiss()
                     } label: {
-                        Text(L.t("save")).font(Theme.label(15)).frame(maxWidth: .infinity).padding(.vertical, 12)
+                        HStack(spacing: 6) {
+                            if needsPlus { Image(systemName: "lock.fill").font(.system(size: 13, weight: .black)) }
+                            Text(L.t("save")).font(Theme.label(15))
+                        }
+                        .frame(maxWidth: .infinity).padding(.vertical, 12)
                     }
                     .buttonStyle(ChunkyStyle(fill: Theme.yellow))
                 }
-                picker("avatar_shape", Avatar.shapes) { var x = a; x.shape = $0; return x }
-                picker("avatar_color", Avatar.colors) { var x = a; x.color = $0; return x }
-                picker("avatar_eyes", Avatar.eyeKinds) { var x = a; x.eyes = $0; return x }
-                picker("avatar_mouth", Avatar.mouths) { var x = a; x.mouth = $0; return x }
-                picker("avatar_top", Avatar.tops) { var x = a; x.top = $0; return x }
-                picker("avatar_back", Avatar.backs) { var x = a; x.back = $0; return x }
+                if needsPlus {
+                    Text(L.t("avatar_plus_note")).font(Theme.body(13)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(Self.rows) { part in picker(part) }
             }
             .padding(20)
         }
         .foregroundStyle(Theme.ink)
         .presentationBackground(Theme.paper)
         .presentationCornerRadius(28)
+        .sheet(isPresented: $showPlus) {
+            ScrollView { PlusCard().padding(20) }
+                .presentationDetents([.medium, .large])
+                .presentationBackground(Theme.paper)
+        }
     }
 
-    private func picker(_ key: String, _ count: Int, _ make: @escaping (Int) -> Avatar) -> some View {
+    private var plusBadge: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "lock.fill").font(.system(size: 10, weight: .black))
+            Text("Plus").font(Theme.label(11))
+        }
+        .padding(.horizontal, 7).frame(height: 22)
+        .background(Capsule().fill(Theme.yellow))
+        .overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 2))
+    }
+
+    private func picker(_ part: Avatar.Part) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(L.t(key)).font(Theme.label(15))
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(0..<count, id: \.self) { i in
-                        let option = make(i)
-                        Button {
-                            Sound.shared.play("tap", volume: 0.5)
-                            Haptics.tap(.light)
-                            a = option
-                        } label: {
-                            AvatarView(avatar: option, size: 54)
-                                .padding(3)
-                                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                    .strokeBorder(option == a ? Theme.yellow : .clear, lineWidth: 3))
+            Text(part.title).font(Theme.label(15))
+            ScrollViewReader { reader in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(0..<part.count, id: \.self) { i in
+                            option(part, i)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .padding(.vertical, 4).padding(.horizontal, 2)
                 }
-                .padding(.vertical, 2)
+                .onAppear { reader.scrollTo(a[part], anchor: .center) }
             }
         }
+    }
+
+    private func option(_ part: Avatar.Part, _ i: Int) -> some View {
+        var option = a
+        option[part] = i
+        let locked = Avatar.locked(part, i) && !plus.active
+        return Button {
+            Sound.shared.play("tap", volume: 0.5)
+            Haptics.tap(.light)
+            a = option
+        } label: {
+            AvatarView(avatar: option, size: 56)
+                .overlay(alignment: .bottomTrailing) {
+                    if locked {
+                        Image(systemName: "lock.fill").font(.system(size: 9, weight: .black))
+                            .foregroundStyle(Theme.ink)
+                            .frame(width: 20, height: 20)
+                            .background(Circle().fill(Theme.yellow))
+                            .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 1.5))
+                            .offset(x: 4, y: 4)
+                    }
+                }
+                .padding(4)
+                .overlay(RoundedRectangle(cornerRadius: 19, style: .continuous)
+                    .strokeBorder(a[part] == i ? Theme.yellow : .clear, lineWidth: 3))
+        }
+        .buttonStyle(.plain)
+        .id(i)
+        .accessibilityLabel("\(part.title) \(i + 1)" + (locked ? ", Kibi Plus" : ""))
     }
 }

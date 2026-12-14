@@ -12,7 +12,9 @@ struct SettingsSheet: View {
     @State private var confirmErase = false
     @State private var erasing = false
     @State private var page = 0             // 0 general, 1 your data, 2 TestFlight
-    @State private var editingAvatar = false
+    @State private var editingAvatar = SettingsSheet.openAvatar
+    /// Screenshots: open the avatar maker straight away.
+    static var openAvatar = false
     @State private var askStars = false
     @State private var avatar = Avatar.mine
     @State private var name = CoParent.shared.myName
@@ -207,6 +209,34 @@ struct SettingsSheet: View {
 
     // MARK: TestFlight tools
 
+    /// Whether Game Center is signed in and taking scores, and where you stand.
+    private var gameCenterBox: some View {
+        let gc = GameCenter.shared
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("Game Center").font(Theme.label(14))
+            Text(gc.status).font(Theme.body(12))
+            if !gc.lastSent.isEmpty { Text(gc.lastSent).font(Theme.body(12)).foregroundStyle(Theme.muted) }
+            ForEach(gc.ranks, id: \.self) { Text($0).font(Theme.body(12)) }
+            HStack(spacing: 8) {
+                Button {
+                    gc.opened()
+                } label: {
+                    Text("Send my bests").font(Theme.label(13)).frame(maxWidth: .infinity).padding(.vertical, 9)
+                }
+                .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 10))
+                Button {
+                    Task { await gc.loadRanks() }
+                } label: {
+                    Text("My ranks").font(Theme.label(13)).frame(maxWidth: .infinity).padding(.vertical, 9)
+                }
+                .buttonStyle(ChunkyStyle(fill: Theme.white, radius: 10))
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .chunky(Theme.white, radius: 14, shadow: 3)
+    }
+
     private var testFlight: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(L.t("speed")).font(Theme.label(14))
@@ -235,6 +265,7 @@ struct SettingsSheet: View {
                     .frame(maxWidth: .infinity).padding(.vertical, 11)
             }
             .buttonStyle(ChunkyStyle(fill: Theme.yellow, radius: 12))
+            gameCenterBox
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                 tool("grow") { game.growNow() }
                 tool("make_hungry") { game.debug("hungry") }

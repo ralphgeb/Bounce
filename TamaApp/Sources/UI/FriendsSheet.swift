@@ -243,7 +243,11 @@ struct FriendsSheet: View {
             .onAppear { myName = co.myName }
         } else {
             HStack(spacing: 10) {
-                Image(systemName: "person.crop.circle.fill").font(.system(size: 20, weight: .bold))
+                if let face = Avatar.mine {
+                    AvatarView(avatar: face, size: 34)
+                } else {
+                    Image(systemName: "person.crop.circle.fill").font(.system(size: 20, weight: .bold))
+                }
                 Text(L.t("you_appear_as")).font(Theme.body(14)).foregroundStyle(Theme.muted)
                 Text(saved).font(Theme.label(16)).lineLimit(1)
                 Spacer(minLength: 4)

@@ -83,7 +83,7 @@ extension Game {
         d.arcade = ["guess": 4, "catcher": 14, "bounce": 820, "match": 640, "memory": 176, "hop": 22]
         d.friends = [Friend(id: "Kiki·rabbit", name: "Kiki", species: .rabbit, stage: .adult, hat: "hat_bow", visits: 4, lastVisit: now)]
         Plus.shared.demoOff = true
-        var face = Avatar(); face.shape = 0; face.color = 4; face.eyes = 3; face.mouth = 1; face.top = 1; face.back = 2
+        var face = Avatar(); face.skin = 1; face.hair = 4; face.hairColor = 2; face.eyes = 0; face.mouth = 1; face.hat = 5; face.back = 2; face.shirt = 1
         Avatar.mine = face
         if scene == "powers" { d.owned += ["p_shield", "clover"] }
         // Pets in tabs, and a pet looked after together.
@@ -109,7 +109,9 @@ extension Game {
                      Member(id: "f1", name: "Sam", owner: false, joined: now.addingTimeInterval(-3 * 86400), changed: Date().addingTimeInterval(-40 * 60)),
                      Member(id: "f2", name: "Noor", owner: false, joined: now.addingTimeInterval(-2 * 86400), changed: Date().addingTimeInterval(-5 * 3600)),
                      Member(id: "f3", name: "Leo", owner: false, joined: now.addingTimeInterval(-86400), changed: Date().addingTimeInterval(-2 * 86400))]
-            CoParent.shared.demo(members: scene == "joined" ? m.map { var x = $0; if x.id == "f2" { x.id = "you" }; return x } : m,
+            let faces = ["f1": "0.3.3.0.2.1.2.4.0", "f2": "1.1.8.4.0.0.4.1.4", "f3": "0.6.6.6.5.3.10.5.6"]
+            let withFaces = m.map { x in var x = x; x.avatar = faces[x.id]; return x }
+            CoParent.shared.demo(members: scene == "joined" ? withFaces.map { var x = $0; if x.id == "f2" { x.id = "you" }; return x } : withFaces,
                                  me: scene == "joined" ? "you" : "me")
         }
         if scene == "play" || scene.hasPrefix("p_") {
@@ -165,6 +167,9 @@ extension Game {
             overlay = .sage
         case "friends": requestedSheet = .friends
         case "settings": requestedSheet = .settings
+        case "avatar":
+            SettingsSheet.openAvatar = true
+            requestedSheet = .settings
         case "walk": requestedSheet = .walk
         case "hats":
             requestedShopTab = 2
