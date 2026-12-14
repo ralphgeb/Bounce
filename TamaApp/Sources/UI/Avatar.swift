@@ -25,7 +25,7 @@ struct Avatar: Equatable {
         }
         /// The first ones are free; the rest come with Kibi Plus.
         var free: Int { AvatarArt.free[rawValue] ?? count }
-        var title: String { L.t("avatar_" + rawValue) }
+        @MainActor var title: String { L.t("avatar_" + rawValue) }
     }
 
     subscript(part: Part) -> Int {

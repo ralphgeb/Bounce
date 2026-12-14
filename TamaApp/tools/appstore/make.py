@@ -105,6 +105,7 @@ def page_html(i, lang, size, raw, sprites):
         )
 
     body = ""
+    logo = ""
     if p["kind"] == "animals":
         cards = ""
         for j, a in enumerate(ANIMALS + ["secret"]):
@@ -114,21 +115,23 @@ def page_html(i, lang, size, raw, sprites):
               <div class="sky"><img class="px pet" src="{src}"></div>
               <div class="nm">{NAMES[lang][j]}</div></div>'''
         eggs = "".join(f'<img class="px" src="{sp("i_egg")}" style="width:110px;margin:0 14px">' for _ in range(3))
-        body = f'''<div class="grid">{cards}</div>
-          <div class="eggs">{eggs}</div>'''
+        body = f'''<div class="grid">{cards}</div>'''
+        logo = ""
+        sparkles += f'''<div class="foot"><img class="px" src="{sp("i_egg")}"><img class="px" src="{sp("i_egg_crack")}"><img class="px" src="{sp("i_egg")}"></div>'''
     else:
         pets = ""
-        spots = [(-40, 1180, 300, "left"), (1060, 1260, 280, "right")]
         for k, name in enumerate(p.get("pets", [])[:2]):
-            x, y, w, side = spots[k]
-            pets += f'<img class="px buddy" src="{sp(name)}" style="left:{x}px;top:{y}px;width:{w}px">'
+            side = "left:70px" if k == 0 else "right:70px"
+            pets += f'<img class="px buddy" src="{sp(name)}" style="{side}">'
         logo = ""
         if p["kind"] == "hero":
             logo = f'''<div class="logo"><img class="px" src="{sp("i_heart")}" style="width:70px">
               <span>Kibi</span><img class="px" src="{sp("i_heart")}" style="width:70px"></div>'''
-        body = f'''{logo}<div class="phone"><img src="{shot}"></div>{pets}'''
 
-    title_top = 250 if p["kind"] == "hero" else 170
+        body = f'''<div class="phonewrap">{pets}<div class="phone"><img src="{shot}"></div></div>'''
+
+    if p["kind"] == "animals":
+        logo = ""
     return f'''<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?{gf}&display=block" rel="stylesheet">
 <style>
@@ -139,37 +142,37 @@ def page_html(i, lang, size, raw, sprites):
   .dots {{ position: absolute; inset: 0; background-image: radial-gradient({p["bg2"]} 5px, transparent 5.5px); background-size: 44px 44px; background-position: 22px 22px; }}
   .px {{ image-rendering: pixelated; position: absolute; }}
   .ground {{ position: absolute; left: 0; right: 0; bottom: 0; height: 140px; background: {"#2C3B5F" if p.get("dark") else "#5CCAB6"}; border-top: 10px solid {ink}; }}
-  h1 {{ position: absolute; left: 70px; right: 70px; top: {title_top}px; text-align: center; font-family: {hfont}; font-weight: 700;
+  .col {{ position: absolute; left: 0; right: 0; top: 0; padding-top: {"80" if p["kind"] == "hero" else "190"}px; display: flex; flex-direction: column; align-items: center; }}
+  h1 {{ text-align: center; font-family: {hfont}; font-weight: 700; padding: 0 60px;
         font-size: {hsize}px; line-height: 1.08; letter-spacing: {"0.01em" if lang == "en" else "0.04em"};
         text-shadow: 0 10px 0 {"#000" if p.get("dark") else "rgba(30,42,71,.18)"}; }}
-  .sub {{ position: absolute; left: 90px; right: 90px; top: {title_top + (2 if "\n" in head else 1) * hsize * 1.08 + 40}px; text-align: center;
-          font-family: {bfont}; font-weight: 800; font-size: 56px; line-height: 1.25; opacity: .82; }}
-  .phone {{ position: absolute; left: 220px; width: 880px; top: {title_top + (2 if "\n" in head else 1) * hsize * 1.08 + 220}px;
-            border: 26px solid {ink}; border-radius: 130px; background: {ink}; box-shadow: 0 34px 0 rgba(30,42,71,.22); overflow: hidden; }}
-  .phone img {{ display: block; width: 100%; border-radius: 104px; }}
-  .buddy {{ filter: drop-shadow(0 14px 0 rgba(30,42,71,.22)); z-index: 3; }}
-  .logo {{ position: absolute; top: 90px; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 26px; }}
+  .sub {{ text-align: center; font-family: {bfont}; font-weight: 800; font-size: {58 if lang == "en" else 50}px; line-height: 1.3; opacity: .85; margin-top: 34px; padding: 0 110px; }}
+  .phonewrap {{ position: relative; width: 1000px; margin-top: 250px; }}
+  .phone {{ position: relative; z-index: 1; border: 28px solid {ink}; border-radius: 150px; background: {ink}; box-shadow: 0 34px 0 rgba(30,42,71,.22); overflow: hidden; }}
+  .phone img {{ display: block; width: 100%; border-radius: 122px; }}
+  .buddy {{ position: absolute; top: -214px; width: 250px; filter: drop-shadow(0 12px 0 rgba(30,42,71,.22)); z-index: 3; }}
+  .logo {{ display: flex; justify-content: center; align-items: center; gap: 26px; margin-bottom: 50px; }}
   .logo .px {{ position: static; }}
   .logo span {{ font-family: 'Pixelify Sans', 'DotGothic16', sans-serif; font-weight: 700; font-size: 110px; color: {ink};
                 background: #FFBE45; border: 9px solid {ink}; border-radius: 34px; padding: 0 44px; box-shadow: 0 12px 0 {ink}; line-height: 1.25; }}
-  .grid {{ position: absolute; left: 90px; right: 90px; top: 760px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 44px; }}
+  .grid {{ width: 1140px; margin-top: 80px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 44px; }}
   .card {{ background: #fff; border: 9px solid {ink}; border-radius: 48px; box-shadow: 0 14px 0 {ink}; padding: 22px; }}
-  .card .sky {{ height: 300px; border-radius: 28px; border: 6px solid {ink}; background: #DDE7C7;
+  .card .sky {{ height: 250px; border-radius: 28px; border: 6px solid {ink}; background: #DDE7C7;
                background-image: radial-gradient(#C9DBAA 4px, transparent 4.5px); background-size: 30px 30px; position: relative; overflow: hidden; }}
   .card .sky::after {{ content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #5CCAB6; border-top: 6px solid {ink}; }}
-  .card .pet {{ position: absolute; left: 50%; bottom: 26px; width: 230px; transform: translateX(-50%); z-index: 2; }}
+  .card .pet {{ position: absolute; left: 50%; bottom: 26px; width: 200px; transform: translateX(-50%); z-index: 2; }}
   .card .nm {{ font-family: {bfont}; font-weight: 900; font-size: 58px; text-align: center; margin-top: 12px; color: {ink}; }}
   .card.secret {{ background: #FFBE45; }}
   .card.secret .sky {{ background: #22304F; background-image: radial-gradient(#2C3B5F 4px, transparent 4.5px); background-size: 30px 30px; }}
   .card.secret .pet {{ opacity: .9; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 12px rgba(255,255,255,.5)); }}
+  .foot {{ position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: #5CCAB6; border-top: 10px solid {ink}; display: flex; justify-content: center; gap: 60px; }}
+  .foot .px {{ position: relative; width: 120px; top: -126px; height: auto; align-self: flex-start; }}
   .eggs {{ position: absolute; left: 0; right: 0; bottom: 220px; display: flex; justify-content: center; }}
   .eggs .px {{ position: static; }}
 </style></head><body><div class="stage">
   <div class="dots"></div>
   {sparkles}
-  <h1>{head_html}</h1>
-  <div class="sub">{sub}</div>
-  {body}
+  <div class="col">{logo}<h1>{head_html}</h1><div class="sub">{sub}</div>{body}</div>
 </div></body></html>'''
 
 
