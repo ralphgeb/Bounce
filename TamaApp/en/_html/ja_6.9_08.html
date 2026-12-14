@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@800&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1320px; height: 2868px; overflow: hidden; }
+  body { background: #22304F; position: relative; color: #FFFFFF; }
+  .stage { position: absolute; left: 0; top: 0; width: 1320px; height: 2868.0px; transform: scale(1.0); transform-origin: 0 0; }
+  .dots { position: absolute; inset: 0; background-image: radial-gradient(#2C3B5F 5px, transparent 5.5px); background-size: 44px 44px; background-position: 22px 22px; }
+  .px { image-rendering: pixelated; position: absolute; }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; background: #2C3B5F; border-top: 10px solid #1E2A47; }
+  .col { position: absolute; left: 0; right: 0; top: 0; padding-top: 190px; display: flex; flex-direction: column; align-items: center; }
+  h1 { text-align: center; font-family: 'DotGothic16', sans-serif; font-weight: 700; padding: 0 60px;
+        font-size: 140px; line-height: 1.08; letter-spacing: 0.04em;
+        text-shadow: 0 10px 0 #000; }
+  .sub { text-align: center; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: 50px; line-height: 1.3; opacity: .85; margin-top: 34px; padding: 0 110px; }
+  .phonewrap { position: relative; width: 1000px; margin-top: 250px; }
+  .phone { position: relative; z-index: 1; border: 28px solid #1E2A47; border-radius: 150px; background: #1E2A47; box-shadow: 0 34px 0 rgba(30,42,71,.22); overflow: hidden; }
+  .phone img { display: block; width: 100%; border-radius: 122px; }
+  .buddy { position: absolute; top: -214px; width: 250px; filter: drop-shadow(0 12px 0 rgba(30,42,71,.22)); z-index: 3; }
+  .logo { display: flex; justify-content: center; align-items: center; gap: 26px; margin-bottom: 50px; }
+  .logo .px { position: static; }
+  .logo span { font-family: 'Pixelify Sans', 'DotGothic16', sans-serif; font-weight: 700; font-size: 110px; color: #1E2A47;
+                background: #FFBE45; border: 9px solid #1E2A47; border-radius: 34px; padding: 0 44px; box-shadow: 0 12px 0 #1E2A47; line-height: 1.25; }
+  .grid { width: 1140px; margin-top: 80px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 44px; }
+  .card { background: #fff; border: 9px solid #1E2A47; border-radius: 48px; box-shadow: 0 14px 0 #1E2A47; padding: 22px; }
+  .card .sky { height: 250px; border-radius: 28px; border: 6px solid #1E2A47; background: #DDE7C7;
+               background-image: radial-gradient(#C9DBAA 4px, transparent 4.5px); background-size: 30px 30px; position: relative; overflow: hidden; }
+  .card .sky::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #5CCAB6; border-top: 6px solid #1E2A47; }
+  .card .pet { position: absolute; left: 50%; bottom: 26px; width: 200px; transform: translateX(-50%); z-index: 2; }
+  .card .nm { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 900; font-size: 58px; text-align: center; margin-top: 12px; color: #1E2A47; }
+  .card.secret { background: #FFBE45; }
+  .card.secret .sky { background: #22304F; background-image: radial-gradient(#2C3B5F 4px, transparent 4.5px); background-size: 30px 30px; }
+  .card.secret .pet { opacity: .9; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 12px rgba(255,255,255,.5)); }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: #5CCAB6; border-top: 10px solid #1E2A47; display: flex; justify-content: center; gap: 60px; }
+  .foot .px { position: relative; width: 120px; top: -126px; height: auto; align-self: flex-start; }
+  .eggs { position: absolute; left: 0; right: 0; bottom: 220px; display: flex; justify-content: center; }
+  .eggs .px { position: static; }
+</style></head><body><div class="stage">
+  <div class="dots"></div>
+  <img class="px" src="file:///home/user/bounce/TamaApp/en/_sprites/i_sparkle.png" style="left:90px;top:120px;width:56px"><img class="px" src="file:///home/user/bounce/TamaApp/en/_sprites/i_sparkle.png" style="left:1180px;top:210px;width:42px"><img class="px" src="file:///home/user/bounce/TamaApp/en/_sprites/i_sparkle.png" style="left:1140px;top:640px;width:70px"><img class="px" src="file:///home/user/bounce/TamaApp/en/_sprites/i_sparkle.png" style="left:70px;top:560px;width:40px"><img class="px" src="file:///home/user/bounce/TamaApp/en/_sprites/i_sparkle.png" style="left:620px;top:70px;width:34px"><img class="px" src="file:///home/user/bounce/TamaApp/en/_sprites/i_star.png" style="left:160px;top:330px;width:60px;opacity:.9"><img class="px" src="file:///home/user/bounce/TamaApp/en/_sprites/i_star.png" style="left:1110px;top:420px;width:48px;opacity:.9"><img class="px" src="file:///home/user/bounce/TamaApp/en/_sprites/i_star.png" style="left:1010px;top:120px;width:40px;opacity:.9">
+  <div class="col"><h1>ちょうろうを<br>めざせ</h1><div class="sub">いちばんレアなしょうごう。できるかな？</div><div class="phonewrap"><div class="phone"><img src="file:///tmp/claude-0/s/377169126516/scratchpad/as2/sage.png"></div></div></div>
+</div></body></html>
