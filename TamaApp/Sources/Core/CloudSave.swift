@@ -28,15 +28,10 @@ final class CloudSave {
 
     private static let saveKey = "save.v1", atKey = "save.at", byKey = "save.by"
 
-    /// In the build (project.yml) and not turned off in Settings.
+    /// In the build (project.yml).
     static var available: Bool { Bundle.main.object(forInfoDictionaryKey: "TamaCloudSave") as? Bool == true }
-    var on: Bool {
-        get { d.object(forKey: "cloud.on") as? Bool ?? true }
-        set {
-            d.set(newValue, forKey: "cloud.on")
-            if newValue { linked = false; pull() }
-        }
-    }
+    /// Always on: one pet on all your devices (there's no switch for it any more).
+    var on: Bool { true }
 
     /// This device has joined the pet in iCloud (or put its own there).
     private var linked: Bool {

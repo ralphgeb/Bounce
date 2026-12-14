@@ -64,7 +64,7 @@ targets:
         NSCameraUsageDescription: Kibi uses the camera to scan a friend's pet code.
         CKSharingSupported: true
         TamaCloudKit: true
-        TamaCloudSave: false
+        TamaCloudSave: true
         TamaKeychainGroup: $(AppIdentifierPrefix)com.ralphgeb.bounce.shared
         # The usage-stats worker (backend/tama-stats): filled in by the TestFlight workflow from the
         # GitHub secrets TAMA_STATS_URL and TAMA_STATS_KEY; empty means the app sends nothing.
