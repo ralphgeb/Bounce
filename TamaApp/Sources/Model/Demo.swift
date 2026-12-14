@@ -150,13 +150,17 @@ extension Game {
         case "album": requestedSheet = .album
         case "helpers", "collection":
             AlbumSheet.startPage = scene == "helpers" ? 1 : 3
-            data.helped = [data.pet.widgetKey: ["@me": ["fed": 9, "cleaned": 5, "light": 3, "played": 2],
-                                                "Sam": ["fed": 4, "medicine": 2, "played": 3],
-                                                "Noor": ["taught": 2, "cleaned": 1]]]
+            var h = data
+            h.helped = [h.pet.widgetKey: ["@me": ["fed": 9, "cleaned": 5, "light": 3, "played": 2],
+                                          "Sam": ["fed": 4, "medicine": 2, "played": 3],
+                                          "Noor": ["taught": 2, "cleaned": 1]]]
+            replace(h)
             requestedSheet = .album
         case "sage":
-            data.pet.stage = .senior
-            data.pet.sage = true
+            var h = data
+            h.pet.stage = .senior
+            h.pet.sage = true
+            replace(h)
             overlay = .sage
         case "friends": requestedSheet = .friends
         case "settings": requestedSheet = .settings
