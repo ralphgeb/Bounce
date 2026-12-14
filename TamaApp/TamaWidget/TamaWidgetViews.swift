@@ -348,7 +348,7 @@ struct TamaWidgetView: View {
                 }
             }
         }
-        .widgetURL(URL(string: "tama://home"))
+        .widgetURL(URL(string: "kibi://home"))
         .containerBackground(for: .widget) {
             if family == .accessoryCircular || family == .accessoryRectangular || family == .accessoryInline {
                 Color.clear
