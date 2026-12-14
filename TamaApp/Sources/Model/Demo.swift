@@ -6,6 +6,12 @@ import WidgetKit
 /// Set-up scenes for screenshots: launch with `-demo adult` (debug builds only).
 extension Game {
     func demo(_ scene: String) {
+        // adult@ja: any scene in Japanese.
+        if let at = scene.firstIndex(of: "@") {
+            demo(String(scene[..<at]))
+            if scene[scene.index(after: at)...] == "ja" { Prefs.shared.language = .ja }
+            return
+        }
         // split_play: the "play" scene, laid out as on a foldable opened sideways.
         if scene.hasPrefix("split") {
             Layout.forced = true

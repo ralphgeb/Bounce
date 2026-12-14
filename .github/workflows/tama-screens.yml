@@ -13,6 +13,10 @@ on:
         description: "Scenes to shoot on an iPad too (blank for none)"
         required: false
         default: ""
+      full:
+        description: "Keep full-size screenshots (for App Store art)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -102,7 +106,7 @@ jobs:
 
       - name: Save them to the tama-screens branch (smaller copies)
         run: |
-          for f in shots/*.png; do sips -Z 1000 "$f" >/dev/null; done
+          if [ -z "${{ inputs.full }}" ]; then for f in shots/*.png; do sips -Z 1000 "$f" >/dev/null; done; fi
           cd shots
           git init -q -b tama-screens
           git -c user.name="screens" -c user.email="screens@users.noreply.github.com" add .
