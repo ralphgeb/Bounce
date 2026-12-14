@@ -389,7 +389,7 @@ enum L {
         "tut3_b": ("Wash away the poops before it gets dirty and ill. If it's sick (a thermometer shows), give medicine until it's better. Tap your pet to stroke it.",
                    "うんちはすぐにおそうじ。ほうっておくとびょうきに。びょうきのときはなおるまでおくすり。ペットをタップするとなでられるよ。"),
         "tut4_t": ("Day and night", "ひるとよる"),
-        "tut4_b": ("It sleeps at night: turn the light off so it rests well. The Rest bar shows how sleepy it is.", "よるはねむるよ。でんきをけしてあげよう。「やすみ」のバーはねむさだよ。"),
+        "tut4_b": ("It sleeps at night: turn the light off so it rests well. The Rest bar shows how sleepy it is. Hungry in the night? It wakes up for food, then goes back to sleep.", "よるはねむるよ。でんきをけしてあげよう。「やすみ」のバーはねむさだよ。よるにおなかがすくと おきてごはんをまつよ。たべたら またねるよ。"),
         "tut5_t": ("When it calls", "よばれたら"),
         "tut5_b": ("When it needs you it beeps and shows what's wrong. Answer within 15 minutes, or it's a care mistake. Being naughty for no reason? Tap Teach to calm it down: its Discipline goes up. Don't give it a treat, that's spoiling!",
                    "こまるとピピッとよぶよ。15ふんいないにこたえないと「おせわミス」。わがままなときは「しつけ」でおちつかせると、しつけがあがる。おやつはあまやかしだよ！"),
@@ -556,6 +556,7 @@ enum L {
 
         // Notifications
         "n.hungry": ("%@ is hungry!", "%@がおなかをすかせてるよ！"),
+        "woke_hungry": ("%@ woke up hungry! Feed it and it goes back to sleep", "%@がおなかがすいて おきちゃった！ごはんをあげると またねるよ"),
         "n.dirty": ("%@ made a mess", "%@がうんちしたよ"),
         "n.sick": ("%@ doesn't feel well", "%@のぐあいがわるいみたい"),
         "n.bored": ("%@ wants to play", "%@があそびたがってるよ"),

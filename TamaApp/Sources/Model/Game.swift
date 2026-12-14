@@ -304,6 +304,8 @@ final class Game {
                 GameCenter.shared.reportSage()
                 Sound.shared.play("evolve")
                 overlay = .sage
+            case .wokeUp where pet.hunger <= Sim.hungryWake && Sim.isNight(pet.stage, data.simNow):
+                say(L.t("woke_hungry", pet.name.isEmpty ? L.t("st.egg") : pet.name))
             case .fellAsleep, .wokeUp, .tantrum, .mistake:
                 break
             }
@@ -653,7 +655,7 @@ final class Game {
         Stats.shared.tap(pet.lightsOff ? "light_on" : "light_off")
         guard canAct else { return }
         data.pet.lightsOff.toggle()
-        if pet.lightsOff && !pet.asleep && pet.energy < 60 {
+        if pet.lightsOff && !pet.asleep && pet.energy < 60 && pet.hunger > Sim.hungryWake {
             data.pet.asleep = true      // a nap
         } else if !pet.lightsOff && pet.asleep && !Sim.isNight(pet.stage, data.simNow) && pet.energy > 70 {
             data.pet.asleep = false

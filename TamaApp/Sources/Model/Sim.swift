@@ -41,6 +41,9 @@ enum Sim {
 
     static func wakeTime(_ s: Stage) -> Int { s == .senior ? 7 : 8 }
 
+    /// Hunger at which a sleeping pet wakes up to be fed (the same level it calls "hungry" at).
+    static let hungryWake: Double = 15
+
     /// Per hour, awake: hunger, happiness.
     static func decay(_ s: Stage) -> (hunger: Double, happy: Double) {
         switch s {
@@ -108,7 +111,14 @@ enum Sim {
         let night = isNight(p.stage, now)
         let cal = Calendar.current.dateComponents([.hour, .minute], from: now)
         let morning = cal.hour == wakeTime(p.stage) && cal.minute == 0
-        if !p.asleep && (night || p.energy <= 0) {
+        // Too hungry to sleep: at 15 or less it wakes up (even in the night) and calls to be fed,
+        // and it only drops off again once it has eaten. A pet that went to bed hungry can't
+        // starve in its sleep while you can't reach it.
+        let peckish = p.stage != .egg && p.hunger <= hungryWake
+        if p.asleep && peckish {
+            p.asleep = false             // the lights stay as they were: fed, it drops off again in the dark
+            ev.append(.wokeUp)
+        } else if !p.asleep && (night || p.energy <= 0) && !peckish {
             p.asleep = true
             p.tantrum = false
             ev.append(.fellAsleep)
@@ -123,7 +133,9 @@ enum Sim {
         // Needs go down.
         let d = decay(p.stage)
         let lonely = p.isLonely(now)
-        let slow = p.asleep ? 0.15 : 1
+        // Asleep, or up in the night only because it's hungry: drowsy, everything runs slowly.
+        let drowsy = p.asleep || (night && p.stage != .egg && p.hunger <= hungryWake)
+        let slow = drowsy ? 0.15 : 1
         p.hunger = max(0, p.hunger - d.hunger * h * slow * (p.has("p_belly") ? 0.5 : 1))
         p.happy = max(0, p.happy - d.happy * h * slow * (lonely ? 2 : 1) * (p.has("p_sun") ? 0.5 : 1))
         if p.asleep {
@@ -164,8 +176,10 @@ enum Sim {
         // Health: hurt by neglect, slowly mends when all is well.
         var hurt = 0.0
         if p.sick { hurt += 6 }
-        if p.hunger <= 0 { hurt += 14 }         // starving: about seven hours from full health
-        if p.happy <= 0 { hurt += 4 }
+        // Starving: about seven hours from full health by day. At night it's gentler, so a whole
+        // night with nobody up to feed it (twelve hours at most) leaves it weak but alive.
+        if p.hunger <= 0 { hurt += drowsy && night ? 5 : 14 }
+        if p.happy <= 0 { hurt += drowsy && night ? 2 : 4 }
         if p.poops >= 3 { hurt += 3 }
         if p.hygiene <= 0 { hurt += 2 }
         if hurt > 0 {
@@ -240,7 +254,7 @@ enum Sim {
 
     static func isCalling(_ p: Pet, _ need: Need, now: Date) -> Bool {
         switch need {
-        case .hungry: return p.hunger <= 15
+        case .hungry: return p.hunger <= hungryWake && !p.asleep   // no mistake for a call it can't make
         case .bored: return p.happy <= 15 && !p.asleep
         case .dirty: return p.poops >= 2
         case .sick: return p.sick
