@@ -50,7 +50,7 @@ struct MemoryGame: View {
                 let gap: CGFloat = 8
                 let cw = (geo.size.width - gap * CGFloat(Self.cols - 1)) / CGFloat(Self.cols)
                 let ch = (geo.size.height - gap * CGFloat(Self.rows - 1)) / CGFloat(Self.rows)
-                let side = min(cw, ch * 1.05).rounded(.down)
+                let side = min(cw, ch).rounded(.down)
                 let w = side * CGFloat(Self.cols) + gap * CGFloat(Self.cols - 1)
                 let h = side * CGFloat(Self.rows) + gap * CGFloat(Self.rows - 1)
                 ZStack(alignment: .topLeading) {

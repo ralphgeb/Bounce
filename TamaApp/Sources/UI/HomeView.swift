@@ -94,19 +94,15 @@ struct HomeView: View {
         let r = Layout.paneRadius
         let half = (size.width - pad.leading - pad.trailing - 16) / 2
         let tight = size.height < 640
-        return HStack(alignment: .top, spacing: 16) {
-            VStack(spacing: 12) {
-                petTabs
-                if let s = sheet {
-                    emblem(open: s)
-                } else {
-                    page { peek in screen(width: half, radius: r, peek: peek).frame(maxHeight: .infinity) }
-                }
-            }
-            .frame(width: half)
-            .frame(maxHeight: .infinity)
-            Group {
-                if let s = sheet {
+        return Group {
+            if let s = sheet {
+                HStack(alignment: .top, spacing: 16) {
+                    VStack(spacing: 12) {
+                        petTabs
+                        emblem(open: s)
+                    }
+                    .frame(width: half)
+                    .frame(maxHeight: .infinity)
                     sheetView(s)
                         .environment(\.paneClose, { withAnimation(.snappy(duration: 0.25)) { sheet = nil } })
                         .environment(\.inPane, true)
@@ -116,18 +112,36 @@ struct HomeView: View {
                         .overlay(RoundedRectangle(cornerRadius: r, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
                         .id(s)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
-                } else {
-                    VStack(spacing: tight ? 8 : 12) {
-                        topBar
-                        Spacer(minLength: 0)
-                        actions(tight: tight)
-                        care(tight: tight)
-                    }
-                    .transition(.opacity)
+                        .frame(width: half)
+                        .frame(maxHeight: .infinity)
                 }
+                .transition(.opacity)
+            } else {
+                // The tabs and the top bar stay put; the pet's window, its buttons and its bars
+                // are one page, and a swipe carries the whole page across (the next pet's page,
+                // the same layout, comes in behind it).
+                VStack(spacing: 12) {
+                    HStack(alignment: .center, spacing: 16) {
+                        petTabs.frame(width: half, alignment: .leading)
+                        topBar.frame(width: half)
+                    }
+                    page { peek in
+                        HStack(alignment: .top, spacing: 16) {
+                            screen(width: half, radius: r, peek: peek)
+                                .frame(width: half)
+                                .frame(maxHeight: .infinity)
+                            VStack(spacing: tight ? 8 : 12) {
+                                Spacer(minLength: 0)
+                                actions(tight: tight, peek: peek)
+                                care(tight: tight, peek: peek)
+                            }
+                            .frame(width: half)
+                            .frame(maxHeight: .infinity)
+                        }
+                    }
+                }
+                .transition(.opacity)
             }
-            .frame(width: half)
-            .frame(maxHeight: .infinity)
         }
         .padding(pad)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

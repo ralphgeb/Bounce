@@ -266,6 +266,7 @@ struct ArcadeScreen: View {
     let kind: ArcadeGame
     @Environment(\.dismiss) private var dismissSheet
     @Environment(\.paneClose) private var paneClose
+    @Environment(\.inPane) private var inPane
     /// Closes the sheet, or the right-hand pane on a wide screen.
     private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
     @State private var result: ArcadeResult?
@@ -312,8 +313,9 @@ struct ArcadeScreen: View {
             }
         }
         .animation(.snappy(duration: 0.22), value: result)
-        .appColumn()
-        .statusBarHidden()
+        // Full screen it gets a phone-shaped column; in the right-hand pane it fills the pane,
+        // so the board always fits inside it.
+        .modifier(FullScreenColumn(on: !inPane))
         .onAppear {
             Sound.shared.music(kind.song)
             if !HowToCard.seen(kind) { howTo = true }
@@ -710,5 +712,18 @@ struct EntryCard: View {
             .padding(.vertical, 10)
         }
         .buttonStyle(ChunkyStyle(fill: Theme.white))
+    }
+}
+
+
+/// A game played full screen: the phone-shaped column, without the status bar.
+private struct FullScreenColumn: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on {
+            content.appColumn().statusBarHidden()
+        } else {
+            content
+        }
     }
 }

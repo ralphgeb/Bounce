@@ -183,9 +183,15 @@ struct AppColumn: ViewModifier {
     static let maxHeight: CGFloat = 960
     static let minHeight: CGFloat = 640
     @Environment(\.inPane) private var inPane
+    /// Bumped when the device turns, so the layout is worked out again from the window.
+    @State private var turns = 0
 
     func body(content: Content) -> some View {
-        GeometryReader { full in
+        GeometryReader { geo in
+            // Never wider or taller than the window: turning an iPad upright once left the old
+            // sideways size here, and the two-pane layout ran off the edge of the portrait screen.
+            let size = inPane ? geo.size : Layout.windowSize(geo.size, turns)
+            let full = (size: size, safeAreaInsets: geo.safeAreaInsets)
             // Measured edge to edge, so the two panes can sit an even gap from the glass.
             let safe = inPane ? full.safeAreaInsets : Layout.insets(full.safeAreaInsets)
             let inner = CGSize(width: max(0, full.size.width - safe.leading - safe.trailing),
@@ -218,6 +224,14 @@ struct AppColumn: ViewModifier {
                 GridSky(cell: 26).opacity(0.35)
             }
             .ignoresSafeArea()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
+            // Once now, and once more after the turn has settled.
+            turns += 1
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(400))
+                turns += 1
+            }
         }
     }
 }
@@ -271,6 +285,16 @@ enum Layout {
     /// A pane's corners: the screen's own curve, less the gap, so the two run side by side
     /// (the way an iPhone's sheets follow its corners).
     static var paneRadius: CGFloat { screenCorner > 0 ? max(18, screenCorner - gap) : 26 }
+
+    /// The size of the app's window (the geometry's when there is no window yet). `turns` is
+    /// only there so a turn of the device works this out again.
+    @MainActor static func windowSize(_ fallback: CGSize, _ turns: Int) -> CGSize {
+        _ = turns
+        let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        guard let b = window?.bounds.size, b.width > 0, b.height > 0 else { return fallback }
+        // Never bigger than the window (a sheet is smaller, and keeps its own size).
+        return CGSize(width: min(fallback.width, b.width), height: min(fallback.height, b.height))
+    }
 
     /// The safe area as the geometry gave it, or from the window when it came back empty.
     static func insets(_ e: EdgeInsets) -> EdgeInsets {

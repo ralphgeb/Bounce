@@ -111,12 +111,25 @@ struct PlaySheet: View {
                     .padding(.vertical, 10)
                     .retro(Theme.peach, step: 5)
             }
-            ScrollView(showsIndicators: false) {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 16) {
-                    ForEach(ArcadeGame.allCases) { g in card(g) }
+            if inPane {
+                // In the right-hand pane (an iPad on its side) every game fits, no scrolling:
+                // the cards share the height that is left.
+                GeometryReader { geo in
+                    let rows = CGFloat((ArcadeGame.allCases.count + 1) / 2)
+                    let h = ((geo.size.height - 12 - 14 * (rows - 1)) / rows).rounded(.down)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+                        ForEach(ArcadeGame.allCases) { g in card(g, height: min(h, 190)) }
+                    }
+                    .padding(.horizontal, 2).padding(.vertical, 6)
                 }
-                .padding(.horizontal, 2).padding(.vertical, 6)
-                if !Plus.shared.active { PlusCard(compact: true).padding(.top, 10).padding(.horizontal, 2) }
+            } else {
+                ScrollView(showsIndicators: false) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 16) {
+                        ForEach(ArcadeGame.allCases) { g in card(g) }
+                    }
+                    .padding(.horizontal, 2).padding(.vertical, 6)
+                    if !Plus.shared.active { PlusCard(compact: true).padding(.top, 10).padding(.horizontal, 2) }
+                }
             }
         }
         .padding(20)
@@ -136,25 +149,32 @@ struct PlaySheet: View {
         }
     }
 
-    private func card(_ g: ArcadeGame) -> some View {
+    /// One game's card. `height`: a fixed height to fit (the iPad pane); short cards get a
+    /// smaller picture and a shorter line, and the shortest drop the line.
+    private func card(_ g: ArcadeGame, height: CGFloat? = nil) -> some View {
         let best = game.arcadeBest(g.rawValue)
         let done = game.playedToday(g) && !Plus.shared.active
+        let short = (height ?? 999) < 165
+        let tiny = (height ?? 999) < 122
         return Button {
             Sound.shared.play("select")
             Haptics.tap(.light)
             playing = g
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: short ? 5 : 8) {
                 HStack(alignment: .top) {
-                    PixelArt(rows: g.art, colors: Art.iconColors(accent: Theme.yellow, second: Theme.sky), pixel: 4)
+                    PixelArt(rows: g.art, colors: Art.iconColors(accent: Theme.yellow, second: Theme.sky), pixel: short ? 3 : 4)
                     Spacer(minLength: 0)
                     if best > 0 {
                         PixelText("HI \(best)", dot: 1.5)
                     }
                 }
                 Text(g.title).font(Theme.label(16)).lineLimit(1).minimumScaleFactor(0.7)
-                Text(g.line).font(Theme.body(11)).foregroundStyle(Theme.ink.opacity(0.7))
-                    .lineLimit(3, reservesSpace: true).multilineTextAlignment(.leading)
+                if !tiny {
+                    Text(g.line).font(Theme.body(11)).foregroundStyle(Theme.ink.opacity(0.7))
+                        .lineLimit(short ? 2 : 3, reservesSpace: !short).multilineTextAlignment(.leading)
+                }
+                if height != nil { Spacer(minLength: 0) }
                 if done {
                     HStack(spacing: 4) {
                         Image(systemName: "checkmark").font(.system(size: 10, weight: .black))
@@ -173,8 +193,9 @@ struct PlaySheet: View {
                     }
                 }
             }
-            .padding(12)
+            .padding(short ? 10 : 12)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: height, alignment: .topLeading)
             .opacity(done ? 0.6 : 1)
         }
         .buttonStyle(RetroButtonStyle(fill: g.color, step: 6))
