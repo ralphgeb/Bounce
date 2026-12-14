@@ -13,6 +13,8 @@ import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.path.join(HERE, "shots")
 SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778)}
+IPAD = (2064, 2752)          # 13" iPad, portrait
+IPAD_SHOTS = os.path.join(HERE, "ipad_shots")
 INK = "#1E2A47"
 
 # Each page: its layout, the app screens it shows, and its colours.
@@ -26,6 +28,23 @@ PAGES = [
     {"kind": "phone", "shots": ["pets"], "bg": "#FFF0B8", "bg2": "#FFE58A", "pets": ["fox_hat", "unicorn_adult"]},
     {"kind": "phone", "shots": ["sage"], "bg": "#22304F", "bg2": "#2C3B5F", "dark": True},
 ]
+
+# iPad: the same story told with iPad screens (iPad Air simulator, 9:41 status bar built in).
+IPAD_PAGES = [
+    {"kind": "hero", "shots": ["adult"], "bg": "#DDE7C7", "bg2": "#C9DBAA", "pets": ["cat_hat", "rabbit_adult"]},
+    {"kind": "animals", "bg": "#FFE3B8", "bg2": "#F7D3A6"},
+    {"kind": "tablet", "shots": ["together"], "bg": "#D6E6FA", "bg2": "#BFD5F3", "pets": ["dog_adult", "bear_adult"]},
+    {"kind": "fan", "shots": ["g_bounce", "play", "g_match"], "bg": "#E9DDFB", "bg2": "#D9C8F7"},
+    {"kind": "tablet", "shots": ["shop"], "bg": "#FFD6CC", "bg2": "#FFC2B3", "pets": ["chick_hat", "penguin_hat"]},
+    {"kind": "tablet", "shots": ["album"], "bg": "#CDEFE8", "bg2": "#B5E5DA", "pets": ["rabbit_hat", "fox_adult"]},
+    {"kind": "tablet", "shots": ["pets"], "bg": "#FFF0B8", "bg2": "#FFE58A", "pets": ["fox_hat", "unicorn_adult"]},
+    {"kind": "tablet", "shots": ["sage"], "bg": "#22304F", "bg2": "#2C3B5F", "dark": True},
+]
+IPAD_WORDS = {
+    "en": {5: ("Every pet has\na story", "A journal of everything you did together")},
+    "ja": {5: ("ペットごとの\nものがたり", "いっしょにすごした日々を、にっきに")},
+    "zh": {5: ("每只宠物\n都有故事", "记录你们一起度过的每一天")},
+}
 
 WORDS = {
     "en": [
@@ -115,12 +134,22 @@ def phone(shot, width, light_status=False):
   </div></div>'''
 
 
-def page_html(i, lang, size, sprites):
-    W, H = SIZES[size]
-    p = PAGES[i]
-    head, sub = WORDS[lang][i]
+def tablet(shot, width):
+    """An iPad `width` px wide: a thin navy frame with rounded corners around the screen."""
+    border = round(width * 0.035)
+    return f'''<div class="phone tab" style="width:{width}px;border-width:{border}px;border-radius:{round(width * .075)}px">
+  <div class="screen" style="border-radius:{round(width * .045)}px"><img src="file://{os.path.join(IPAD_SHOTS, shot + ".png")}"></div></div>'''
+
+
+def page_html(i, lang, size, sprites, out_w=None):
+    ipad = size == "ipad"
+    W, H = IPAD if ipad else SIZES[size]
+    p = (IPAD_PAGES if ipad else PAGES)[i]
+    head, sub = IPAD_WORDS[lang].get(i, WORDS[lang][i]) if ipad else WORDS[lang][i]
     hfont, bfont, gf = FONTS[lang]
-    s = W / 1320  # everything is designed at 1320 wide
+    D = 1720 if ipad else 1320   # design width: the iPhone pages are drawn at 1320 wide, iPad at 1720
+    s = (out_w or W) / D
+    oh = round(H * (out_w or W) / W)
     dark = p.get("dark", False)
     fg = "#FFFFFF" if dark else INK
     sp = lambda n: "file://" + os.path.abspath(os.path.join(sprites, n + ".png"))
@@ -133,7 +162,8 @@ def page_html(i, lang, size, sprites):
 
     deco = "".join(
         f'<img class="px" src="{sp("i_sparkle")}" style="left:{x}px;top:{y}px;width:{w}px">'
-        for x, y, w in [(90, 120, 56), (1180, 210, 42), (1140, 640, 70), (70, 560, 40), (620, 70, 34)]
+        for x, y, w in ([(110, 140, 64), (1560, 230, 48), (1520, 560, 76), (90, 520, 44), (860, 70, 36)] if ipad else
+                        [(90, 120, 56), (1180, 210, 42), (1140, 640, 70), (70, 560, 40), (620, 70, 34)])
     )
     if dark:
         deco += "".join(
@@ -159,6 +189,14 @@ def page_html(i, lang, size, sprites):
               <div class="nm">{NAMES[lang][j]}</div></div>'''
         body = f'<div class="grid">{cards}</div>'
         deco += f'''<div class="foot"><img class="px" src="{sp("i_egg")}"><img class="px" src="{sp("i_egg_crack")}"><img class="px" src="{sp("i_egg")}"></div>'''
+    elif ipad and p["kind"] == "fan":
+        a, b, c = p["shots"]
+        body = f'''<div class="fan">
+          <div class="side left">{tablet(a, 900)}</div>
+          <div class="side right">{tablet(c, 900)}</div>
+          <div class="mid">{tablet(b, 1180)}</div></div>'''
+    elif ipad:
+        body = f'<div class="phonewrap">{pets}{tablet(p["shots"][0], 1220)}</div>'
     elif p["kind"] == "fan":
         a, b, c = p["shots"]
         body = f'''<div class="fan">
@@ -174,9 +212,9 @@ def page_html(i, lang, size, sprites):
 <link href="https://fonts.googleapis.com/css2?{gf}&display=block" rel="stylesheet">
 <style>
   * {{ box-sizing: border-box; margin: 0; }}
-  html, body {{ width: {W}px; height: {H}px; overflow: hidden; }}
+  html, body {{ width: {out_w or W}px; height: {oh}px; overflow: hidden; }}
   body {{ background: {p["bg"]}; position: relative; color: {fg}; }}
-  .stage {{ position: absolute; left: 0; top: 0; width: 1320px; height: {H / s}px; transform: scale({s}); transform-origin: 0 0; }}
+  .stage {{ position: absolute; left: 0; top: 0; width: {D}px; height: {oh / s}px; transform: scale({s}); transform-origin: 0 0; }}
   .dots {{ position: absolute; inset: 0; background-image: radial-gradient({p["bg2"]} 5px, transparent 5.5px); background-size: 44px 44px; background-position: 22px 22px; }}
   .px {{ image-rendering: pixelated; position: absolute; }}
   .col {{ position: absolute; left: 0; right: 0; top: 0; padding-top: {"80" if p["kind"] == "hero" else "190"}px; display: flex; flex-direction: column; align-items: center; }}
@@ -217,16 +255,41 @@ def page_html(i, lang, size, sprites):
   .fan .side .phone {{ box-shadow: 0 26px 0 rgba(30,42,71,.18); }}
   .fan .left {{ left: -150px; transform: rotate(-9deg); }}
   .fan .right {{ right: -150px; transform: rotate(9deg); }}
+  {IPAD_CSS if ipad else ""}
 </style></head><body><div class="stage">
   <div class="dots"></div>
   {deco}
-  <div class="col">{logo}<h1>{head_html}</h1><div class="sub">{sub}</div>{body}</div>
+  <div class="col{" hero" if p["kind"] == "hero" else ""}">{logo}<h1>{head_html}</h1><div class="sub">{sub}</div>{body}</div>
 </div></body></html>'''
 
 
+IPAD_CSS = """
+  .col { padding-top: 150px; }
+  .col.hero { padding-top: 90px; }
+  .phonewrap { margin-top: 190px; }
+  .tab { box-shadow: 0 30px 0 rgba(30,42,71,.22); }
+  .grid { width: 1560px; grid-template-columns: repeat(4, 1fr); gap: 40px; margin-top: 110px; }
+  .card .sky { height: 230px; }
+  .card .pet { width: 180px; }
+  .card .nm { font-size: 50px; }
+  .foot { height: 420px; }
+  .foot .px { width: 170px; top: -150px; }
+  .fan { width: 1720px; margin-top: 160px; height: 1900px; }
+  .fan .mid { left: 270px; top: 40px; }
+  .fan .side { top: 320px; }
+  .fan .left { left: -260px; transform: rotate(-8deg); }
+  .fan .right { right: -260px; transform: rotate(8deg); }
+  .buddy { top: -214px; }
+"""
+
+
 def main():
-    out = sys.argv[1]
-    langs = sys.argv[2].split(",") if len(sys.argv) > 2 else list(WORDS)
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = [a for a in sys.argv[1:] if a.startswith("--")]
+    out = args[0]
+    langs = args[1].split(",") if len(args) > 1 else list(WORDS)
+    if "--ipad" in flags:
+        return main_ipad(out, langs, preview="--preview" in flags)
     sprites = os.path.join(out, "_sprites")
     subprocess.run([sys.executable, os.path.join(HERE, "sprites.py"), sprites], check=True)
     jobs = []
@@ -240,6 +303,28 @@ def main():
                 with open(html, "w") as f:
                     f.write(page_html(i, lang, size, sprites))
                 jobs.append({"html": "file://" + os.path.abspath(html), "png": os.path.join(d, f"{i + 1:02d}.png"), "w": W, "h": H})
+    with open(os.path.join(out, "_jobs.json"), "w") as f:
+        json.dump(jobs, f)
+    subprocess.run(["node", os.path.join(HERE, "shoot.js"), os.path.join(out, "_jobs.json")], check=True)
+
+
+def main_ipad(out, langs, preview):
+    """OUT_DIR/<lang>/ipad/01.png … 08.png at 2064 x 2752 (or a third of that with --preview)."""
+    sprites = os.path.join(out, "_sprites")
+    subprocess.run([sys.executable, os.path.join(HERE, "sprites.py"), sprites], check=True)
+    W, H = IPAD
+    ow = W // 3 if preview else W
+    oh = round(H * ow / W)
+    jobs = []
+    for lang in langs:
+        d = os.path.join(out, lang, "ipad")
+        os.makedirs(d, exist_ok=True)
+        for i in range(len(IPAD_PAGES)):
+            html = os.path.join(out, "_html", f"{lang}_ipad_{i + 1:02d}.html")
+            os.makedirs(os.path.dirname(html), exist_ok=True)
+            with open(html, "w") as f:
+                f.write(page_html(i, lang, "ipad", sprites, out_w=ow))
+            jobs.append({"html": "file://" + os.path.abspath(html), "png": os.path.join(d, f"{i + 1:02d}.png"), "w": ow, "h": oh})
     with open(os.path.join(out, "_jobs.json"), "w") as f:
         json.dump(jobs, f)
     subprocess.run(["node", os.path.join(HERE, "shoot.js"), os.path.join(out, "_jobs.json")], check=True)
