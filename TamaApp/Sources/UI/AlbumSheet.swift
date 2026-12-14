@@ -8,64 +8,209 @@ struct AlbumSheet: View {
     /// Closes the sheet, or the right-hand pane on a wide screen.
     private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
 
+    @State private var page = AlbumSheet.startPage     // journey, helpers, pets, collection
+    static var startPage = 0
+
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 SheetHeader(title: L.t("album")) { dismiss() }
-                if let j = game.data.journey, !j.isEmpty {
-                    Text(L.t("journey", game.pet.name)).font(Theme.label(17))
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(Array(j.reversed())) { m in
-                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                PixelText(L.t("j.day", m.day), dot: 1.5)
-                                    .frame(width: 70, alignment: .leading)
-                                Text(game.line(m)).font(Theme.body(14))
-                                Spacer(minLength: 0)
-                            }
-                        }
-                    }
-                    .padding(14)
-                    .chunky(Theme.white, radius: 14, shadow: 3)
+                HStack(spacing: 8) {
+                    tab(0, "alb_journey")
+                    tab(1, "alb_helpers")
+                    tab(2, "alb_pets")
+                    tab(3, "alb_collection")
                 }
-                HStack {
-                    Text(L.t("collection")).font(Theme.label(17))
-                    Spacer()
-                    let total = Species.allCases.reduce(0) { $0 + game.reached($1) }
-                    Chip(text: "\(total)/\(Species.allCases.count * 5)", fill: Theme.yellow, icon: "star")
-                }
-                Text(L.t("collection_line")).font(Theme.body(12)).foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                VStack(spacing: 10) {
-                    ForEach(Species.allCases) { sp in collectionRow(sp) }
-                }
-                HStack {
-                    Text(L.t("album")).font(Theme.label(17))
-                    Spacer()
-                    if game.bestDays > 0 { Chip(text: L.t("best", lived(game.bestDays)), fill: Theme.yellow, icon: "star") }
-                }
-                if game.data.album.isEmpty {
-                    Text(L.t("album_empty")).font(Theme.body(14)).foregroundStyle(Theme.muted)
-                } else {
-                    ForEach(Array(game.data.album.reversed())) { m in
-                        HStack(spacing: 14) {
-                            PetSprite(species: m.species, stage: m.stage, mood: m.cause == .age || m.cause == .away ? .happy : .sleep, pixel: 3.5, form: m.form)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(m.name).font(Theme.label(17))
-                                Text("\(L.species(m.species)) · \(L.stage(m.stage)) · \(L.t("gen", m.generation))").font(Theme.body(12))
-                                Text(L.t("died_line", lived(m.days), m.generation)).font(Theme.body(12)).foregroundStyle(Theme.muted)
-                                Text(L.t("cause." + m.cause.rawValue)).font(Theme.body(12)).foregroundStyle(Theme.muted)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .padding(12)
-                        .chunky(Theme.white, radius: 14, shadow: 3)
-                    }
+                switch page {
+                case 1: helpersPage
+                case 2: petsPage
+                case 3: collectionPage
+                default: journeyPage
                 }
             }
             .padding(20)
         }
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
+    }
+
+    private func tab(_ p: Int, _ key: String) -> some View {
+        Button {
+            Sound.shared.play("tap", volume: 0.6)
+            withAnimation(.snappy(duration: 0.2)) { page = p }
+        } label: {
+            Text(L.t(key)).font(Theme.label(13)).lineLimit(1).minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity).padding(.vertical, 10)
+        }
+        .buttonStyle(ChunkyStyle(fill: page == p ? Theme.yellow : Theme.white, radius: 12))
+    }
+
+    private var petName: String { game.pet.stage == .egg || game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name }
+
+    // MARK: Journey
+
+    static func emoji(_ key: String) -> String {
+        switch key {
+        case "j.hatched": return "🐣"
+        case "j.named": return "🏷️"
+        case "j.evolved": return "⭐️"
+        case "j.sick": return "🤒"
+        case "j.cured": return "💊"
+        case "j.visit": return "🎉"
+        case "j.visited": return "🏡"
+        case "j.walk": return "👣"
+        case "j.joined": return "🤝"
+        case "j.youth": return "⛲️"
+        case "j.calmed": return "😌"
+        case "j.sage": return "🌟"
+        default: return "✨"
+        }
+    }
+
+    @ViewBuilder private var journeyPage: some View {
+        Text(L.t("journey", petName)).font(Theme.label(17))
+        let j = game.data.journey ?? []
+        if j.isEmpty {
+            Text(L.t("journey_empty")).font(Theme.body(14)).foregroundStyle(Theme.muted)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(j.reversed().enumerated()), id: \.element.id) { i, m in
+                    HStack(alignment: .top, spacing: 12) {
+                        // A thread down the side, one bead per moment.
+                        VStack(spacing: 0) {
+                            Text(Self.emoji(m.key)).font(.system(size: 20))
+                                .frame(width: 36, height: 36)
+                                .background(Circle().fill(Theme.paper))
+                                .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
+                            if i < j.count - 1 {
+                                Rectangle().fill(Theme.ink.opacity(0.2)).frame(width: 2).frame(minHeight: 14)
+                            }
+                        }
+                        VStack(alignment: .leading, spacing: 2) {
+                            PixelText(L.t("j.day", m.day), dot: 1.5, color: Theme.muted)
+                            Text(game.line(m)).font(Theme.body(14)).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.top, 2)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+            .padding(14)
+            .chunky(Theme.white, radius: 16, shadow: 3)
+        }
+    }
+
+    // MARK: Helpers
+
+    static let deedEmoji: [String: String] = ["fed": "🍙", "snack": "🍰", "cleaned": "🧽", "medicine": "💊",
+                                               "calmed": "😌", "taught": "🎓", "played": "⚽️", "light": "🌙"]
+
+    @ViewBuilder private var helpersPage: some View {
+        Text(L.t("helpers_title", petName)).font(Theme.label(17))
+        let list = game.helpers
+        if list.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("🤝").font(.system(size: 34))
+                Text(L.t(game.data.share == nil ? "helpers_none" : "helpers_soon", petName))
+                    .font(Theme.body(14)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .chunky(Theme.white, radius: 16, shadow: 3)
+        } else {
+            let top = list.first?.deeds.values.reduce(0, +) ?? 1
+            ForEach(Array(list.enumerated()), id: \.offset) { i, h in
+                let total = h.deeds.values.reduce(0, +)
+                let me = h.name == "@me"
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        if me, let a = Avatar.mine { AvatarView(avatar: a, size: 34) }
+                        else if let a = Avatar(code: memberAvatar(h.name)) { AvatarView(avatar: a, size: 34) }
+                        else {
+                            Image(systemName: "person.fill").font(.system(size: 14, weight: .bold))
+                                .frame(width: 34, height: 34).background(Circle().fill(Theme.mint))
+                                .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
+                        }
+                        Text(me ? L.t("you") : h.name).font(Theme.label(16)).lineLimit(1)
+                        if i == 0 && list.count > 1 { Text("👑").font(.system(size: 15)) }
+                        Spacer()
+                        Text(L.t("helpers_times", total)).font(Theme.label(13)).foregroundStyle(Theme.muted)
+                    }
+                    GeometryReader { g in
+                        Capsule().fill(Theme.paper)
+                            .overlay(alignment: .leading) {
+                                Capsule().fill(me ? Theme.yellow : Theme.mint)
+                                    .frame(width: max(10, g.size.width * CGFloat(total) / CGFloat(max(1, top))))
+                            }
+                            .overlay(Capsule().strokeBorder(Theme.ink, lineWidth: 1.5))
+                    }
+                    .frame(height: 10)
+                    // What they did, most first.
+                    let deeds = h.deeds.sorted { $0.value > $1.value }
+                    FlowRow(spacing: 6) {
+                        ForEach(deeds, id: \.key) { d in
+                            Text("\(Self.deedEmoji[d.key] ?? "✨") \(L.t("did." + d.key)) ×\(d.value)")
+                                .font(Theme.body(12))
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                .background(Capsule().fill(Theme.paper))
+                        }
+                    }
+                }
+                .padding(12)
+                .chunky(Theme.white, radius: 16, shadow: 3)
+            }
+        }
+    }
+
+    private func memberAvatar(_ name: String) -> String? {
+        CoParent.shared.members.first { $0.name == name }?.avatar
+    }
+
+    // MARK: Past pets
+
+    @ViewBuilder private var petsPage: some View {
+        HStack {
+            Text(L.t("album_pets")).font(Theme.label(17))
+            Spacer()
+            if game.bestDays > 0 { Chip(text: L.t("best", lived(game.bestDays)), fill: Theme.yellow, icon: "star") }
+        }
+        if game.data.album.isEmpty {
+            Text(L.t("album_empty")).font(Theme.body(14)).foregroundStyle(Theme.muted)
+        } else {
+            ForEach(Array(game.data.album.reversed())) { m in
+                HStack(spacing: 14) {
+                    PetSprite(species: m.species, stage: m.stage, mood: m.cause == .age || m.cause == .away || m.cause == .stars ? .happy : .sleep,
+                              hat: m.sage == true ? "hat_sage" : nil, pixel: 3.5, form: m.form)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 6) {
+                            Text(m.name).font(Theme.label(17))
+                            if m.sage == true { Chip(text: L.t("sage"), fill: Theme.yellow, icon: "star") }
+                        }
+                        Text("\(L.species(m.species)) · \(L.stage(m.stage)) · \(L.t("gen", m.generation))").font(Theme.body(12))
+                        Text(L.t("died_line", lived(m.days), m.generation)).font(Theme.body(12)).foregroundStyle(Theme.muted)
+                        Text(L.t("cause." + m.cause.rawValue)).font(Theme.body(12)).foregroundStyle(Theme.muted)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .chunky(m.sage == true ? Color(hex: 0xFFEBC2) : Theme.white, radius: 14, shadow: 3)
+            }
+        }
+    }
+
+    // MARK: Collection
+
+    @ViewBuilder private var collectionPage: some View {
+        HStack {
+            Text(L.t("collection")).font(Theme.label(17))
+            Spacer()
+            let total = Species.allCases.reduce(0) { $0 + game.reached($1) }
+            Chip(text: "\(total)/\(Species.allCases.count * 5)", fill: Theme.yellow, icon: "star")
+        }
+        VStack(spacing: 10) {
+            ForEach(Species.allCases) { sp in collectionRow(sp) }
+        }
     }
 
     private static let stages: [Stage] = [.baby, .child, .teen, .adult, .senior]
@@ -111,6 +256,32 @@ struct AlbumSheet: View {
         }
         return PixelArt(rows: rows, colors: colors, pixel: 2)
             .frame(width: 32, height: 32)
+    }
+}
+
+/// Chips that wrap onto more lines.
+struct FlowRow: SwiftUI.Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let w = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0 && x + s.width > w { y += line + spacing; x = 0; line = 0 }
+            x += s.width + spacing; line = max(line, s.height); widest = max(widest, x - spacing)
+        }
+        return CGSize(width: min(w, widest), height: y + line)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, line: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + s.width > bounds.maxX { y += line + spacing; x = bounds.minX; line = 0 }
+            v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
+            x += s.width + spacing; line = max(line, s.height)
+        }
     }
 }
 

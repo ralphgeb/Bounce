@@ -45,6 +45,8 @@ struct SaveData: Codable {
     var reached: [String: Int]?
     /// Steps already turned into coins today, in 5,000-step lots.
     var stepLots: Int?
+    /// Who looked after each pet and how (pet key → person → deed → times), for the album.
+    var helped: [String: [String: [String: Int]]]?
 }
 
 /// A pet that isn't on screen: its clock is where it was left (it catches up when you switch back),
@@ -82,6 +84,8 @@ enum Overlay: Equatable, Identifiable {
     case tutorial
     /// What friends did for a shared pet while you were away.
     case away(AwayReport)
+    /// The pet became a Wise Elder (or a TestFlight preview of it).
+    case sage
 
     var id: String {
         switch self {
@@ -91,6 +95,7 @@ enum Overlay: Equatable, Identifiable {
         case .visit(let f, _): return "visit" + f.id
         case .tutorial: return "tutorial"
         case .away(let r): return "away" + r.id.uuidString
+        case .sage: return "sage"
         }
     }
 }
@@ -178,7 +183,7 @@ final class Game {
         let real = Date()
         // Buttons pressed on the widget while the app was closed, placed on the game clock.
         var presses: [WidgetAction] = []
-        if real.timeIntervalSince(lastWidgetCheck) > 20 {
+        if real.timeIntervalSince(lastWidgetCheck) > 3 {
             lastWidgetCheck = real
             presses = Shared.takeActions()
         }
@@ -239,6 +244,8 @@ final class Game {
             for p in presses { Stats.shared.tap("widget:" + p.action.rawValue) }
             CoParent.shared.changed()
             save()
+            // The widget now matches the game again: redraw it from here.
+            WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         }
         if !events.isEmpty { handle(events, quiet: n > 3) }
         dailyBonus()
@@ -291,6 +298,12 @@ final class Game {
                 if !Sound.shared.muted { Haptics.notify(.warning) }
             case .gotSick:
                 log("j.sick")
+            case .sage:
+                log("j.sage")
+                Stats.shared.tap("sage")
+                GameCenter.shared.reportSage()
+                Sound.shared.play("evolve")
+                overlay = .sage
             case .fellAsleep, .wokeUp, .tantrum, .mistake:
                 break
             }
@@ -311,7 +324,9 @@ final class Game {
     private func remember() {
         let p = pet
         let m = Memory(name: p.name.isEmpty ? "?" : p.name, species: p.species, stage: p.stage, generation: p.generation,
-                       days: p.ageDays(data.simNow), cause: p.cause ?? .sick, careMistakes: p.careMistakes, died: p.died ?? data.simNow, form: p.form)
+                       days: p.ageDays(data.simNow), cause: p.cause ?? .sick, careMistakes: p.careMistakes, died: p.died ?? data.simNow, form: p.form,
+                       sage: p.sage)
+        GameCenter.shared.reportLife(days: m.days)
         if let last = data.album.last, last.generation == m.generation, last.name == m.name {
             overlay = .death(last)
         } else {
@@ -834,6 +849,7 @@ final class Game {
             bests[id] = score
             data.arcade = bests
         }
+        if score > 0 { GameCenter.shared.reportGame(id, score: score) }
         touched()
         save()
         return (coins, isBest)
@@ -1212,6 +1228,59 @@ final class Game {
         CoParent.shared.switched()
         WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: false)
         say(L.t("new_pet_toast"))
+    }
+
+    /// Counts a deed for the album's helpers list (a pet looked after together).
+    func tally(_ who: String, _ what: String, pet key: String? = nil) {
+        let k = key ?? data.pet.widgetKey
+        var all = data.helped ?? [:]
+        all[k, default: [:]][who, default: [:]][what, default: 0] += 1
+        data.helped = all
+    }
+
+    /// Who helped with the pet on screen, most helpful first.
+    var helpers: [(name: String, deeds: [String: Int])] {
+        (data.helped?[data.pet.widgetKey] ?? [:]).map { ($0.key, $0.value) }
+            .sorted { $0.deeds.values.reduce(0, +) > $1.deeds.values.reduce(0, +) }
+    }
+
+    /// TestFlight: shows the Wise Elder page for the pet on screen.
+    func previewSage() { overlay = .sage }
+
+    /// Whether this pet can be sent to the stars (yours alone: a shared one stops sharing first).
+    func canSendToStars(_ slot: UUID?) -> Bool {
+        if let slot { return others.first { $0.id == slot }?.share == nil }
+        return data.share == nil
+    }
+
+    /// Sends a pet to the stars: it goes into the album, and a new egg takes its place.
+    func sendToStars(_ slot: UUID?) {
+        guard canSendToStars(slot) else { return }
+        Stats.shared.tap("to_stars")
+        if let slot {
+            guard var list = data.others, let i = list.firstIndex(where: { $0.id == slot }) else { return }
+            let p = list[i].pet
+            keepMemory(p, cause: .stars)
+            list[i] = PetSlot(pet: Pet(species: Self.randomSpecies(lucky: false), generation: p.generation + 1, now: data.simNow),
+                              stepped: data.simNow, share: nil, journey: [])
+            data.others = list
+            data.eggsLaid += 1
+            save()
+        } else {
+            keepMemory(pet, cause: .stars)
+            newEgg()
+        }
+        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+        Sound.shared.play("evolve")
+        say(L.t("to_stars_toast"))
+    }
+
+    private func keepMemory(_ p: Pet, cause: Cause) {
+        guard p.stage != .egg else { return }
+        data.album.append(Memory(name: p.name.isEmpty ? "?" : p.name, species: p.species, stage: p.stage, generation: p.generation,
+                                 days: p.ageDays(data.simNow), cause: cause, careMistakes: p.careMistakes, died: data.simNow,
+                                 form: p.form, sage: p.sage))
+        GameCenter.shared.reportLife(days: p.ageDays(data.simNow))
     }
 
     /// Says goodbye to one of your own pets in a tab (not shared, so nobody else loses it). It goes

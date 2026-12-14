@@ -12,6 +12,11 @@ enum WidgetLink {
     /// `others`: the pets in your other tabs (each can have a widget of its own); nil leaves them be.
     static func write(pet: Pet, simNow: Date, speed: Double, coins: Int, boxes: Int, reload: Bool,
                       others: [(pet: Pet, shared: Bool)]? = nil, shared: Bool = false) {
+        // Presses on the widget the game hasn't taken in yet: the widget's copy of that pet is newer
+        // than ours (the lights it just turned off, the meal it just gave), so leave it be until the
+        // game has caught up, or the widget would jump back.
+        let waiting = Set(Shared.pendingActions().map { $0.pet ?? "" })
+        let busy = { (key: String) in waiting.contains(key) || (waiting.contains("") && key == pet.widgetKey) }
         var s = WidgetSnapshot(pet: pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
                          coins: coins, boxes: boxes)
         // Keep the widget's own little reaction showing if it's very recent.
@@ -22,11 +27,13 @@ enum WidgetLink {
                 s.reactionAt = at
             }
         }
-        Shared.saveSnapshot(s)
-        Shared.saveSnapshot(s, pet: pet.widgetKey)
+        if !busy(pet.widgetKey) {
+            Shared.saveSnapshot(s)
+            Shared.saveSnapshot(s, pet: pet.widgetKey)
+        }
         if let others, reload || Date().timeIntervalSince(lastOthers) > 5 * 60 {
             lastOthers = Date()
-            for o in others {
+            for o in others where !busy(o.pet.widgetKey) {
                 var t = WidgetSnapshot(pet: o.pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
                                        coins: coins, boxes: boxes)
                 if let old = Shared.loadSnapshot(pet: o.pet.widgetKey), old.pet.widgetKey == o.pet.widgetKey {

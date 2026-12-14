@@ -16,7 +16,8 @@ struct HomeView: View {
 
     @Environment(\.screenInsets) private var screenInsets
     @State private var drag: CGFloat = 0
-    @State private var swipedForward = true
+    @State private var pageWidth: CGFloat = 380
+    @State private var askStars = false
 
     var body: some View {
         GeometryReader { geo in
@@ -56,6 +57,12 @@ struct HomeView: View {
                 }
                 .transition(.opacity)
             }
+        }
+        .alert(L.t("to_stars_q", game.pet.stage == .egg || game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name), isPresented: $askStars) {
+            Button(L.t("to_stars"), role: .destructive) { game.sendToStars(nil) }
+            Button(L.t("cancel"), role: .cancel) {}
+        } message: {
+            Text(L.t("to_stars_body", game.pet.stage == .egg || game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name))
         }
         .alert(L.t("teach_title"), isPresented: $aboutTeach) {
             Button(L.t("teach_now")) { teachExplained = true; game.scold() }
@@ -281,14 +288,22 @@ struct HomeView: View {
             .coach("pet")
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 5) {
-                    if p.stage == .egg {
-                        Text(L.t("st.egg")).font(Theme.label(22))
-                    } else {
-                        Text(p.name).font(Theme.label(22)).lineLimit(1).minimumScaleFactor(0.6)
+                    Group {
+                        if p.stage == .egg {
+                            Text(L.t("st.egg")).font(Theme.label(22))
+                        } else {
+                            Text(p.name).font(Theme.label(22)).lineLimit(1).minimumScaleFactor(0.6)
+                        }
+                    }
+                    // Press and hold the name: send this pet to the stars and start a new one.
+                    .contextMenu {
+                        if game.canSendToStars(nil) {
+                            Button(role: .destructive) { askStars = true } label: { Label(L.t("to_stars"), systemImage: "sparkles") }
+                        }
                     }
                     HStack(spacing: 6) {
                         if p.stage != .egg {
-                            Chip(text: "\(L.species(p.species)) · \(L.stage(p.stage))", fill: p.form == 1 ? Theme.yellow : Theme.peach, icon: p.form == 1 ? "star" : nil)
+                            Chip(text: "\(L.species(p.species)) · \(p.sage == true ? L.t("sage") : L.stage(p.stage))", fill: p.form == 1 || p.sage == true ? Theme.yellow : Theme.peach, icon: p.form == 1 || p.sage == true ? "star" : nil)
                         }
                         Chip(text: L.t(Sim.status(p, now: game.simNow)), fill: statusColor)
                     }
@@ -307,59 +322,105 @@ struct HomeView: View {
         .chunky(Theme.white, radius: radius)
     }
 
-    /// A whole page per pet: swiping moves everything below the top bar (the pet, its buttons and
-    /// its bars). The pages cross-fade with a short slide, inside one stack, so nothing around
-    /// them moves.
+    /// A whole page per pet. Swiping drags the whole page with your finger and the next pet's card
+    /// comes in right behind it; let go past a third of the way (or flick) and it carries on across.
     private func page<V: View>(_ content: V) -> some View {
-        let shift: CGFloat = 36
+        let gap: CGFloat = 16
         return ZStack {
             content
-                .id(game.data.pet.laid)
-                .transition(.asymmetric(insertion: .offset(x: swipedForward ? shift : -shift).combined(with: .opacity),
-                                        removal: .offset(x: swipedForward ? -shift : shift).combined(with: .opacity)))
+                .offset(x: drag)
+            if drag != 0, let n = neighbour(drag < 0 ? 1 : -1) {
+                peekCard(n)
+                    .offset(x: drag + (drag < 0 ? 1 : -1) * (pageWidth + gap))
+                    .allowsHitTesting(false)
+            }
         }
-        .offset(x: drag)
+        .background(GeometryReader { g in
+            Color.clear
+                .onAppear { pageWidth = g.size.width }
+                .onChange(of: g.size.width) { _, w in pageWidth = w }
+        })
         .contentShape(Rectangle())
         .simultaneousGesture(swipe, including: game.petCount > 1 ? .all : .subviews)
     }
 
-    /// Shows another pet, sliding the way its tab lies.
+    /// The pet one step along (1 next, -1 previous), if there is one.
+    private func neighbour(_ step: Int) -> Game.Page? {
+        let list = game.pages
+        guard let i = list.firstIndex(where: { $0.slot == nil }), list.indices.contains(i + step) else { return nil }
+        return list[i + step]
+    }
+
+    /// The next pet's card while it slides in: its window and name, the size of a whole page.
+    private func peekCard(_ t: Game.Page) -> some View {
+        let p = t.pet
+        return VStack(alignment: .leading, spacing: 10) {
+            ZStack(alignment: .bottom) {
+                GridSky(night: false, cell: 20)
+                Rectangle().fill(Theme.mint).frame(height: 14)
+                    .overlay(Rectangle().fill(Theme.ink).frame(height: 2), alignment: .top)
+                PetSprite(species: p.species, stage: p.stage, mood: p.alive ? .idle : .dead, hat: p.sage == true && p.hat == nil ? "hat_sage" : p.hat,
+                          pixel: 7, form: p.form)
+                    .padding(.bottom, 14)
+            }
+            .frame(maxHeight: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.ink, lineWidth: Theme.border))
+            Text(p.stage == .egg || p.name.isEmpty ? L.t("st.egg") : p.name).font(Theme.label(22)).lineLimit(1)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .chunky(Theme.white, radius: 20)
+    }
+
+    /// Slides the page off to one side, then shows the pet that came in (its card is already
+    /// where the page was, so the swap is seamless).
+    private func turn(_ step: Int, to id: UUID) {
+        let gap: CGFloat = 16
+        let target = (step > 0 ? -1 : 1) * (pageWidth + gap)
+        Sound.shared.play("select", volume: 0.6)
+        Haptics.tap(.light)
+        withAnimation(.easeOut(duration: 0.24)) { drag = target } completion: {
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) {
+                game.switchPet(to: id)
+                drag = 0
+            }
+        }
+    }
+
+    /// Tapping a pet at the top: the same slide, the way its tab lies.
     private func show(_ id: UUID) {
         let list = game.pages
         let from = list.firstIndex { $0.slot == nil } ?? 0, to = list.firstIndex { $0.slot == id } ?? 0
-        swipedForward = to > from
-        withAnimation(Self.turn) { game.switchPet(to: id) }
+        if abs(to - from) == 1 {
+            turn(to - from, to: id)
+        } else {
+            withAnimation(.easeInOut(duration: 0.25)) { game.switchPet(to: id) }
+        }
     }
-
-    static let turn = Animation.easeInOut(duration: 0.3)
 
     /// Swipe left or right on the pet for your other pets (a friend's shared pet has its own page).
     private var swipe: some Gesture {
-        DragGesture(minimumDistance: 24)
+        DragGesture(minimumDistance: 20)
             .onChanged { v in
                 guard abs(v.translation.width) > abs(v.translation.height) else { return }
-                // A little give, firmer the further you pull.
                 let x = v.translation.width
-                drag = x / (1 + abs(x) / 160) * 0.5
+                // With a pet that way, the page follows your finger; at the end of the row it resists.
+                drag = neighbour(x < 0 ? 1 : -1) != nil ? x : x / (1 + abs(x) / 120) * 0.4
             }
             .onEnded { v in
                 let dx = v.translation.width
+                let flick = v.predictedEndTranslation.width
                 let step = dx < 0 ? 1 : -1
-                if abs(dx) > 70 && abs(dx) > abs(v.translation.height) {
-                    swipedForward = step > 0
-                    var moved = false
-                    withAnimation(Self.turn) {
-                        moved = game.swipePet(step)
-                        drag = 0
-                    }
-                    if moved {
-                        Sound.shared.play("select", volume: 0.6)
-                        Haptics.tap(.light)
-                    } else {
-                        Haptics.tap(.rigid)
-                    }
+                let far = abs(dx) > pageWidth / 3 || (abs(flick) > pageWidth * 0.6 && abs(dx) > 40)
+                if far && abs(dx) > abs(v.translation.height), let n = neighbour(step), let id = n.slot {
+                    Stats.shared.tap("swipe_pet")
+                    turn(step, to: id)
                 } else {
-                    withAnimation(.snappy(duration: 0.2)) { drag = 0 }
+                    if abs(dx) > 70 && neighbour(step) == nil { Haptics.tap(.rigid) }
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) { drag = 0 }
                 }
             }
     }
@@ -464,7 +525,7 @@ struct HomeView: View {
                 Spacer(minLength: 4)
                 stat("\(p.weight)G", L.t("weight"))
                 stat("\(Int(p.ageDays(game.simNow)))", L.t("age"))
-                stat("\(game.stepsToday)", L.t("steps"))
+                stat("\(p.careMistakes)", L.t("mistakes_stat"))
             }
             HStack(alignment: .top, spacing: 14) {
                 VStack(spacing: tight ? 5 : 7) {
@@ -475,10 +536,7 @@ struct HomeView: View {
                 VStack(spacing: tight ? 5 : 7) {
                     bar("clean", p.hygiene, Theme.mint)
                     bar(p.sick ? "health_sick" : "health", p.health, p.sick ? Theme.pink : Color(hex: 0x8FCB6B))
-                    // Care mistakes share the discipline line, so every pet's page is the same
-                    // height and swiping between them doesn't jump.
-                    bar("discipline", p.discipline, Color(hex: 0xA38BE6),
-                        note: p.careMistakes > 0 ? L.t("mistakes_short", p.careMistakes) : nil)
+                    bar("discipline", p.discipline, Color(hex: 0xA38BE6))
                 }
             }
         }

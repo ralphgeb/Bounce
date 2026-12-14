@@ -346,11 +346,25 @@ struct FriendsSheet: View {
             }
             ForEach(people) { m in
                 HStack(spacing: 12) {
-                    Image(systemName: m.owner ? "crown.fill" : "person.fill")
-                        .font(.system(size: 15, weight: .bold))
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(m.owner ? Theme.yellow : Theme.mint))
-                        .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
+                    Group {
+                        if let face = Avatar(code: m.id == co.me ? Avatar.mine?.code ?? m.avatar : m.avatar) {
+                            AvatarView(avatar: face, size: 38)
+                        } else {
+                            Image(systemName: "person.fill")
+                                .font(.system(size: 15, weight: .bold))
+                                .frame(width: 38, height: 38)
+                                .background(Circle().fill(Theme.mint))
+                                .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
+                        }
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if m.owner {
+                            Image(systemName: "crown.fill").font(.system(size: 9, weight: .bold))
+                                .padding(3).background(Circle().fill(Theme.yellow))
+                                .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 1.5))
+                                .offset(x: 6, y: -6)
+                        }
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(m.name).font(Theme.label(15)).lineLimit(1)

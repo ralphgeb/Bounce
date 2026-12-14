@@ -21,6 +21,7 @@ struct Member: Codable, Identifiable, Equatable {
     var joined: Date
     var changed: Date        // the last time their phone sent anything
     var gone: Bool?          // they left
+    var avatar: String?      // their pixel face (Avatar.code)
 }
 
 /// One thing someone did for a shared pet ("Sam fed it"), for the "while you were away" summary.
@@ -389,6 +390,7 @@ final class CoParent {
     func note(_ what: String) {
         guard active, let me else { return }
         log.append(Deed(who: me, name: shownName, what: what, at: Date()))
+        game.tally("@me", what)
         trimLog()
     }
 
@@ -407,6 +409,7 @@ final class CoParent {
         justOpened = false
         guard let last = fresh.last else { return }
         UserDefaults.standard.set(last.at, forKey: key)
+        for d in fresh { game.tally(d.name, d.what) }
         let pet = game.pet.name
         if wasOpening && fresh.count > 1 {
             var order: [String] = []
@@ -530,6 +533,7 @@ final class CoParent {
         if let me, let i = m.firstIndex(where: { $0.id == me }) {
             m[i].changed = Date()
             m[i].name = shownName
+            m[i].avatar = Avatar.mine?.code
         }
         return Snapshot(pet: game.pet, simNow: game.simNow, stepped: game.data.stepped, real: game.data.lastReal,
                         by: UIDevice.current.name, members: m, removed: removed, log: log)

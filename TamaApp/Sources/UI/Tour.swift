@@ -168,5 +168,7 @@ struct Tour: View {
         // One introduction only: the how-to cards don't pop up again when the egg hatches.
         Prefs.shared.tutorialSeen = true
         done()
+        // Game Center's sign-in waits until the tour is over.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { GameCenter.shared.start() }
     }
 }

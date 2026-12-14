@@ -2,7 +2,7 @@ import Foundation
 
 /// Something that happened while time passed.
 enum SimEvent: Equatable {
-    case hatched, evolved(Stage), died, pooped, gotSick, fellAsleep, wokeUp, tantrum, call(Need), mistake
+    case hatched, evolved(Stage), died, sage, pooped, gotSick, fellAsleep, wokeUp, tantrum, call(Need), mistake
 }
 
 /// The rules of life, one game minute at a time. Pure: no clocks, no saving, no sounds.
@@ -25,6 +25,8 @@ enum Sim {
     /// off), and up to 4 more for good manners. Neglect can end it before it's ever a senior.
     static let shortestLife = 4.0
     static let longestLife = 24.0
+    /// The extra days a Wise Elder gets.
+    static let sageDays = 5.0
     static func lifespan(mistakes: Int, discipline: Double = 0) -> Double {
         shortestLife + max(0, 16 - Double(mistakes) * 1.2) + min(4, max(0, discipline) / 25)
     }
@@ -212,7 +214,12 @@ enum Sim {
             p.died = now
             p.cause = p.hunger <= 0 ? .hunger : p.sick ? .sick : p.happy <= 0 ? .sad : .dirty
             ev.append(.died)
-        } else if p.lifeDays(now) >= lifespan(mistakes: p.careMistakes, discipline: p.discipline) {
+        } else if p.stage == .senior && p.sage != true && p.careMistakes == 0
+                    && p.lifeDays(now) >= lifespan(mistakes: p.careMistakes, discipline: p.discipline) {
+            // Not one care mistake in a whole life: it becomes a Wise Elder and stays a while longer.
+            p.sage = true
+            ev.append(.sage)
+        } else if p.lifeDays(now) >= lifespan(mistakes: p.careMistakes, discipline: p.discipline) + (p.sage == true ? sageDays : 0) {
             // Its time: old age for a senior; too many care mistakes wear out a younger one.
             // (A potion that takes back a mistake buys it time.)
             p.alive = false

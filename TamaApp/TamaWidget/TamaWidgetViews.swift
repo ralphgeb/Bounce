@@ -52,7 +52,9 @@ struct CareIntent: AppIntent {
         s.pet = p
         s.simNow = sim
         s.real = now
-        s.reaction = did ? a.rawValue : "nope"
+        // A press it can't take: while it sleeps it just sleeps on (no warning sign), otherwise a
+        // short "no".
+        s.reaction = did ? a.rawValue : (p.asleep ? "sleep" : "nope")
         s.reactionAt = now
         // Every press sends the pet hopping somewhere new.
         let old = s.spot ?? 0
@@ -154,11 +156,12 @@ struct PetProvider: AppIntentTimelineProvider {
         var t = now
         let minuteNow = Int(now.timeIntervalSince1970 / 60)
         var lastSpot = Self.spot(minuteNow)
-        if let at = s.reactionAt, now.timeIntervalSince(at) < 40 {
+        let settle: Double = s.reaction == "nope" || s.reaction == "sleep" ? 8 : 40
+        if let at = s.reactionAt, now.timeIntervalSince(at) < settle {
             // The reaction, then it settles where it hopped to.
             lastSpot = s.spot ?? lastSpot
             out.append(entry(now, spot: lastSpot, beat: 1, reaction: s.reaction))
-            let calm = at.addingTimeInterval(40)
+            let calm = at.addingTimeInterval(settle)
             PetClock.advance(&p, &sim, from: t, to: calm, speed: s.speed)
             t = calm
             out.append(entry(t, spot: lastSpot, beat: 0))

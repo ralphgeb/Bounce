@@ -10,6 +10,8 @@ enum Cause: String, Codable {
     case hunger, sick, sad, dirty, age
     /// Not a death: you let the pet go to a new home to make room.
     case away
+    /// You sent it to the stars to start a new pet.
+    case stars
 }
 
 /// One pet, and everything about how it's doing. Stats run 0…100; 100 is best.
@@ -51,6 +53,8 @@ struct Pet: Codable, Equatable {
     var hat: String?
     /// The grown-up look, decided by care when it becomes an adult: 1 star (great care), 2 scruffy (neglected).
     var form: Int?
+    /// A Wise Elder: reached the end of its life without a single care mistake (super rare).
+    var sage: Bool?
 
     /// Lessons given today (Teach when it's behaving: three a day), and which game day that is.
     var lessons: Int?
@@ -125,6 +129,7 @@ struct Memory: Codable, Identifiable, Equatable {
     var careMistakes: Int
     var died: Date
     var form: Int?
+    var sage: Bool?
 }
 
 /// A friend's pet that came to play.

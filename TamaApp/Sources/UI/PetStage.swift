@@ -113,7 +113,7 @@ struct PetStage: View {
 
     @ViewBuilder private var pet: some View {
         let p = game.pet
-        PetSprite(species: p.species, stage: p.stage, mood: mood, hat: p.hat, pixel: pixel,
+        PetSprite(species: p.species, stage: p.stage, mood: mood, hat: p.sage == true && p.hat == nil ? "hat_sage" : p.hat, pixel: pixel,
                   flipped: facingLeft, cracking: p.stage == .egg && game.simNow.timeIntervalSince(p.stageStart) > Sim.duration(.egg) * 0.6,
                   form: p.form)
             .offset(x: p.stage == .egg ? (beat % 4 == 0 ? -pixel : beat % 4 == 2 ? pixel : 0) : 0)

@@ -115,6 +115,7 @@ struct TamaApp: App {
                 if let scene = UserDefaults.standard.string(forKey: "demo") { game.demo(scene) }
                 #endif
                 Sound.shared.prepare()
+                GameCenter.shared.start()
                 cloud.start()
                 co.startPolling()
                 PlayDates.shared.start()

@@ -11,6 +11,7 @@ struct PetsSheet: View {
     @State private var scanning = false
     @State private var adding = false
     @State private var letGo: Game.Page?
+    @State private var toStars: Game.Page?
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -60,6 +61,13 @@ struct PetsSheet: View {
                 letGo = nil
             }
         } message: { Text(L.t("let_go_body", name(letGo?.pet))) }
+        .confirmationDialog(L.t("to_stars_q", name(toStars?.pet)), isPresented: Binding(get: { toStars != nil }, set: { if !$0 { toStars = nil } }),
+                            titleVisibility: .visible) {
+            Button(L.t("to_stars"), role: .destructive) {
+                if let t = toStars { withAnimation(.snappy) { game.sendToStars(t.slot) } }
+                toStars = nil
+            }
+        } message: { Text(L.t("to_stars_body", name(toStars?.pet))) }
     }
 
     private func name(_ p: Pet?) -> String {
@@ -117,9 +125,12 @@ struct PetsSheet: View {
             }
         }
         .overlay(alignment: .topTrailing) {
-            if !current && t.share == nil {
+            if t.share == nil {
                 Menu {
-                    Button(role: .destructive) { letGo = t } label: { Label(L.t("let_go"), systemImage: "hand.wave") }
+                    Button(role: .destructive) { toStars = t } label: { Label(L.t("to_stars"), systemImage: "sparkles") }
+                    if !current {
+                        Button(role: .destructive) { letGo = t } label: { Label(L.t("let_go"), systemImage: "hand.wave") }
+                    }
                 } label: {
                     Image(systemName: "ellipsis").font(.system(size: 13, weight: .black))
                         .frame(width: 30, height: 26)

@@ -519,5 +519,6 @@ enum SpriteData {
         "hat_sprout": ["..ke", ".kek", "kek.", ".k.."],
         "hat_mushroom": ["..kkkk..", ".krwrrk.", "krrrrwrk", "kwrrrrrk", "kkkkkkkk"],
         "hat_beret": ["...k....", ".krrrrk.", "krrrrrrk", "kkkkkkkk"],
+        "hat_sage": ["....k....", "...kyk...", "..kyyyk..", "k..kyk..k", "kek.k.kek", ".keekeek.", "..kkkkk.."],
     ]
 }

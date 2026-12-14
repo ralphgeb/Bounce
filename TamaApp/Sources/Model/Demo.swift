@@ -83,6 +83,8 @@ extension Game {
         d.arcade = ["guess": 4, "catcher": 14, "bounce": 820, "match": 640, "memory": 176, "hop": 22]
         d.friends = [Friend(id: "Kiki·rabbit", name: "Kiki", species: .rabbit, stage: .adult, hat: "hat_bow", visits: 4, lastVisit: now)]
         Plus.shared.demoOff = true
+        var face = Avatar(); face.shape = 0; face.color = 4; face.eyes = 3; face.mouth = 1; face.top = 1; face.back = 2
+        Avatar.mine = face
         if scene == "powers" { d.owned += ["p_shield", "clover"] }
         // Pets in tabs, and a pet looked after together.
         if scene == "pets_plus" { Plus.shared.demoOn = true }
@@ -146,6 +148,16 @@ extension Game {
             requestedShopTab = 3
             requestedSheet = .shop
         case "album": requestedSheet = .album
+        case "helpers", "collection":
+            AlbumSheet.startPage = scene == "helpers" ? 1 : 3
+            data.helped = [data.pet.widgetKey: ["@me": ["fed": 9, "cleaned": 5, "light": 3, "played": 2],
+                                                "Sam": ["fed": 4, "medicine": 2, "played": 3],
+                                                "Noor": ["taught": 2, "cleaned": 1]]]
+            requestedSheet = .album
+        case "sage":
+            data.pet.stage = .senior
+            data.pet.sage = true
+            overlay = .sage
         case "friends": requestedSheet = .friends
         case "settings": requestedSheet = .settings
         case "walk": requestedSheet = .walk

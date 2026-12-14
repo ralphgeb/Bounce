@@ -16,6 +16,7 @@ struct OverlayView: View {
                 case .visit(let f, let came): VisitCard(game: game, friend: f, came: came)
                 case .tutorial: TutorialCard(game: game)
                 case .away(let r): AwayCard(game: game, report: r)
+                case .sage: SageCard(game: game)
                 }
             }
             .padding(20)
@@ -42,7 +43,7 @@ struct SkyWindow<Content: View>: View {
     }
 }
 
-private struct Sparkles: View {
+struct Sparkles: View {
     let beat: Int
     var body: some View {
         Canvas { ctx, s in
