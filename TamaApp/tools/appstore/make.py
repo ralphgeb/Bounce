@@ -62,11 +62,11 @@ WORDS = {
 
 FONTS = {
     "en": ("'Pixelify Sans', sans-serif", "'Nunito', sans-serif",
-           "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@600"),
+           "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
     "ja": ("'DotGothic16', sans-serif", "'M PLUS Rounded 1c', sans-serif",
-           "family=DotGothic16&family=M+PLUS+Rounded+1c:wght@800&family=Pixelify+Sans:wght@700&family=Inter:wght@600"),
+           "family=DotGothic16&family=M+PLUS+Rounded+1c:wght@800&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
     "zh": ("'ZCOOL QingKe HuangYou', 'Noto Sans SC', sans-serif", "'Noto Sans SC', sans-serif",
-           "family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@700;900&family=Pixelify+Sans:wght@700&family=Inter:wght@600"),
+           "family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@700;900&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
 }
 
 ANIMALS = ["cat", "rabbit", "dog", "bear", "chick", "fox", "penguin"]
@@ -76,28 +76,42 @@ NAMES = {
     "zh": ["小猫", "兔子", "小狗", "小熊", "小鸡", "狐狸", "企鹅", "？？？"],
 }
 
-# The status bar drawn over each screen (signal, Wi-Fi, a full battery).
-STATUS_ICONS = """<svg viewBox="0 0 98 18" width="98" height="18"><g fill="currentColor">
-<rect x="0" y="12" width="4" height="6" rx="1"/><rect x="6" y="9" width="4" height="9" rx="1"/>
-<rect x="12" y="5" width="4" height="13" rx="1"/><rect x="18" y="1" width="4" height="17" rx="1"/>
-<path d="M38 4.6c3.6 0 6.8 1.4 9.2 3.6l1.8-1.9C46.1 3.6 42.2 2 38 2s-8.1 1.6-11 4.3l1.8 1.9c2.4-2.2 5.6-3.6 9.2-3.6zm0 5c2.2 0 4.2.8 5.7 2.2l1.8-1.9C43.5 8 40.9 7 38 7s-5.5 1-7.5 2.9l1.8 1.9c1.5-1.4 3.5-2.2 5.7-2.2zm0 5c-.9 0-1.7.3-2.3.9L38 18l2.3-2.5c-.6-.6-1.4-.9-2.3-.9z"/>
-<rect x="58" y="2" width="34" height="15" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/>
-<rect x="60.5" y="4.5" width="29" height="10" rx="2.6"/><rect x="93.5" y="7" width="2.6" height="5" rx="1.3" opacity=".45"/>
-</g></svg>"""
+# The status bar drawn over each screen, in iOS's own proportions (points; the screenshots are @3x):
+# cellular bars, the Wi-Fi fan, and a full battery with its cap.
+SIGNAL = """<svg viewBox="0 0 18 12" width="54" height="36"><g fill="currentColor">
+<rect x="0" y="7.5" width="3.2" height="4.5" rx="0.9"/><rect x="4.8" y="5.2" width="3.2" height="6.8" rx="0.9"/>
+<rect x="9.6" y="2.7" width="3.2" height="9.3" rx="0.9"/><rect x="14.4" y="0" width="3.2" height="12" rx="0.9"/></g></svg>"""
+
+def _arc(r, w):
+    import math
+    a0, a1 = math.radians(-135), math.radians(-45)
+    cx, cy = 8.5, 11.6
+    x0, y0 = cx + r * math.cos(a0), cy + r * math.sin(a0)
+    x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
+    return f'<path d="M{x0:.2f} {y0:.2f} A{r} {r} 0 0 1 {x1:.2f} {y1:.2f}" fill="none" stroke="currentColor" stroke-width="{w}" stroke-linecap="round"/>'
+
+WIFI = ('<svg viewBox="0 0 17 12.4" width="51" height="37">'
+        '<path d="M8.5 11.6 L5.6 8.7 A4.1 4.1 0 0 1 11.4 8.7 Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>'
+        + _arc(6.9, 2.1) + _arc(10.3, 2.1) + '</svg>')
+
+BATTERY = """<svg viewBox="0 0 27.5 13" width="82" height="39">
+<rect x="0.6" y="0.6" width="24.2" height="11.8" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.1"/>
+<rect x="2.3" y="2.3" width="20.8" height="8.4" rx="2.3" fill="currentColor"/>
+<path d="M25.9 4.4 v4.2 a2.1 2.1 0 0 0 0 -4.2z" fill="currentColor" fill-opacity=".4"/></svg>"""
 
 
-def phone(shot, width, dark_status=False, inner=None):
+def phone(shot, width, light_status=False):
     """A phone `width` px wide: frame, the screen, a clean status bar and the Dynamic Island."""
     border = round(width * 0.028)
     screen = width - 2 * border
     k = screen / 1206                     # screenshot pixels to page pixels
-    color = "#FFFFFF" if dark_status else INK
-    content = inner if inner is not None else f'<img src="file://{os.path.join(SHOTS, shot + ".png")}">'
+    color = "#FFFFFF" if light_status else "#000000"
     return f'''<div class="phone" style="width:{width}px;border-width:{border}px;border-radius:{round(width * .15)}px">
-  <div class="screen" style="border-radius:{round(width * .122)}px">{content}
-    <div class="status" style="height:{round(160 * k)}px;padding:0 {round(140 * k)}px 0 {round(170 * k)}px;color:{color}">
-      <span style="font-size:{round(52 * k)}px">9:41</span><span class="icons" style="zoom:{k * 2.5:.3f}">{STATUS_ICONS}</span></div>
-    <div class="island" style="width:{round(372 * k)}px;height:{round(110 * k)}px;top:{round(34 * k)}px"></div>
+  <div class="screen" style="border-radius:{round(width * .122)}px"><img src="file://{os.path.join(SHOTS, shot + ".png")}">
+    <div class="status" style="color:{color};transform:scale({k:.4f})">
+      <span class="time">9:41</span>
+      <span class="icons">{SIGNAL}{WIFI}{BATTERY}</span></div>
+    <div class="island" style="width:{round(318 * k)}px;height:{round(104 * k)}px;top:{round(33 * k)}px"></div>
   </div></div>'''
 
 
@@ -152,11 +166,7 @@ def page_html(i, lang, size, sprites):
           <div class="side right">{phone(c, 700)}</div>
           <div class="mid">{phone(b, 880)}</div></div>'''
     elif p["kind"] == "widget":
-        home = f'''<div class="wall">
-          <img class="wcard" src="file://{os.path.join(SHOTS, "widget_card.png")}">
-          <img class="px wpet" src="{sp("cat_hat")}"><img class="px wpet2" src="{sp("penguin_baby")}">
-          <div class="dock"></div></div>'''
-        body = f'<div class="phonewrap">{pets}{phone(None, 1000, dark_status=True, inner=home)}</div>'
+        body = f'<div class="phonewrap">{pets}{phone("widget", 1000, light_status=True)}</div>'
     else:
         body = f'<div class="phonewrap">{pets}{phone(p["shots"][0], 1000)}</div>'
 
@@ -178,10 +188,13 @@ def page_html(i, lang, size, sprites):
   .phone {{ position: relative; z-index: 1; border-style: solid; border-color: {INK}; background: {INK}; box-shadow: 0 34px 0 rgba(30,42,71,.22); }}
   .screen {{ position: relative; overflow: hidden; }}
   .screen > img {{ display: block; width: 100%; }}
-  .status {{ position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between;
-             font-family: 'Inter', sans-serif; font-weight: 600; letter-spacing: -.01em; z-index: 2; }}
+  .status {{ position: absolute; left: 0; top: 0; width: 1206px; height: 190px; transform-origin: 0 0; z-index: 2;
+             font-family: 'Inter', sans-serif; }}
+  .status .time {{ position: absolute; left: 216px; top: 98px; transform: translate(-50%, -50%); font-size: 53px; font-weight: 650;
+                   letter-spacing: -0.5px; font-feature-settings: "tnum" 0, "cv11"; }}
+  .status .icons {{ position: absolute; right: 105px; top: 98px; transform: translateY(-50%); display: flex; align-items: center; gap: 17px; }}
   .status svg {{ display: block; }}
-  .island {{ position: absolute; left: 50%; transform: translateX(-50%); background: #000; border-radius: 999px; z-index: 3; }}
+  .island {{ position: absolute; left: 50%; transform: translateX(-50%); background: {INK}; border-radius: 999px; z-index: 3; }}
   .buddy {{ position: absolute; top: -214px; width: 250px; filter: drop-shadow(0 12px 0 rgba(30,42,71,.22)); z-index: 3; }}
   .logo {{ display: flex; justify-content: center; align-items: center; gap: 26px; margin-bottom: 50px; }}
   .logo .px {{ position: static; }}
@@ -204,12 +217,6 @@ def page_html(i, lang, size, sprites):
   .fan .side .phone {{ box-shadow: 0 26px 0 rgba(30,42,71,.18); }}
   .fan .left {{ left: -150px; transform: rotate(-9deg); }}
   .fan .right {{ right: -150px; transform: rotate(9deg); }}
-  .wall {{ position: relative; width: 100%; aspect-ratio: 1206 / 2622; background: linear-gradient(170deg, #3B4C7A 0%, #6E5FB8 55%, #F2A9C4 100%); overflow: hidden; }}
-  .wall::before {{ content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.18) 4px, transparent 4.5px); background-size: 46px 46px; }}
-  .wcard {{ position: absolute; left: 4%; width: 92%; top: 9%; border-radius: 52px; box-shadow: 0 18px 40px rgba(0,0,0,.25); }}
-  .wpet {{ width: 300px; left: 50%; transform: translateX(-50%); top: 52%; filter: drop-shadow(0 14px 0 rgba(0,0,0,.2)); }}
-  .wpet2 {{ width: 150px; left: 18%; top: 63%; }}
-  .dock {{ position: absolute; left: 4%; right: 4%; bottom: 2.2%; height: 9%; border-radius: 70px; background: rgba(255,255,255,.22); }}
 </style></head><body><div class="stage">
   <div class="dots"></div>
   {deco}
