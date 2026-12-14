@@ -43,7 +43,6 @@ def main() -> int:
     if not detail:
         detail = post("/v1/gameCenterDetails", {"data": {
             "type": "gameCenterDetails",
-            "attributes": {"challengeEnabled": False},
             "relationships": {"app": rel("apps", app)}}})
         print("Game Center switched on")
     detail_id = detail["id"]
