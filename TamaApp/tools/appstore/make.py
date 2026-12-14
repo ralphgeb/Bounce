@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""App Store screenshots for Kibi: 8 pages per language (English, Japanese, Chinese), for the
+"""App Store screenshots for Kibi: 8 pages per language (en, ja, ko, zh-Hans, zh-Hant, es, pt-BR,
+fr, de, ar), for the
 6.9" (1320 x 2868) and 6.5" (1284 x 2778) iPhone sizes.
 
   python3 tools/appstore/make.py OUT_DIR [langs]
@@ -45,14 +46,22 @@ IPAD_WORDS = {
            7: ("Magic charms", "Powers that help every pet, for good")},
     "ja": {5: ("おぎょうぎを おしえよう", "しつけは まいにち すこしずつ"),
            7: ("まほうのおまもり", "すべてのペットに ずっときくパワー")},
-    "zh": {5: ("教它好礼貌", "每天一点点，越来越乖"),
-           7: ("魔法护身符", "永久帮助每一只宠物的能力")},
-}
-
-WORDS = {
-    "en": {5: ("Every pet has\na story", "A journal of everything you did together")},
-    "ja": {5: ("ペットごとの\nものがたり", "いっしょにすごした日々を、にっきに")},
-    "zh": {5: ("每只宠物\n都有故事", "记录你们一起度过的每一天")},
+    "zh-Hans": {5: ("教它好礼貌", "每天一点点，越来越乖"),
+           7: ("魔法护身符", "永久帮助每一只宠物的魔力")},
+    "ko": {5: ("예절을 가르쳐요", "예절은 매일 조금씩 자라요"),
+           7: ("마법 부적", "모든 펫을 영원히 돕는 파워")},
+    "es": {5: ("Enséñale buenos modales", "La disciplina crece un poco cada día"),
+           7: ("Amuletos mágicos", "Poderes que ayudan a cada mascota, para siempre")},
+    "pt-BR": {5: ("Ensine boas maneiras", "A disciplina cresce um pouco a cada dia"),
+           7: ("Amuletos mágicos", "Poderes que ajudam todos os bichinhos, pra sempre")},
+    "fr": {5: ("Apprends-lui les bonnes manières", "La discipline grandit un peu chaque jour"),
+           7: ("Porte-bonheur magiques", "Des pouvoirs qui aident chaque animal, pour de bon")},
+    "de": {5: ("Bring ihm gute Manieren bei", "Die Erziehung wächst jeden Tag ein bisschen"),
+           7: ("Magische Glücksbringer", "Kräfte, die jedem Tier für immer helfen")},
+    "ar": {5: ("علّمه الأدب", "يزداد أدبه قليلًا كل يوم"),
+           7: ("تمائم سحرية", "قوى تساعد كل حيوان، للأبد")},
+    "zh-Hant": {5: ("教它好禮貌", "每天一點點，越來越乖"),
+           7: ("魔法護身符", "永久幫助每一隻寵物的魔力")},
 }
 
 WORDS = {
@@ -76,15 +85,85 @@ WORDS = {
         ("ペットは\n4ひきまで", "たまごをふやしたり、ともだちのペットに参加"),
         ("ちょうろうを\nめざせ", "いちばんレアなしょうごう。できるかな？"),
     ],
-    "zh": [
+    "zh-Hans": [
         ("养一只\n像素小宠物", "它在你的手机里实时生活"),
         ("孵化8种动物", "还有一只神秘动物等你发现"),
         ("和朋友\n一起养", "最多可与5位朋友共养一只宠物"),
         ("8款小游戏", "宠物当主角，赢取金币！"),
-        ("尽情宠爱它", "零食、玩具、帽子和超能力"),
+        ("尽情宠爱它", "零食、玩具、帽子和魔力"),
         ("放上主屏幕", "在小组件里直接喂食和玩耍"),
         ("最多养4只", "孵化更多蛋，或加入朋友的宠物"),
-        ("成为\n智慧长老", "最稀有的荣誉，你能做到吗？"),
+        ("成为\n长寿贤者", "最稀有的荣誉，你能做到吗？"),
+    ],
+    "ko": [
+        ("작은 픽셀 펫을\n키워요", "휴대폰 속에서 실시간으로 살아요"),
+        ("8가지 동물", "비밀 동물도 하나 있어요. 찾을 수 있을까요?"),
+        ("친구와\n함께 키워요", "친구 최대 5명과 펫 하나를 함께 돌봐요"),
+        ("미니게임 8개", "펫이 주인공! 코인을 모아요"),
+        ("듬뿍\n사랑해 주세요", "간식, 장난감, 모자, 파워"),
+        ("홈 화면에서도", "위젯에서 바로 밥 주고 놀아요"),
+        ("펫은\n4마리까지", "알을 더 부화하거나 친구 펫과 함께해요"),
+        ("현자가\n되어 보세요", "가장 희귀한 영예. 해낼 수 있을까요?"),
+    ],
+    "es": [
+        ("Cría una\nmascota pixel", "Vive en tu móvil, en tiempo real"),
+        ("Haz nacer\n8 animales", "…y uno es secreto. ¿Lo encontrarás?"),
+        ("Críala con\ntus amigos", "Comparte una mascota con hasta 5 amigos"),
+        ("8 minijuegos", "Tu mascota es la estrella. ¡Gana monedas!"),
+        ("Mímala\nmuchísimo", "Golosinas, juguetes, gorros y poderes"),
+        ("En tu pantalla\nde inicio", "Dale de comer y juega desde el widget"),
+        ("Hasta\n4 mascotas", "Incuba más huevos o únete a la de un amigo"),
+        ("Conviértete en\nSabio Anciano", "El honor más raro. ¿Lo lograrás?"),
+    ],
+    "pt-BR": [
+        ("Crie um\nbichinho pixel", "Ele vive no seu celular, em tempo real"),
+        ("Choque\n8 animais", "…e um é secreto. Você consegue achar?"),
+        ("Crie com\nos amigos", "Compartilhe um bichinho com até 5 amigos"),
+        ("8 minijogos", "Estrelando seu bichinho. Ganhe moedas!"),
+        ("Encha de\nmimos", "Guloseimas, brinquedos, chapéus e poderes"),
+        ("Na sua\ntela inicial", "Dê comida e brinque direto no widget"),
+        ("Até\n4 bichinhos", "Choque mais ovos ou entre no bichinho de um amigo"),
+        ("Vire um\nSábio Ancião", "A honra mais rara. Você consegue?"),
+    ],
+    "fr": [
+        ("Élève un petit\nanimal pixel", "Il vit dans ton téléphone, en temps réel"),
+        ("8 animaux\nà faire éclore", "…dont un secret. Sauras-tu le trouver ?"),
+        ("Élève-le avec\ntes amis", "Partage un animal avec jusqu'à 5 amis"),
+        ("8 mini-jeux", "Avec ton animal en vedette. Gagne des pièces !"),
+        ("Gâte-le\nà fond", "Friandises, jouets, chapeaux et pouvoirs"),
+        ("Sur ton écran\nd'accueil", "Nourris-le et joue depuis le widget"),
+        ("Jusqu'à\n4 animaux", "Fais éclore plus d'œufs ou rejoins l'animal d'un ami"),
+        ("Deviens un\nSage Ancien", "L'honneur le plus rare. Y arriveras-tu ?"),
+    ],
+    "de": [
+        ("Zieh ein kleines\nPixeltier groß", "Es lebt in Echtzeit auf deinem Handy"),
+        ("8 Tiere\nausbrüten", "…und eins ist geheim. Findest du es?"),
+        ("Gemeinsam mit\nFreunden", "Teile ein Tier mit bis zu 5 Freunden"),
+        ("8 Minispiele", "Mit deinem Tier als Star. Gewinne Münzen!"),
+        ("Richtig\nverwöhnen", "Leckereien, Spielzeug, Hüte und Kräfte"),
+        ("Auf deinem\nHome-Bildschirm", "Füttern und spielen direkt im Widget"),
+        ("Bis zu\n4 Tiere", "Brüte mehr Eier aus oder hilf beim Tier eines Freundes"),
+        ("Werde ein\nAlter Weiser", "Die seltenste Ehre. Schaffst du das?"),
+    ],
+    "ar": [
+        ("ربِّ حيوانًا\nبكسليًا صغيرًا", "يعيش في هاتفك بالوقت الحقيقي"),
+        ("افقس 8 حيوانات", "…وواحد منها سرّي. هل ستجده؟"),
+        ("ربِّه مع\nأصدقائك", "شارك حيوانًا واحدًا مع حتى 5 أصدقاء"),
+        ("8 ألعاب صغيرة", "بطولة حيوانك. اربح العملات!"),
+        ("دلّله\nكثيرًا", "حلويات وألعاب وقبعات وقوى"),
+        ("على شاشتك\nالرئيسية", "أطعمه والعب معه من الأداة مباشرة"),
+        ("حتى\n4 حيوانات", "افقس بيضًا أكثر أو انضم إلى حيوان صديق"),
+        ("كن\nحكيمًا معمّرًا", "أندر لقب. هل تستطيع؟"),
+    ],
+    "zh-Hant": [
+        ("養一隻\n畫素小寵物", "它在你的手機裡實時生活"),
+        ("孵化8種動物", "還有一隻神秘動物等你發現"),
+        ("和朋友\n一起養", "最多可與5位朋友共養一隻寵物"),
+        ("8款小遊戲", "寵物當主角，贏取金幣！"),
+        ("盡情寵愛它", "零食、玩具、帽子和魔力"),
+        ("放上主螢幕", "在小元件裡直接餵食和玩耍"),
+        ("最多養4只", "孵化更多蛋，或加入朋友的寵物"),
+        ("成為\n長壽賢者", "最稀有的榮譽，你能做到嗎？"),
     ],
 }
 
@@ -93,15 +172,35 @@ FONTS = {
            "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
     "ja": ("'DotGothic16', sans-serif", "'M PLUS Rounded 1c', sans-serif",
            "family=DotGothic16&family=M+PLUS+Rounded+1c:wght@800&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
-    "zh": ("'ZCOOL QingKe HuangYou', 'Noto Sans SC', sans-serif", "'Noto Sans SC', sans-serif",
+    "zh-Hans": ("'ZCOOL QingKe HuangYou', 'Noto Sans SC', sans-serif", "'Noto Sans SC', sans-serif",
            "family=ZCOOL+QingKe+HuangYou&family=Noto+Sans+SC:wght@700;900&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
+    "zh-Hant": ("'Noto Sans TC', sans-serif", "'Noto Sans TC', sans-serif",
+           "family=Noto+Sans+TC:wght@700;900&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
+    "ko": ("'Do Hyeon', sans-serif", "'Jua', sans-serif",
+           "family=Do+Hyeon&family=Jua&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
+    "ar": ("'Reem Kufi', sans-serif", "'Cairo', sans-serif",
+           "family=Reem+Kufi:wght@700&family=Cairo:wght@800&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
+    "es": ("'Pixelify Sans', sans-serif", "'Nunito', sans-serif", "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
+    "pt-BR": ("'Pixelify Sans', sans-serif", "'Nunito', sans-serif", "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
+    "fr": ("'Pixelify Sans', sans-serif", "'Nunito', sans-serif", "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
+    "de": ("'Pixelify Sans', sans-serif", "'Nunito', sans-serif", "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
 }
+
+# Languages written in the Latin alphabet share English's sizes.
+LATIN = ("en", "es", "pt-BR", "fr", "de")
 
 ANIMALS = ["cat", "rabbit", "dog", "bear", "chick", "fox", "penguin"]
 NAMES = {
     "en": ["Cat", "Rabbit", "Dog", "Bear", "Chick", "Fox", "Penguin", "???"],
     "ja": ["ねこ", "うさぎ", "いぬ", "くま", "ひよこ", "きつね", "ペンギン", "？？？"],
-    "zh": ["小猫", "兔子", "小狗", "小熊", "小鸡", "狐狸", "企鹅", "？？？"],
+    "zh-Hans": ["小猫", "兔子", "小狗", "小熊", "小鸡", "狐狸", "企鹅", "？？？"],
+    "ko": ["고양이", "토끼", "강아지", "곰", "병아리", "여우", "펭귄", "???"],
+    "zh-Hant": ["貓咪", "兔子", "小狗", "小熊", "小雞", "狐狸", "企鵝", "？？？"],
+    "es": ["Gato", "Conejo", "Perro", "Oso", "Pollito", "Zorro", "Pingüino", "???"],
+    "pt-BR": ["Gato", "Coelho", "Cachorro", "Urso", "Pintinho", "Raposa", "Pinguim", "???"],
+    "fr": ["Chat", "Lapin", "Chien", "Ours", "Poussin", "Renard", "Manchot", "???"],
+    "de": ["Katze", "Hase", "Hund", "Bär", "Küken", "Fuchs", "Pinguin", "???"],
+    "ar": ["قطة", "أرنب", "كلب", "دب", "كتكوت", "ثعلب", "بطريق", "???"],
 }
 
 # The status bar drawn over each screen, in iOS's own proportions (points; the screenshots are @3x):
@@ -166,12 +265,18 @@ def page_html(i, lang, size, sprites, out_w=None):
     dark = p.get("dark", False)
     fg = "#FFFFFF" if dark else INK
     sp = lambda n: "file://" + os.path.abspath(os.path.join(sprites, n + ".png"))
-    head_html = head.replace("\n", " " if ipad else "<br>")
-    hsize = 150 if lang == "en" else 140
-    if lang == "en" and max(len(x) for x in head.split("\n")) > 13:
+    head_html = head.replace("\n", ("" if lang in ("ja", "zh-Hans", "zh-Hant") else " ") if ipad else "<br>")
+    latin = lang in LATIN
+    lines = [head.replace("\n", " ")] if ipad else head.split("\n")   # (a little generous for CJK)
+    longest = max(len(x) for x in head.split("\n"))
+    hsize = 150 if latin else 140
+    if latin and longest > 13:
         hsize = 128
-    if lang != "en" and max(len(x) for x in head.split("\n")) > 7:
+    if not latin and lang != "ar" and longest > 7:
         hsize = 120
+    # and never wider than the page: roughly how wide a letter is in each script, in ems
+    em = 0.64 if latin else 0.55 if lang == "ar" else 1.05
+    hsize = min(hsize, int((D - 200) / (em * max(len(x) for x in lines))))
 
     deco = "".join(
         f'<img class="px" src="{sp("i_sparkle")}" style="left:{x}px;top:{y}px;width:{w}px">'
@@ -220,7 +325,7 @@ def page_html(i, lang, size, sprites, out_w=None):
     else:
         body = f'<div class="phonewrap">{pets}{phone(p["shots"][0], 1000)}</div>'
 
-    return f'''<!doctype html><html><head><meta charset="utf-8">
+    return f'''<!doctype html><html lang="{lang}"{' dir="rtl"' if lang == "ar" else ""}><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?{gf}&display=block" rel="stylesheet">
 <style>
   * {{ box-sizing: border-box; margin: 0; }}
@@ -231,9 +336,9 @@ def page_html(i, lang, size, sprites, out_w=None):
   .px {{ image-rendering: pixelated; position: absolute; }}
   .col {{ position: absolute; left: 0; right: 0; top: 0; padding-top: {"80" if p["kind"] == "hero" else "190"}px; display: flex; flex-direction: column; align-items: center; }}
   h1 {{ text-align: center; font-family: {hfont}; font-weight: 700; padding: 0 60px;
-        font-size: {hsize}px; line-height: 1.08; letter-spacing: {"0.01em" if lang == "en" else "0.04em"};
+        font-size: {hsize}px; line-height: {1.35 if lang == "ar" else 1.08}; letter-spacing: {"0.01em" if latin else "0" if lang == "ar" else "0.04em"};
         text-shadow: 0 10px 0 {"#000" if dark else "rgba(30,42,71,.18)"}; }}
-  .sub {{ text-align: center; font-family: {bfont}; font-weight: 800; font-size: {58 if lang == "en" else 50}px; line-height: 1.3; opacity: .85; margin-top: 34px; padding: 0 110px; }}
+  .sub {{ text-align: center; font-family: {bfont}; font-weight: 800; font-size: {58 if latin else 54 if lang == "ar" else 50}px; line-height: 1.3; opacity: .85; margin-top: 34px; padding: 0 110px; }}
   .phonewrap {{ position: relative; margin-top: 250px; }}
   .phone {{ position: relative; z-index: 1; border-style: solid; border-color: {INK}; background: {INK}; box-shadow: 0 34px 0 rgba(30,42,71,.22); }}
   .screen {{ position: relative; overflow: hidden; }}
