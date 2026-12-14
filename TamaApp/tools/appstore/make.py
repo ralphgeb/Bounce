@@ -13,7 +13,7 @@ import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.path.join(HERE, "shots")
 SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778)}
-IPAD = (2064, 2752)          # 13" iPad, portrait
+IPAD = (2752, 2064)          # 13" iPad, landscape
 IPAD_SHOTS = os.path.join(HERE, "ipad_shots")
 INK = "#1E2A47"
 
@@ -29,18 +29,27 @@ PAGES = [
     {"kind": "phone", "shots": ["sage"], "bg": "#22304F", "bg2": "#2C3B5F", "dark": True},
 ]
 
-# iPad: the same story told with iPad screens (iPad Air simulator, 9:41 status bar built in).
+# iPad: landscape pages around real iPad screenshots (2732 x 2048, status bar wiped; drawn again here).
 IPAD_PAGES = [
-    {"kind": "hero", "shots": ["adult"], "bg": "#DDE7C7", "bg2": "#C9DBAA", "pets": ["cat_hat", "rabbit_adult"]},
+    {"kind": "hero", "shots": ["home"], "bg": "#DDE7C7", "bg2": "#C9DBAA", "pets": ["cat_hat", "rabbit_adult"]},
     {"kind": "animals", "bg": "#FFE3B8", "bg2": "#F7D3A6"},
-    {"kind": "tablet", "shots": ["together"], "bg": "#D6E6FA", "bg2": "#BFD5F3", "pets": ["dog_adult", "bear_adult"]},
-    {"kind": "fan", "shots": ["g_bounce", "play", "g_match"], "bg": "#E9DDFB", "bg2": "#D9C8F7"},
-    {"kind": "tablet", "shots": ["shop"], "bg": "#FFD6CC", "bg2": "#FFC2B3", "pets": ["chick_hat", "penguin_hat"]},
-    {"kind": "tablet", "shots": ["album"], "bg": "#CDEFE8", "bg2": "#B5E5DA", "pets": ["rabbit_hat", "fox_adult"]},
+    {"kind": "tablet", "shots": ["friends"], "bg": "#D6E6FA", "bg2": "#BFD5F3", "pets": ["dog_adult", "bear_adult"]},
+    {"kind": "fan", "shots": ["memory", "arcade"], "bg": "#E9DDFB", "bg2": "#D9C8F7"},
+    {"kind": "tablet", "shots": ["food"], "bg": "#FFD6CC", "bg2": "#FFC2B3", "pets": ["chick_hat", "penguin_hat"]},
+    {"kind": "tablet", "shots": ["teach"], "bg": "#CDEFE8", "bg2": "#B5E5DA", "pets": ["rabbit_hat", "fox_adult"]},
     {"kind": "tablet", "shots": ["pets"], "bg": "#FFF0B8", "bg2": "#FFE58A", "pets": ["fox_hat", "unicorn_adult"]},
-    {"kind": "tablet", "shots": ["sage"], "bg": "#22304F", "bg2": "#2C3B5F", "dark": True},
+    {"kind": "tablet", "shots": ["powers"], "bg": "#22304F", "bg2": "#2C3B5F", "dark": True},
 ]
 IPAD_WORDS = {
+    "en": {5: ("Teach it good manners", "Discipline grows a little every day"),
+           7: ("Magic charms", "Powers that help every pet, for good")},
+    "ja": {5: ("おぎょうぎを おしえよう", "しつけは まいにち すこしずつ"),
+           7: ("まほうのおまもり", "すべてのペットに ずっときくパワー")},
+    "zh": {5: ("教它好礼貌", "每天一点点，越来越乖"),
+           7: ("魔法护身符", "永久帮助每一只宠物的能力")},
+}
+
+WORDS = {
     "en": {5: ("Every pet has\na story", "A journal of everything you did together")},
     "ja": {5: ("ペットごとの\nものがたり", "いっしょにすごした日々を、にっきに")},
     "zh": {5: ("每只宠物\n都有故事", "记录你们一起度过的每一天")},
@@ -135,10 +144,14 @@ def phone(shot, width, light_status=False):
 
 
 def tablet(shot, width):
-    """An iPad `width` px wide: a thin navy frame with rounded corners around the screen."""
-    border = round(width * 0.035)
-    return f'''<div class="phone tab" style="width:{width}px;border-width:{border}px;border-radius:{round(width * .075)}px">
-  <div class="screen" style="border-radius:{round(width * .045)}px"><img src="file://{os.path.join(IPAD_SHOTS, shot + ".png")}"></div></div>'''
+    """An iPad `width` px wide (landscape): thin navy frame, the screen, and a clean status bar."""
+    border = round(width * 0.022)
+    k = (width - 2 * border) / 2732
+    return f'''<div class="phone tab" style="width:{width}px;border-width:{border}px;border-radius:{round(width * .045)}px">
+  <div class="screen" style="border-radius:{round(width * .026)}px"><img src="file://{os.path.join(IPAD_SHOTS, shot + ".png")}">
+    <div class="status ipad" style="transform:scale({k:.4f})">
+      <span class="time">9:41&nbsp;&nbsp;Mon 14 Dec</span>
+      <span class="icons">{WIFI}{BATTERY}</span></div></div></div>'''
 
 
 def page_html(i, lang, size, sprites, out_w=None):
@@ -147,13 +160,13 @@ def page_html(i, lang, size, sprites, out_w=None):
     p = (IPAD_PAGES if ipad else PAGES)[i]
     head, sub = IPAD_WORDS[lang].get(i, WORDS[lang][i]) if ipad else WORDS[lang][i]
     hfont, bfont, gf = FONTS[lang]
-    D = 1720 if ipad else 1320   # design width: the iPhone pages are drawn at 1320 wide, iPad at 1720
+    D = 2752 if ipad else 1320   # design width: iPhone pages are drawn at 1320 wide, iPad at full size
     s = (out_w or W) / D
     oh = round(H * (out_w or W) / W)
     dark = p.get("dark", False)
     fg = "#FFFFFF" if dark else INK
     sp = lambda n: "file://" + os.path.abspath(os.path.join(sprites, n + ".png"))
-    head_html = head.replace("\n", "<br>")
+    head_html = head.replace("\n", " " if ipad else "<br>")
     hsize = 150 if lang == "en" else 140
     if lang == "en" and max(len(x) for x in head.split("\n")) > 13:
         hsize = 128
@@ -162,7 +175,7 @@ def page_html(i, lang, size, sprites, out_w=None):
 
     deco = "".join(
         f'<img class="px" src="{sp("i_sparkle")}" style="left:{x}px;top:{y}px;width:{w}px">'
-        for x, y, w in ([(110, 140, 64), (1560, 230, 48), (1520, 560, 76), (90, 520, 44), (860, 70, 36)] if ipad else
+        for x, y, w in ([(150, 120, 80), (2500, 160, 60), (2380, 430, 90), (110, 470, 54), (1900, 70, 40)] if ipad else
                         [(90, 120, 56), (1180, 210, 42), (1140, 640, 70), (70, 560, 40), (620, 70, 34)])
     )
     if dark:
@@ -190,13 +203,12 @@ def page_html(i, lang, size, sprites, out_w=None):
         body = f'<div class="grid">{cards}</div>'
         deco += f'''<div class="foot"><img class="px" src="{sp("i_egg")}"><img class="px" src="{sp("i_egg_crack")}"><img class="px" src="{sp("i_egg")}"></div>'''
     elif ipad and p["kind"] == "fan":
-        a, b, c = p["shots"]
+        a, b = p["shots"]
         body = f'''<div class="fan">
-          <div class="side left">{tablet(a, 900)}</div>
-          <div class="side right">{tablet(c, 900)}</div>
-          <div class="mid">{tablet(b, 1180)}</div></div>'''
+          <div class="side right">{tablet(a, 1500)}</div>
+          <div class="mid">{tablet(b, 1640)}</div></div>'''
     elif ipad:
-        body = f'<div class="phonewrap">{pets}{tablet(p["shots"][0], 1220)}</div>'
+        body = f'<div class="phonewrap">{pets}{tablet(p["shots"][0], 1900)}</div>'
     elif p["kind"] == "fan":
         a, b, c = p["shots"]
         body = f'''<div class="fan">
@@ -256,6 +268,7 @@ def page_html(i, lang, size, sprites, out_w=None):
   .fan .left {{ left: -150px; transform: rotate(-9deg); }}
   .fan .right {{ right: -150px; transform: rotate(9deg); }}
   {IPAD_CSS if ipad else ""}
+  {".tab { border-color: #5B6C99 !important; background: #5B6C99 !important; box-shadow: 0 30px 0 rgba(0,0,0,.35) !important; }" if ipad and dark else ""}
 </style></head><body><div class="stage">
   <div class="dots"></div>
   {deco}
@@ -264,22 +277,31 @@ def page_html(i, lang, size, sprites, out_w=None):
 
 
 IPAD_CSS = """
-  .col { padding-top: 150px; }
-  .col.hero { padding-top: 90px; }
-  .phonewrap { margin-top: 190px; }
+  .col { padding-top: 120px; }
+  .col.hero { padding-top: 70px; }
+  .logo { margin-bottom: 30px; }
+  h1 { font-size: 150px !important; white-space: nowrap; }
+  .sub { font-size: 64px !important; margin-top: 24px; }
+  .phonewrap { margin-top: 110px; }
+  .hero .phonewrap { margin-top: 90px; }
   .tab { box-shadow: 0 30px 0 rgba(30,42,71,.22); }
-  .grid { width: 1560px; grid-template-columns: repeat(4, 1fr); gap: 40px; margin-top: 110px; }
-  .card .sky { height: 230px; }
-  .card .pet { width: 180px; }
-  .card .nm { font-size: 50px; }
-  .foot { height: 420px; }
-  .foot .px { width: 170px; top: -150px; }
-  .fan { width: 1720px; margin-top: 160px; height: 1900px; }
-  .fan .mid { left: 270px; top: 40px; }
-  .fan .side { top: 320px; }
-  .fan .left { left: -260px; transform: rotate(-8deg); }
-  .fan .right { right: -260px; transform: rotate(8deg); }
-  .buddy { top: -214px; }
+  .buddy { top: -226px; width: 260px; }
+  .phonewrap .buddy[style*="left"] { left: -90px !important; }
+  .phonewrap .buddy[style*="right"] { right: -90px !important; }
+  .status.ipad { width: 2732px; height: 62px; }
+  .status.ipad .time { left: 36px; top: 31px; transform: translateY(-50%); font-size: 33px; font-weight: 600; letter-spacing: 0; }
+  .status.ipad .icons { right: 40px; top: 31px; gap: 12px; }
+  .status.ipad svg { height: 30px; width: auto; }
+  .grid { width: 2300px; grid-template-columns: repeat(4, 1fr); gap: 50px 60px; margin-top: 130px; }
+  .card .sky { height: 300px; }
+  .card .pet { width: 230px; }
+  .card .nm { font-size: 66px; }
+  .foot { height: 210px; }
+  .foot .px { width: 150px; top: -134px; }
+  .fan { width: 2752px; margin-top: 120px; height: 1500px; }
+  .fan .right { left: 1080px; right: auto; top: 130px; transform: rotate(6deg); }
+  .fan .mid { left: 150px; top: 10px; }
+  .fan .side .phone { box-shadow: 0 26px 0 rgba(30,42,71,.18); }
 """
 
 
@@ -309,11 +331,11 @@ def main():
 
 
 def main_ipad(out, langs, preview):
-    """OUT_DIR/<lang>/ipad/01.png … 08.png at 2064 x 2752 (or a third of that with --preview)."""
+    """OUT_DIR/<lang>/ipad/01.png … 08.png at 2752 x 2064 (or a third of that with --preview)."""
     sprites = os.path.join(out, "_sprites")
     subprocess.run([sys.executable, os.path.join(HERE, "sprites.py"), sprites], check=True)
     W, H = IPAD
-    ow = W // 3 if preview else W
+    ow = W // 3 if preview else W   # preview: a third of full size
     oh = round(H * ow / W)
     jobs = []
     for lang in langs:
