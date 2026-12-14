@@ -5,3 +5,4 @@ Sources/Info.plist
 TamaWidget/Info.plist
 *.entitlements
 tools/__pycache__/
+__pycache__/
