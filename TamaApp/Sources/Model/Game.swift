@@ -1247,15 +1247,31 @@ final class Game {
     /// TestFlight: shows the Wise Elder page for the pet on screen.
     func previewSage() { overlay = .sage }
 
-    /// Whether this pet can be sent to the stars (yours alone: a shared one stops sharing first).
+    /// Whether this pet can be sent to the stars. The pet on screen always can (a shared one stops
+    /// being shared first); a pet in a tab can when it isn't shared.
     func canSendToStars(_ slot: UUID?) -> Bool {
         if let slot { return others.first { $0.id == slot }?.share == nil }
-        return data.share == nil
+        return true
+    }
+
+    /// The question's small print: a shared pet leaves the friends first.
+    var starsBody: String {
+        let name = pet.stage == .egg || pet.name.isEmpty ? L.t("st.egg") : pet.name
+        guard let s = data.share else { return L.t("to_stars_body", name) }
+        return L.t(s.mine ? "to_stars_body_shared" : "to_stars_body_friend", name)
     }
 
     /// Sends a pet to the stars: it goes into the album, and a new egg takes its place.
     func sendToStars(_ slot: UUID?) {
         guard canSendToStars(slot) else { return }
+        if slot == nil, let s = data.share {
+            // Shared: stop sharing first. The owner then sends it off; a friend just hands it back.
+            Task { @MainActor in
+                await CoParent.shared.leave()
+                if s.mine && self.data.share == nil { self.sendToStars(nil) }
+            }
+            return
+        }
         Stats.shared.tap("to_stars")
         if let slot {
             guard var list = data.others, let i = list.firstIndex(where: { $0.id == slot }) else { return }

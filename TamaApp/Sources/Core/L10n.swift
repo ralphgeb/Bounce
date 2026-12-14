@@ -514,7 +514,7 @@ enum L {
         "avatar_shape": ("Head", "かお"), "avatar_color": ("Colour", "いろ"), "avatar_eyes": ("Eyes", "め"),
         "avatar_mouth": ("Mouth", "くち"), "avatar_top": ("On top", "あたま"), "avatar_back": ("Background", "はいけい"),
         // Album
-        "alb_journey": ("Journey", "ものがたり"), "alb_helpers": ("Helpers", "おせわ"),
+        "alb_journey": ("Journal", "にっき"), "alb_story": ("Story", "おはなし"), "alb_helpers": ("Helpers", "おせわ"),
         "alb_pets": ("Pets", "ペット"), "alb_collection": ("Collection", "ずかん"),
         "journey_empty": ("Its story starts when the egg hatches.", "たまごがかえると、ものがたりがはじまるよ。"),
         "helpers_title": ("Who looked after %@", "%@をおせわしたひと"),
@@ -534,6 +534,12 @@ enum L {
         "j.sage": ("Became a Wise Elder", "ちょうろうになった"),
         // Sending a pet to the stars
         "to_stars": ("Send to the stars", "ほしにおくる"),
+        "to_stars_named": ("Send %@ to the stars", "%@をほしにおくる"),
+        "to_stars_body_shared": ("%@ stops being shared with your friends, goes to live among the stars, and a new egg takes its place. It stays in your album.",
+                                 "%@はともだちとのシェアをやめて、ほしになるよ。かわりにあたらしいたまごがくるよ。アルバムにはのこるよ。"),
+        "to_stars_body_friend": ("%@ belongs to a friend: you'll stop looking after it, and it stays with them.",
+                                 "%@はともだちのペットだよ。おせわをやめて、ともだちのところにのこるよ。"),
+        "to_stars_hint": ("Say goodbye and start again with a new egg", "おわかれして、あたらしいたまごからはじめる"),
         "to_stars_q": ("Send %@ to the stars?", "%@をほしにおくる？"),
         "to_stars_body": ("%@ goes to live among the stars and a new egg takes its place. It stays in your album.",
                           "%@はほしになり、あたらしいたまごがやってきます。アルバムにはのこります。"),

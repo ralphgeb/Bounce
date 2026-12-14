@@ -62,7 +62,7 @@ struct HomeView: View {
             Button(L.t("to_stars"), role: .destructive) { game.sendToStars(nil) }
             Button(L.t("cancel"), role: .cancel) {}
         } message: {
-            Text(L.t("to_stars_body", game.pet.stage == .egg || game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name))
+            Text(game.starsBody)
         }
         .alert(L.t("teach_title"), isPresented: $aboutTeach) {
             Button(L.t("teach_now")) { teachExplained = true; game.scold() }

@@ -149,7 +149,8 @@ extension Game {
             requestedSheet = .shop
         case "album": requestedSheet = .album
         case "helpers", "collection":
-            AlbumSheet.startPage = scene == "helpers" ? 1 : 3
+            AlbumSheet.startPage = scene == "helpers" ? 0 : 2
+            AlbumSheet.startSub = scene == "helpers" ? 1 : 0
             var h = data
             h.helped = [h.pet.widgetKey: ["@me": ["fed": 9, "cleaned": 5, "light": 3, "played": 2],
                                           "Sam": ["fed": 4, "medicine": 2, "played": 3],

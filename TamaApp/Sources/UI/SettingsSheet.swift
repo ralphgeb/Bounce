@@ -13,6 +13,7 @@ struct SettingsSheet: View {
     @State private var erasing = false
     @State private var page = 0             // 0 general, 1 your data, 2 TestFlight
     @State private var editingAvatar = false
+    @State private var askStars = false
     @State private var avatar = Avatar.mine
     @State private var name = CoParent.shared.myName
     @FocusState private var naming: Bool
@@ -54,6 +55,10 @@ struct SettingsSheet: View {
         } message: {
             Text(L.t("erase_body"))
         }
+        .alert(L.t("to_stars_q", petName), isPresented: $askStars) {
+            Button(L.t("to_stars"), role: .destructive) { game.sendToStars(nil); dismiss() }
+            Button(L.t("cancel"), role: .cancel) {}
+        } message: { Text(game.starsBody) }
         .onChange(of: sharing) { _, on in Stats.shared.sharing = on }
         .onChange(of: prefs.notifications) { _, on in
             if on { Task { _ = await Notify.ask() } }
@@ -141,8 +146,21 @@ struct SettingsSheet: View {
             }
             .buttonStyle(ChunkyStyle(fill: Theme.white))
         }
+        if game.canSendToStars(nil) {
+            Button { askStars = true } label: {
+                HStack(spacing: 10) {
+                    Icon("moon", dot: 2.5)
+                    Text(L.t("to_stars_named", petName)).font(Theme.label(15)).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .foregroundStyle(Theme.white)
+                .frame(maxWidth: .infinity).padding(.vertical, 13)
+            }
+            .buttonStyle(ChunkyStyle(fill: Theme.night))
+        }
         PlusCard()
     }
+
+    private var petName: String { game.pet.stage == .egg || game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name }
 
     private func group<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         VStack(spacing: 0) { content() }

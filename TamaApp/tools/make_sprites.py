@@ -565,6 +565,13 @@ ICONS = {
     "hat_sprout": ["..ke", ".kek", "kek.", ".k.."],
     "hat_mushroom": ["..kkkk..", ".krwrrk.", "krrrrwrk", "kwrrrrrk", "kkkkkkkk"],
     "hat_beret": ["...k....", ".krrrrk.", "krrrrrrk", "kkkkkkkk"],
+    # Journal and helper icons (instead of emoji).
+    "tag": ["..kkkkkk.", ".kyyyyyyk", "kyykyyyyk", "kyyyyyyyk", ".kyyyyyyk", "..kkkkkk."],
+    "house": ["....kk....", "...krrk...", "..krrrrk..", ".krrrrrrk.", "kkkkkkkkkk", ".kwwwwwwk.", ".kwmwnnwk.", ".kwwwnnwk.", ".kkkkkkkk."],
+    "sponge": [".kkkkkkk.", "kyyyyyyyk", "kynyyynyk", "kyyyynyyk", "kkkkkkkkk", "keeeeeeek", ".kkkkkkk."],
+    "moon": ["..kkk...", ".kyyk...", "kyyk....", "kyyk....", "kyyyk..k", ".kyyykkk", "..kkkkk."],
+    "calm": ["..kkkkk..", ".kyyyyyk.", "kyyyyyyyk", "kykkykkyk", "kyyyyyyyk", "kpkyyykpk", "kyykkkyyk", ".kyyyyyk.", "..kkkkk.."],
+    "party": ["k..k..k", ".k.k.k.", "...a...", "..kak..", "..kmk..", ".kaaak.", ".kmmmk.", "kkkkkkk"],
     "hat_sage": ["....k....", "...kyk...", "..kyyyk..", "k..kyk..k", "kek.k.kek", ".keekeek.", "..kkkkk.."],
 }
 

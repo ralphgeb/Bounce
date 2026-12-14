@@ -12,7 +12,7 @@ final class Plus {
     static let shared = Plus()
     static let productID = "com.ralphgeb.bounce.plus.monthly"
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    static let privacyURL = URL(string: "https://github.com/ralphgeb/Bounce/blob/main/docs/PRIVACY.md")!
+    static let privacyURL = URL(string: "https://halopro.xyz/kibi/privacy/")!
 
     private let defaults = UserDefaults.standard
 

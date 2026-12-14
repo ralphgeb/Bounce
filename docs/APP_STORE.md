@@ -33,7 +33,7 @@ miss is a care mistake, and good care shows: great carers raise star adults with
 
 **Subscription (required text for App Review):** Kibi Plus, 1 month, £0.99 / $0.99, renews
 automatically. Terms of Use: Apple's standard EULA. Privacy Policy:
-https://github.com/ralphgeb/Bounce/blob/main/docs/PRIVACY.md (also put this in App Store Connect ›
+https://halopro.xyz/kibi/privacy/ (also put this in App Store Connect ›
 App Privacy › Privacy Policy URL).
 
 ## 日本語

@@ -8,8 +8,11 @@ struct AlbumSheet: View {
     /// Closes the sheet, or the right-hand pane on a wide screen.
     private func dismiss() { if let paneClose { paneClose() } else { dismissSheet() } }
 
-    @State private var page = AlbumSheet.startPage     // journey, helpers, pets, collection
+    @State private var page = AlbumSheet.startPage     // journal, pets, collection
+    @State private var sub = AlbumSheet.startSub       // inside the journal: story, helpers
+    @State private var askStars = false
     static var startPage = 0
+    static var startSub = 0
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -17,21 +20,75 @@ struct AlbumSheet: View {
                 SheetHeader(title: L.t("album")) { dismiss() }
                 HStack(spacing: 8) {
                     tab(0, "alb_journey")
-                    tab(1, "alb_helpers")
-                    tab(2, "alb_pets")
-                    tab(3, "alb_collection")
+                    tab(1, "alb_pets")
+                    tab(2, "alb_collection")
                 }
                 switch page {
-                case 1: helpersPage
-                case 2: petsPage
-                case 3: collectionPage
-                default: journeyPage
+                case 1: petsPage
+                case 2: collectionPage
+                default:
+                    subTabs
+                    if sub == 1 { helpersPage } else { journeyPage; starsCard }
                 }
             }
             .padding(20)
         }
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
+        .alert(L.t("to_stars_q", petName), isPresented: $askStars) {
+            Button(L.t("to_stars"), role: .destructive) { game.sendToStars(nil); dismiss() }
+            Button(L.t("cancel"), role: .cancel) {}
+        } message: { Text(game.starsBody) }
+    }
+
+    /// Story | Helpers, a smaller switch inside the Journal tab.
+    private var subTabs: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<2, id: \.self) { i in
+                let key = i == 0 ? "alb_story" : "alb_helpers"
+                let icon = i == 0 ? "book" : "friends"
+                Button {
+                    Sound.shared.play("tap", volume: 0.5)
+                    withAnimation(.snappy(duration: 0.2)) { sub = i }
+                } label: {
+                    HStack(spacing: 6) {
+                        Icon(icon, dot: 2)
+                        Text(L.t(key)).font(Theme.label(14)).lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 8)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(sub == i ? Theme.white : .clear))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.ink, lineWidth: sub == i ? 2 : 0))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Theme.paper))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.ink.opacity(0.25), lineWidth: 1.5))
+    }
+
+    /// The plain way to say goodbye and start again with a new egg.
+    @ViewBuilder private var starsCard: some View {
+        if game.canSendToStars(nil) {
+            Button { askStars = true } label: {
+                HStack(spacing: 12) {
+                    Icon("moon", dot: 3).frame(width: 30)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L.t("to_stars")).font(Theme.label(15))
+                        Text(L.t("to_stars_hint")).font(Theme.body(12)).foregroundStyle(Theme.white.opacity(0.75))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .heavy)).opacity(0.7)
+                }
+                .foregroundStyle(Theme.white)
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(ChunkyStyle(fill: Theme.night, radius: 16))
+            .padding(.top, 4)
+        }
     }
 
     private func tab(_ p: Int, _ key: String) -> some View {
@@ -49,21 +106,22 @@ struct AlbumSheet: View {
 
     // MARK: Journey
 
-    static func emoji(_ key: String) -> String {
+    /// A pixel icon for each kind of moment.
+    static func icon(_ key: String) -> String {
         switch key {
-        case "j.hatched": return "🐣"
-        case "j.named": return "🏷️"
-        case "j.evolved": return "⭐️"
-        case "j.sick": return "🤒"
-        case "j.cured": return "💊"
-        case "j.visit": return "🎉"
-        case "j.visited": return "🏡"
-        case "j.walk": return "👣"
-        case "j.joined": return "🤝"
-        case "j.youth": return "⛲️"
-        case "j.calmed": return "😌"
-        case "j.sage": return "🌟"
-        default: return "✨"
+        case "j.hatched": return "egg_crack"
+        case "j.named": return "tag"
+        case "j.evolved": return "star"
+        case "j.sick": return "thermo"
+        case "j.cured": return "pill"
+        case "j.visit": return "party"
+        case "j.visited": return "house"
+        case "j.walk": return "steps"
+        case "j.joined": return "friends"
+        case "j.youth": return "p_youth"
+        case "j.calmed": return "calm"
+        case "j.sage": return "hat_sage"
+        default: return "sparkle"
         }
     }
 
@@ -78,7 +136,7 @@ struct AlbumSheet: View {
                     HStack(alignment: .top, spacing: 12) {
                         // A thread down the side, one bead per moment.
                         VStack(spacing: 0) {
-                            Text(Self.emoji(m.key)).font(.system(size: 20))
+                            Icon(Self.icon(m.key), dot: 2)
                                 .frame(width: 36, height: 36)
                                 .background(Circle().fill(Theme.paper))
                                 .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
@@ -102,15 +160,15 @@ struct AlbumSheet: View {
 
     // MARK: Helpers
 
-    static let deedEmoji: [String: String] = ["fed": "🍙", "snack": "🍰", "cleaned": "🧽", "medicine": "💊",
-                                               "calmed": "😌", "taught": "🎓", "played": "⚽️", "light": "🌙"]
+    static let deedIcon: [String: String] = ["fed": "onigiri", "snack": "cake", "cleaned": "sponge", "medicine": "pill",
+                                             "calmed": "calm", "taught": "teach", "played": "ball", "light": "moon"]
 
     @ViewBuilder private var helpersPage: some View {
         Text(L.t("helpers_title", petName)).font(Theme.label(17))
         let list = game.helpers
         if list.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("🤝").font(.system(size: 34))
+                Icon("friends", dot: 4)
                 Text(L.t(game.data.share == nil ? "helpers_none" : "helpers_soon", petName))
                     .font(Theme.body(14)).foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -133,7 +191,7 @@ struct AlbumSheet: View {
                                 .overlay(Circle().strokeBorder(Theme.ink, lineWidth: 2))
                         }
                         Text(me ? L.t("you") : h.name).font(Theme.label(16)).lineLimit(1)
-                        if i == 0 && list.count > 1 { Text("👑").font(.system(size: 15)) }
+                        if i == 0 && list.count > 1 { Icon("hat_crown", dot: 2) }
                         Spacer()
                         Text(L.t("helpers_times", total)).font(Theme.label(13)).foregroundStyle(Theme.muted)
                     }
@@ -150,8 +208,10 @@ struct AlbumSheet: View {
                     let deeds = h.deeds.sorted { $0.value > $1.value }
                     FlowRow(spacing: 6) {
                         ForEach(deeds, id: \.key) { d in
-                            Text("\(Self.deedEmoji[d.key] ?? "✨") \(L.t("did." + d.key)) ×\(d.value)")
-                                .font(Theme.body(12))
+                            HStack(spacing: 5) {
+                                Icon(Self.deedIcon[d.key] ?? "sparkle", dot: 1.5)
+                                Text("\(L.t("did." + d.key)) ×\(d.value)").font(Theme.body(12))
+                            }
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(Capsule().fill(Theme.paper))
                         }
