@@ -267,6 +267,9 @@ def page_html(i, lang, size, sprites, out_w=None):
     sp = lambda n: "file://" + os.path.abspath(os.path.join(sprites, n + ".png"))
     head_html = head.replace("\n", ("" if lang in ("ja", "zh-Hans", "zh-Hant") else " ") if ipad else "<br>")
     latin = lang in LATIN
+    rtl = ' dir="rtl"' if lang == "ar" else ""   # only the words: the screens keep their layout
+    # (on iPad the subtitle stays between the two pets, wrapping if it's long)
+    ssize = (64 if ipad else 58) if latin else 54 if lang == "ar" else 50
     lines = [head.replace("\n", " ")] if ipad else head.split("\n")   # (a little generous for CJK)
     longest = max(len(x) for x in head.split("\n"))
     hsize = 150 if latin else 140
@@ -304,7 +307,7 @@ def page_html(i, lang, size, sprites, out_w=None):
             src = sp(f"{a}_adult") if a != "secret" else sp("secret")
             cards += f'''<div class="card{' secret' if a == 'secret' else ''}">
               <div class="sky"><img class="px pet" src="{src}"></div>
-              <div class="nm">{NAMES[lang][j]}</div></div>'''
+              <div class="nm"{rtl}>{NAMES[lang][j]}</div></div>'''
         body = f'<div class="grid">{cards}</div>'
         deco += f'''<div class="foot"><img class="px" src="{sp("i_egg")}"><img class="px" src="{sp("i_egg_crack")}"><img class="px" src="{sp("i_egg")}"></div>'''
     elif ipad and p["kind"] == "fan":
@@ -325,7 +328,7 @@ def page_html(i, lang, size, sprites, out_w=None):
     else:
         body = f'<div class="phonewrap">{pets}{phone(p["shots"][0], 1000)}</div>'
 
-    return f'''<!doctype html><html lang="{lang}"{' dir="rtl"' if lang == "ar" else ""}><head><meta charset="utf-8">
+    return f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?{gf}&display=block" rel="stylesheet">
 <style>
   * {{ box-sizing: border-box; margin: 0; }}
@@ -338,7 +341,7 @@ def page_html(i, lang, size, sprites, out_w=None):
   h1 {{ text-align: center; font-family: {hfont}; font-weight: 700; padding: 0 60px;
         font-size: {hsize}px; line-height: {1.35 if lang == "ar" else 1.08}; letter-spacing: {"0.01em" if latin else "0" if lang == "ar" else "0.04em"};
         text-shadow: 0 10px 0 {"#000" if dark else "rgba(30,42,71,.18)"}; }}
-  .sub {{ text-align: center; font-family: {bfont}; font-weight: 800; font-size: {58 if latin else 54 if lang == "ar" else 50}px; line-height: 1.3; opacity: .85; margin-top: 34px; padding: 0 110px; }}
+  .sub {{ text-align: center; font-family: {bfont}; font-weight: 800; font-size: {ssize}px; line-height: 1.3; opacity: .85; margin-top: 34px; padding: 0 110px; }}
   .phonewrap {{ position: relative; margin-top: 250px; }}
   .phone {{ position: relative; z-index: 1; border-style: solid; border-color: {INK}; background: {INK}; box-shadow: 0 34px 0 rgba(30,42,71,.22); }}
   .screen {{ position: relative; overflow: hidden; }}
@@ -377,7 +380,7 @@ def page_html(i, lang, size, sprites, out_w=None):
 </style></head><body><div class="stage">
   <div class="dots"></div>
   {deco}
-  <div class="col{" hero" if p["kind"] == "hero" else ""}">{logo}<h1>{head_html}</h1><div class="sub">{sub}</div>{body}</div>
+  <div class="col{" hero" if p["kind"] == "hero" else ""}">{logo}<h1{rtl}>{head_html}</h1><div class="sub"{rtl}>{sub}</div>{body}</div>
 </div></body></html>'''
 
 
@@ -386,7 +389,7 @@ IPAD_CSS = """
   .col.hero { padding-top: 70px; }
   .logo { margin-bottom: 30px; }
   h1 { font-size: 150px !important; white-space: nowrap; }
-  .sub { font-size: 64px !important; margin-top: 24px; }
+  .sub { margin-top: 24px; max-width: 1400px; padding: 0 !important; }
   .phonewrap { margin-top: 110px; }
   .hero .phonewrap { margin-top: 90px; }
   .tab { box-shadow: 0 30px 0 rgba(30,42,71,.22); }
