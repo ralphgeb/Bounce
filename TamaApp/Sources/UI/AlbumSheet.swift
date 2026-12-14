@@ -36,7 +36,7 @@ struct AlbumSheet: View {
         .foregroundStyle(Theme.ink)
         .presentationDetents([.large])
         .alert(L.t("to_stars_q", petName), isPresented: $askStars) {
-            Button(L.t("to_stars"), role: .destructive) { game.sendToStars(nil); dismiss() }
+            Button(game.starsButton, role: .destructive) { game.sendToStars(nil); dismiss() }
             Button(L.t("cancel"), role: .cancel) {}
         } message: { Text(game.starsBody) }
     }
@@ -76,7 +76,7 @@ struct AlbumSheet: View {
                     Icon("moon", dot: 3).frame(width: 30)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L.t("to_stars")).font(Theme.label(15))
-                        Text(L.t("to_stars_hint")).font(Theme.body(12)).foregroundStyle(Theme.white.opacity(0.75))
+                        Text(L.t(game.petCount > 1 ? "to_stars_hint_more" : "to_stars_hint")).font(Theme.body(12)).foregroundStyle(Theme.white.opacity(0.75))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)

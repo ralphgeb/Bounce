@@ -63,11 +63,11 @@ struct PetsSheet: View {
         } message: { Text(L.t("let_go_body", name(letGo?.pet))) }
         .confirmationDialog(L.t("to_stars_q", name(toStars?.pet)), isPresented: Binding(get: { toStars != nil }, set: { if !$0 { toStars = nil } }),
                             titleVisibility: .visible) {
-            Button(L.t("to_stars"), role: .destructive) {
+            Button(toStars?.slot == nil ? game.starsButton : L.t("to_stars"), role: .destructive) {
                 if let t = toStars { withAnimation(.snappy) { game.sendToStars(t.slot) } }
                 toStars = nil
             }
-        } message: { Text(L.t("to_stars_body", name(toStars?.pet))) }
+        } message: { Text(toStars?.slot == nil ? game.starsBody : L.t("to_stars_body_more", name(toStars?.pet))) }
     }
 
     private func name(_ p: Pet?) -> String {

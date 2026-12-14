@@ -1272,11 +1272,18 @@ final class Game {
     /// The question's small print: a shared pet leaves the friends first.
     var starsBody: String {
         let name = pet.stage == .egg || pet.name.isEmpty ? L.t("st.egg") : pet.name
-        guard let s = data.share else { return L.t("to_stars_body", name) }
-        return L.t(s.mine ? "to_stars_body_shared" : "to_stars_body_friend", name)
+        let more = petCount > 1     // other pets: no new egg, the next pet comes on screen
+        guard let s = data.share else { return L.t(more ? "to_stars_body_more" : "to_stars_body", name) }
+        if !s.mine { return L.t("to_stars_body_friend", name) }
+        return L.t(more ? "to_stars_body_shared_more" : "to_stars_body_shared", name)
     }
 
-    /// Sends a pet to the stars: it goes into the album, and a new egg takes its place.
+    /// The button in the question: with only this pet, it also says a new egg hatches.
+    var starsButton: String {
+        petCount > 1 || (data.share.map { !$0.mine } ?? false) ? L.t("to_stars") : L.t("to_stars_egg")
+    }
+
+    /// Sends a pet to the stars: it goes into the album. If it was your only pet, a new egg takes its place.
     func sendToStars(_ slot: UUID?) {
         guard canSendToStars(slot) else { return }
         if slot == nil, let s = data.share {
@@ -1288,22 +1295,27 @@ final class Game {
             return
         }
         Stats.shared.tap("to_stars")
+        // With other pets there's no new egg: the pet just goes, and (if it was on screen) the
+        // next one comes on. Only your last pet is replaced by an egg, so there's always one.
+        var egg = false
         if let slot {
-            guard var list = data.others, let i = list.firstIndex(where: { $0.id == slot }) else { return }
-            let p = list[i].pet
+            guard let p = others.first(where: { $0.id == slot })?.pet else { return }
             keepMemory(p, cause: .stars)
-            list[i] = PetSlot(pet: Pet(species: Self.randomSpecies(lucky: false), generation: p.generation + 1, now: data.simNow),
-                              stepped: data.simNow, share: nil, journey: [])
-            data.others = list
-            data.eggsLaid += 1
+            data.others = others.filter { $0.id != slot }
+            save()
+        } else if let next = others.first {
+            keepMemory(pet, cause: .stars)
+            switchPet(to: next.id)              // the pet that's going takes next's place in the list…
+            data.others = Array(others.dropFirst())   // …first, so it's the one dropped
             save()
         } else {
             keepMemory(pet, cause: .stars)
             newEgg()
+            egg = true
         }
         WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         Sound.shared.play("evolve")
-        say(L.t("to_stars_toast"))
+        say(L.t(egg ? "to_stars_toast" : "to_stars_toast_more"))
     }
 
     private func keepMemory(_ p: Pet, cause: Cause) {

@@ -208,6 +208,9 @@ struct AppColumn: ViewModifier {
             // used to do it) rebuilt the home screen and closed the sheet that was open.
             ScrollView(showsIndicators: false) {
                 content
+                    // Turning the device starts the screen afresh in its new shape (nothing left
+                    // half-swiped or sized for the old way round).
+                    .id(inPane ? 0 : (split ? 1 : 2))
                     .environment(\.screenInsets, split ? safe : EdgeInsets())
                     .frame(width: w, height: scroll ? Self.minHeight : h)
                     .frame(maxWidth: .infinity, minHeight: split ? full.size.height : inner.height)
@@ -269,8 +272,22 @@ enum Layout {
     /// Read from the launch arguments, so it holds from the very first layout.
     static var forced = UserDefaults.standard.string(forKey: "demo")?.hasPrefix("split") ?? false
 
-    /// Wide enough, and sideways: the pet on the left, everything else on the right.
-    static func split(_ size: CGSize) -> Bool { (forced && size.width >= 700) || (size.width >= 760 && size.width > size.height * 1.05) }
+    /// Wide enough, and sideways: the pet on the left, everything else on the right. Upright
+    /// (an iPad held portrait) is never split, whatever size comes in: it gets the phone column.
+    @MainActor static func split(_ size: CGSize) -> Bool {
+        if forced { return size.width >= 700 }
+        if upright { return false }
+        return size.width >= 760 && size.width > size.height * 1.05
+    }
+
+    /// The app's window is upright (portrait), as iOS says, not as a size might suggest.
+    @MainActor static var upright: Bool {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive } ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        guard let scene else { return false }
+        let b = scene.coordinateSpace.bounds.size
+        return scene.effectiveGeometry.interfaceOrientation.isPortrait || b.height > b.width
+    }
 
     /// The gap between the panes and the edge of the glass.
     static let gap: CGFloat = 14

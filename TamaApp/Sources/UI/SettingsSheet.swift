@@ -58,7 +58,7 @@ struct SettingsSheet: View {
             Text(L.t("erase_body"))
         }
         .alert(L.t("to_stars_q", petName), isPresented: $askStars) {
-            Button(L.t("to_stars"), role: .destructive) { game.sendToStars(nil); dismiss() }
+            Button(game.starsButton, role: .destructive) { game.sendToStars(nil); dismiss() }
             Button(L.t("cancel"), role: .cancel) {}
         } message: { Text(game.starsBody) }
         .onChange(of: sharing) { _, on in Stats.shared.sharing = on }

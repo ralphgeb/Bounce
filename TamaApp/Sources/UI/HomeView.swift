@@ -61,7 +61,7 @@ struct HomeView: View {
             }
         }
         .alert(L.t("to_stars_q", game.pet.stage == .egg || game.pet.name.isEmpty ? L.t("st.egg") : game.pet.name), isPresented: $askStars) {
-            Button(L.t("to_stars"), role: .destructive) { game.sendToStars(nil) }
+            Button(game.starsButton, role: .destructive) { game.sendToStars(nil) }
             Button(L.t("cancel"), role: .cancel) {}
         } message: {
             Text(game.starsBody)
@@ -99,7 +99,13 @@ struct HomeView: View {
                 HStack(alignment: .top, spacing: 16) {
                     VStack(spacing: 12) {
                         petTabs
-                        emblem(open: s)
+                        if s == .settings {
+                            // Settings is about the app, not the pet: the pet waits as a quiet emblem.
+                            emblem(open: s)
+                        } else {
+                            // Feed, Play, the shop…: the pet stays live on the left while you choose.
+                            screen(width: half, radius: r).frame(maxHeight: .infinity)
+                        }
                     }
                     .frame(width: half)
                     .frame(maxHeight: .infinity)
@@ -362,7 +368,7 @@ struct HomeView: View {
         .background(GeometryReader { g in
             Color.clear
                 .onAppear { pageWidth = g.size.width }
-                .onChange(of: g.size.width) { _, w in pageWidth = w }
+                .onChange(of: g.size.width) { _, w in pageWidth = w; drag = 0 }   // a new shape: no half-done swipe
         })
         .contentShape(Rectangle())
         .simultaneousGesture(swipe, including: game.petCount > 1 ? .all : .subviews)
