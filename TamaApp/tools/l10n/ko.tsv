@@ -1,0 +1,602 @@
+sp.cat	고양이
+sp.rabbit	토끼
+sp.dog	강아지
+sp.bear	곰
+sp.chick	병아리
+sp.fox	여우
+sp.penguin	펭귄
+sp.unicorn	유니콘
+st.egg	알
+st.baby	아기
+st.child	어린이
+st.teen	청소년
+st.adult	어른
+st.senior	노년
+gen	%d세대
+day	%d일째
+days	%d일
+day1	1일
+hours	%d시간
+care	돌보기
+hunger	배부름
+happy	행복
+energy	에너지
+clean	청결
+health	건강
+health_sick	건강 · 아픔
+discipline	예절
+weight	몸무게
+mistakes	돌봄 실수
+age	살아온 날
+steps	오늘 걸음
+coins	코인
+ok	괜찮아요
+hungry	배고파요
+sad	심심해요
+sleepy	졸려요
+asleep	자는 중
+dirty	더러워요
+sick	아파요
+lonely	외로워요
+tantrum	떼쓰는 중
+weak	약해요
+egg_status	따뜻하게 품는 중
+feed	밥
+play	놀이
+wash	청소
+light	불
+medicine	약
+scold	가르치기
+teach	가르치기
+walk	산책
+shop	상점
+pet	펫
+meal	식사
+snack	간식
+meal_line	배고픔을 채워요. +1 g
+snack_line	기분이 좋아져요. +2 g
+full	배불러요!
+yum	냠냠!
+sparkly	반짝반짝!
+no_need	치울 게 없어요
+better	좀 나아졌어요
+not_sick	안 아파요 — 웩!
+lights_on	불 켜짐
+lights_off	불 꺼짐
+sleeping_now	쉿, 자고 있어요
+pet_happy	가르릉
+hatched	%@ 태어났어요!
+evolved	이제 %@!
+name_title	이름을 지어 주세요
+name_ok	시작
+died_title	%@ 별나라로 떠났어요
+died_line	%@ 동안 살았어요 · %d세대
+new_egg	새 알
+cause.hunger	배고픔으로
+cause.sick	병으로
+cause.sad	슬픔으로
+cause.age	나이가 들어 편안히
+cause.dirty	돌봄이 부족해서
+level_up	진화했어요!
+best	최고: %@
+journey	%@의 일기
+j.day	%d일째
+j.hatched	태어남: %@!
+j.named	이름: %@
+j.evolved	성장: %@
+j.sick	감기에 걸렸어요
+j.cured	나았어요
+j.visit	%@ 놀러 왔어요
+j.walk	함께 10,000걸음 산책
+form_star	정성껏 돌봐서 별이 되었어요!
+form_scruffy	조금 꼬질꼬질… 다음엔 더 잘 돌봐 줘요
+tab_visit	놀이 약속
+tab_together	함께 키우기
+my_code	내 펫의 코드예요. 친구가 Kibi에서 스캔하면 펫들이 만나서 놀아요.
+scan_code	친구 코드 스캔
+scan_line	친구 펫의 코드에 카메라를 비춰 주세요.
+no_camera	이 기기의 카메라로는 코드를 스캔할 수 없어요. 링크를 붙여 넣어 주세요.
+together_start	%@ 친구와 함께 키우기
+together_send	초대 보내기
+together_text	Kibi에서 %@ 같이 돌봐 줘!
+together_setup	펫의 iCloud 공간이 준비되면 공유할 수 있어요.
+save	저장
+you_appear_as	친구에게 보이는 이름
+edit_name	이름 바꾸기
+syncing	동기화 중…
+stop_sharing	공유 중지
+leave_shared	그만 돌보기
+join_title	%@ 함께 돌볼까요?
+cancel	취소
+share_failed	iCloud에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.
+share_setup	아직 iCloud에서 공유 펫을 쓸 수 없어요. 나중에 다시 시도해 주세요.
+cloud_title	iCloud 속 내 펫
+cloud_body	iCloud에는 이미 다른 기기의 %@ 있고, 이 기기에는 %@ 있어요. Kibi는 모든 기기에서 펫 하나를 키워요. 어느 쪽으로 할까요?
+cloud_use	%@ 사용
+cloud_keep	%@ 유지
+cloud_pet	%2$@ %1$@
+cloud_egg	%@ 알
+share_full	iCloud 저장 공간이 가득 찼어요.
+share_off	공유 펫이 아직 켜져 있지 않아요.
+share_icloud	펫을 공유하려면 설정에서 iCloud에 로그인해 주세요.
+share_offline	오프라인이에요. 다시 연결되면 모두 업데이트돼요.
+share_ended	%@의 주인이 공유를 멈췄어요.
+j.joined	친구와 함께 %@ 돌보기 시작
+rest	휴식
+energy_boxes	에너지
+e_energy	에너지
+streak_toast	%d일 연속! +%d 코인, +1 에너지
+charged	충전 완료! +1 에너지
+steps_paid	걸음으로 +%d 코인!
+entry_cost	참가비
+entry_win	상금
+play_now	플레이!
+win_short	%d 획득
+use_one	하나 사용 (×%d)
+no_energy	에너지가 없어요! 게임마다 상자 하나를 써요. 비타민이나 전해질 음료를 주면 더 놀 수 있고, 하루에 하나씩 다시 생겨요.
+no_coins	이 게임을 할 코인이 부족해요.
+arcade_line	게임은 하루에 한 번씩, 상금의 절반 코인과 에너지 상자 하나로 할 수 있어요. 이기면 상금을 전부 받아요.
+walk_capped	오늘 걸음 코인은 다 받았어요!
+earn_energy	에너지: 게임마다 상자 하나를 써요. 비타민과 전해질 음료로 채워요.
+earn_charge	휴대폰을 충전하면 펫도 충전돼요: 하루 +1 에너지
+powers	파워
+power_on	사용 중
+shop_line_power	필요 하나를 영원히 절반으로 줄여 주는 부적이에요. 모든 펫에게 적용돼요. 클로버는 다음 알에 써요.
+power.clover	다음 알: 유니콘 확률 20배
+power.p_shield	아픈 횟수가 절반으로
+power.p_belly	배고파지는 속도가 절반으로
+power.p_soap	응가가 절반으로, 더 오래 깨끗하게
+power.p_sun	행복이 줄어드는 속도가 절반으로
+item.p_shield	건강 부적
+item.p_belly	든든한 배
+item.p_soap	청결 부적
+item.p_sun	햇살 부적
+item.p_mend	회복 물약
+power.p_mend	돌봄 실수 하나를 지워요: 더 오래 살아요 (바로 사용)
+mend_none	지울 돌봄 실수가 없어요.
+mend_yum	좀 나아졌어요
+mend_toast	돌봄 실수 하나를 지웠어요. %d개 남았어요.
+item.p_youth	젊음의 샘
+power.p_youth	다시 어린이가 되어 새 삶을 살아요 (펫마다 한 번)
+youth_title	젊음의 샘
+youth_body	펫이 다시 어린이가 되어 새로운 삶을 시작해요. 이름과 가진 것은 그대로예요. 펫마다 한 번만 마실 수 있어요.
+youth_yes	마시기 · %d 코인
+youth_no	청소년, 어른, 노년 펫만 한 번 마실 수 있어요.
+j.youth	젊음의 샘물을 마셨어요
+plus_line	모든 게임을 마음껏 하고 펫을 4마리까지 키워요.
+plus_p4	펫 최대 4마리: 알을 더 부화하고 친구 펫도 각각 탭으로 함께 돌봐요
+plus_on	멤버가 되어 주셔서 고마워요! 펫 4마리까지, 마음껏 놀아요.
+plus_p1	아케이드 게임을 하루에 몇 번이든 (무료: 게임당 하루 한 번)
+plus_p2	게임에는 여전히 코인과 에너지 상자가 들어요
+plus_p3	더 많은 게임, 모자, 펫을 만드는 데 힘이 돼요
+plus_buy	구독 · 월 %@
+plus_renew	매월 갱신 · 언제든 취소 가능
+plus_small	Kibi Plus는 월 %@이며 Apple 계정으로 청구돼요. 달이 끝나기 최소 24시간 전에 취소하지 않으면 자동으로 갱신돼요. 설정 › 내 이름 › 구독에서 관리하거나 취소할 수 있어요.
+plus_restore	복원
+terms	이용 약관
+privacy	개인정보 처리방침
+plus_manage	구독 관리
+plus_none	이 Apple 계정에서 Kibi Plus 구독을 찾지 못했어요.
+played_today	오늘 플레이함
+once_a_day	게임은 하루에 한 번씩 할 수 있어요. 내일 다시 오거나 Kibi Plus로 마음껏 즐기세요.
+your_data	내 데이터
+share_stats	익명 통계 보내기
+erase_button	내 데이터 모두 지우기
+erase_title	데이터를 모두 지울까요?
+erase_body	이 기기에서 펫, 앨범, 코인, 아이템, 설정이 지워지고, 여기서 보낸 통계는 서버에서 지워지며, 함께 돌보던 펫은 공유가 끝나요. 되돌릴 수 없어요. 구매 내역은 Apple 계정에 남아요. Kibi Plus는 설정 › 내 이름 › 구독에서 취소하세요.
+erase_yes	모두 지우기
+erase_done	모두 지웠어요
+erase_offline	여기서는 지웠어요. 서버에 연결할 수 없었지만, 서버의 통계는 더 이상 이 기기와 연결되지 않아요.
+g.flap	파닥파닥
+g.flap_line	탭해서 울타리 사이로 날아요. 10개면 승리.
+g.flap.s1	아무 데나 탭하면 위로 날아요. 손을 떼면 내려가요.
+g.flap.s2	틈 사이로 지나가요. 울타리나 땅에 닿으면 끝이에요.
+g.flap.s3	틈에 코인이 떠 있기도 해요. 점점 빨라지고 틈은 좁아져요.
+g.flap.goal	10개를 지나면 승리, 계속해서 최고 기록에 도전해요.
+item.drink	전해질 음료
+item.clover	행운의 클로버
+item.drum	북
+item.balloon	풍선
+item.hat_santa	산타 모자
+item.hat_pirate	해적 모자
+item.hat_cowboy	카우보이 모자
+item.hat_halo	천사 링
+item.hat_propeller	프로펠러
+item.hat_tophat	실크햇
+item.hat_viking	바이킹
+item.hat_bunny	토끼 귀
+item.hat_sunhat	밀짚모자
+item.hat_wizard	마법사 모자
+item.hat_sprout	새싹
+item.hat_mushroom	버섯
+item.hat_beret	베레모
+how_to_play	게임 방법
+lets_play	놀자!
+g.reward	플레이에 %d 코인과 에너지 1이 들어요. 이기면 %d 코인을 받고 펫이 행복해져요.
+memory_shuffle_hint	2번 틀리면 펫이 카드 두 장을 바꿔요
+memory_shuffled	바뀌었어요! 잘 봐요…
+g.guess.s1	펫이 왼쪽이나 오른쪽으로 뛸 거예요.
+g.guess.s2	펫이 뛸 것 같은 쪽을 탭해요.
+g.guess.s3	다섯 판이에요. 맞힐 때마다 하트가 켜져요.
+g.guess.goal	5번 중 3번 맞히면 승리.
+g.catcher.s1	하늘에서 별과 하트가 떨어져요. 펫으로 받아요.
+g.catcher.s2	화면 아무 데나 밀거나 화살표를 탭해서 움직여요.
+g.catcher.s3	해골은 3점 감점이고 많이 나와요. 코인은 2점. 시간이 줄수록 빨라져요.
+g.catcher.goal	20초 안에 12개를 받아요.
+g.maze.s1	깜깜해요. 펫의 손전등은 앞만 비추고, 빛은 벽에서 멈춰요.
+g.maze.s2	밀거나 화살표를 써요. 펫은 벽이나 갈림길까지 달려가요.
+g.maze.s3	벽 쪽으로 밀면 그 방향을 비춰요. 지나간 칸은 희미하게 보여요.
+g.maze.goal	시간이 끝나기 전에 별을 찾아요. 매판 새로운 미로예요.
+g.bounce.s1	펫이 공이에요! 밀어서 패들을 움직이고, 손을 떼면 발사해요.
+g.bounce.s2	패들 어디에 맞느냐에 따라 각도가 바뀌어요. 끝에 맞으면 옆으로 튀어요.
+g.bounce.s3	은색 벽돌은 두 번 맞혀야 해요. 코인 벽돌은 이기든 지든 진짜 코인 2개를 줘요.
+g.bounce.goal	벽돌을 모두 깨요. 목숨은 2개뿐이에요.
+g.match.s1	간식을 옆으로 밀어서 바꾸거나, 하나를 탭하고 다른 하나를 탭해요.
+g.match.s2	3개 이상 줄을 맞추면 사라지고 나머지가 내려와요.
+g.match.s3	줄이 또 다른 줄을 만들면 연쇄: x2, x3 그 이상.
+g.match.goal	20번 안에 600점.
+g.memory.s1	카드 두 장을 뒤집어요. 짝이 맞으면 그대로 있어요.
+g.memory.s2	닮은 카드 조심: 사과와 딸기, 쿠키와 도넛, 초밥과 생선…
+g.memory.s3	두 번 틀릴 때마다 펫이 뒤집힌 카드 두 장을 바꿔요. 어떤 카드가 움직이는지 잘 봐요!
+g.memory.goal	2분 안에 12쌍을 모두 찾아요.
+g.hop.s1	펫이 혼자 달려요.
+g.hop.s2	탭해서 응가와 바위를 뛰어넘어요. 꾹 누르면 더 멀리 날아요.
+g.hop.s3	나중엔 두 개씩 와요. 그땐 꾹 눌러요. 점점 빨라지고, 공중의 코인도 점수예요.
+g.hop.goal	15개를 넘으면 승리, 계속해서 최고 기록에 도전해요.
+arcade	아케이드
+tap_start	탭해서 시작
+clear	클리어!
+game_over	게임 오버
+new_best	최고 기록!
+close	닫기
+g.guess	왼쪽 오른쪽
+g.guess_line	펫이 어느 쪽으로 뛸지 맞혀요. 5번 중 3번이면 승리.
+g.catcher	받기
+g.catcher_line	별과 하트는 받고 해골은 피해요. 20초 안에 12개.
+g.maze	미로
+g.maze_line	어둠 속에서 펫을 별까지 안내해요.
+g.bounce	통통
+g.bounce_line	펫이 공이에요. 벽돌을 깨고 코인을 모아요.
+g.match	간식 맞추기
+g.match_line	간식 3개를 맞춰요. 20번 안에 600점.
+g.memory	기억력
+g.memory_line	12쌍, 닮은 카드, 그리고 카드를 바꾸는 펫.
+g.hop	점프
+g.hop_line	탭해서 응가와 바위를 넘어요. 꾹 누르면 활공.
+guess	왼쪽? 오른쪽?
+left	왼쪽
+right	오른쪽
+win	승리! +%d 코인
+again	다시
+done	완료
+too_tired	너무 지쳐서 못 놀아요
+walk_title	함께 산책
+walk_today_label	오늘 걸음 (Apple 건강 기준)
+walk_how	걸음으로 받는 것
+walk_r1_t	코인
+walk_r1_b	5,000걸음마다 10코인, 하루 최대 40코인.
+walk_r1_s	오늘 %d 획득
+walk_r2_t	행복하고 건강한 펫
+walk_r2_b	2,000걸음마다 함께 산책: 행복 +15, 몸무게 1g 감소.
+walk_r2_s	오늘 산책 %d번
+walk_r3_t	긴 산책
+walk_r3_b	하루 10,000걸음: 건강 +25, 에너지 +20 (하루 한 번).
+walk_done	오늘은 완료!
+walk_left	%d걸음 남았어요
+walk_r4_t	함께하는 시간
+walk_r4_b	산책은 함께 보내는 시간이라 펫이 외롭지 않아요.
+walk_note	걸음은 자정에 초기화돼요. 보상은 Kibi를 열 때 받아요.
+walk_allow	걸음 수 세기
+walk_none	걸음 수 세기가 꺼져 있어요. 설정 앱에서 Kibi의 동작 및 피트니스를 켜 주세요.
+walk_next	%d걸음에 10코인 더
+shop_title	상점
+owned	보유: %d
+wear	착용
+take_off	벗기
+not_enough	코인이 부족해요
+toy_box	장난감 상자
+toy_box_tap	장난감을 탭해서 놀아요
+toy_box_fun	재밌다!
+toy_box_none	아직 장난감이 없어요
+toy_box_shop	상점의 장난감
+shop_line_toy	장난감은 영원히 내 것이에요. 놀이 맨 위 장난감 상자에 있어요.
+food	음식
+toys	장난감
+hats	모자
+get_coins	코인 받기
+have_it	보유
+e_food	배부름
+e_fun	행복
+e_health	건강
+shop_line_food	상점의 특별한 음식이에요. 밥 버튼의 식사와 간식은 언제나 무료예요.
+shop_line_hat	모자는 영원히 내 것이에요. 가진 모자를 탭해서 씌워요.
+coins_line	게임으로 코인을 벌거나 App Store에서 한 주머니 사세요. 모든 팩은 한 번만 결제하는 상품이고 구독이 아니에요.
+pack_small	코인 주머니
+pack_medium	코인 상자
+pack_large	코인 산
+pack_line	%d 코인
+earn_title	코인 버는 법
+earn_games	게임 승리: 10–30코인 (플레이엔 절반과 에너지 1)
+earn_walk	산책: 5,000걸음마다 10코인 (하루 40)
+earn_grow	펫이 자라면: 25코인
+earn_friends	친구가 놀러 오면: 하루 5코인
+earn_daily	매일 Kibi 열기: 5코인, 일주일 연속이면 최대 15코인, 에너지 1 회복
+store_down	지금 App Store가 응답하지 않아요. 잠시 후 다시 시도해 주세요.
+store_pending	구매가 승인을 기다리고 있어요.
+album	앨범
+album_empty	별나라로 떠난 펫들이 여기에 기억돼요.
+collection	도감
+secret	비밀
+friends	친구
+friends_line	놀이 약속: 친구에게 내 펫 카드를 보여 주세요 (또는 보내세요). 친구가 스캔하면 두 휴대폰에서 펫들이 만나 둘 다 행복해져요.
+invite	친구 초대
+invite_text	🐾 %2$@ %1$@ 너랑 놀고 싶대! Kibi에서 열어 봐: %3$@
+invite_title	%@와 놀이 약속
+enter_code	친구 카드 붙여 넣기
+visit	놀이 약속!
+visited_line	%2$@ %1$@ 함께 놀았어요
+visit_bonus	두 휴대폰 모두에서 두 펫이 행복해졌어요. +5코인 (친구당 하루 한 번).
+own_code	내 펫의 카드예요!
+j.visited	%@와 놀았어요
+j.calmed	떼를 쓰다 진정했어요
+visit_line	%@ %@와 놀러 왔어요
+met	만난 친구
+bad_code	카드를 읽을 수 없어요
+settings	설정
+language	언어
+lang.system	자동
+sounds	소리
+haptics	진동
+notifications	필요할 때 부르기
+tutorial_again	게임 방법
+tour_hi_t	내 Kibi예요
+tour_hi_b	휴대폰 속에서 실시간으로 사는 작은 픽셀 펫이에요. 앱을 닫아도 배고프고, 졸리고, 떼를 써요. 짧게 둘러볼까요?
+tour_pet_t	내 펫
+tour_pet_b_egg	이 알은 몇 분 뒤에 부화해요. 펫을 탭하면 쓰다듬어요. 펫이 필요한 게 있으면 말풍선으로 알려 줘요. 15분 안에 돌봐 주지 않으면 돌봄 실수가 돼요.
+tour_pet_b	펫을 탭하면 쓰다듬어요. 펫이 필요한 게 있으면 말풍선으로 알려 줘요. 15분 안에 돌봐 주지 않으면 돌봄 실수가 돼요.
+tour_care_t	돌보기
+tour_care_b	밥을 주고, 응가를 치우고, 체온계가 보이면 약을 주고, 밤에는 불을 꺼서 푹 자게 해요. 산책은 걸음을 세서 코인을 줘요.
+tour_teach_t	가르치기
+tour_teach_b	떼를 달래거나 작은 수업을 해요. 하루 3번까지. 예절이 좋으면 별 어른이 되고 더 오래 살아요. 떼쓸 때 간식은 안 돼요!
+tour_play_t	놀이
+tour_play_b	펫이 주인공인 미니게임 8개. 코인을 모아 상점에서 음식, 모자, 파워, 회복 물약을 사요.
+tour_friends_t	친구
+tour_friends_b	함께 키우기: 친구 최대 5명과 이 펫을 공유해 함께 돌봐요. 놀이 약속: 친구 코드를 스캔하면 두 펫 모두 행복해져요.
+tour_pets_t	내 펫들
+tour_pets_b	Kibi Plus로 펫을 4마리까지 키울 수 있어요. 알을 더 부화하거나 친구 펫을 함께 돌봐요. 여기 나란히 있어요. 펫 위를 밀어서 바꿔요.
+tour_bars_t	펫의 상태
+tour_bars_b	배부름, 행복, 휴식, 청결, 건강, 예절. 사랑받는 Kibi는 최대 24일을 살아요. 돌봄 실수 하나마다 하루 넘게 줄고, 굶주린 펫은 몇 시간 만에 죽을 수도 있어요.
+tour_top_t	코인과 더 많은 것
+tour_top_b	코인과 게임 에너지, 펫마다의 일기가 담긴 앨범, 그리고 설정 (필요하면 둘러보기 다시 보기).
+tour_ready_t	준비됐나요?
+tour_ready_b	친구가 누가 돕는지 알 수 있게 이름을 정하고, 펫이 필요할 때 부를 수 있게 해 주세요.
+tour_go	시작
+ob_bell	불러 줘
+ob_bell_on	펫이 부를 수 있어요
+ob_bell_off	부르지 않음 (설정에서 변경)
+tut1_t	Kibi에 오신 걸 환영해요
+tut1_b	알이 기다리고 있어요. 탭해서 따뜻하게 품고 누가 태어나는지 봐요. 고양이, 토끼, 강아지, 곰, 병아리, 여우, 펭귄… 그리고 비밀의 펫도 있대요.
+tut2_t	밥 주기
+tut2_b	아래 막대가 펫의 상태예요. 배부름이 낮으면 식사를 줘요. 간식은 기분이 좋아지지만 살이 쪄요. 상점 음식은 효과가 더 커요.
+tut3_t	청소와 치료
+tut3_b	더러워지고 아프기 전에 응가를 치워요. 아프면 (체온계가 보여요) 나을 때까지 약을 줘요. 펫을 탭하면 쓰다듬어요.
+tut4_t	낮과 밤
+tut4_b	밤에는 잠을 자요. 불을 끄면 푹 쉴 수 있어요. 휴식 막대로 졸린지 알 수 있어요. 밤에 배가 고프면? 일어나서 먹고 다시 자요.
+tut5_t	펫이 부를 때
+tut5_b	펫이 필요한 게 있으면 삐삐 울리고 무엇이 필요한지 보여 줘요. 15분 안에 돌봐 주지 않으면 돌봄 실수가 돼요. 이유 없이 떼를 쓰면 가르치기로 달래요. 예절이 올라가요. 간식은 버릇이 나빠져요!
+tut6_t	성장
+tut6_b	아기, 어린이, 청소년, 어른, 노년. 실수가 적고 예절이 50 이상이면 금빛 별 어른이 되고, 돌봄이 부족하면 꼬질꼬질해져요. 키운 펫은 모두 일기에 남아요.
+tut7_t	함께 산책
+tut7_b	휴대폰을 가지고 다녀요. 5,000걸음마다 10코인, 2,000걸음마다 펫이 더 행복하고 날씬해지고, 하루 10,000걸음이면 큰 건강 보너스.
+tut8_t	아케이드
+tut8_b	놀이에서 펫이 나오는 게임 8개를 하루 한 번씩 해요 (Kibi Plus는 무제한). 게임에는 상금의 절반과 에너지 상자 하나가 들어요. 비타민과 전해질 음료로 에너지를 채우고, 하루에 상자 하나가 다시 생겨요.
+tut9_t	상점
+tut9_b	코인으로 음식, 장난감, 모자, 파워를 사요. 파워는 필요 하나를 영원히 절반으로 줄여 주는 부적이에요. 모자는 펫에게 보여요. 공짜는 없으니 아껴 써요!
+tut10_t	친구
+tut10_b	친구의 QR 코드를 스캔해 놀이 약속을 하면 두 휴대폰에서 두 펫 모두 행복해져요. 또는 친구 최대 5명과 펫을 공유해 함께 돌봐요.
+start	시작
+next	다음
+skip	건너뛰기
+teach_calm	진정했어요!
+teach_calm_toast	진정 · 예절 +%d
+teach_sit	앉아!
+teach_wait	기다려…
+teach_please	“주세요” 해 봐!
+teach_share	사이좋게 나눠!
+teach_learn_toast	수업 한 번 · 예절 +%d (오늘 %d번 더)
+teach_enough	오늘은 여기까지
+teach_enough_toast	오늘 수업 세 번 — 충분해요. 떼를 쓸 때 다시 가르쳐 줘요.
+spoiled_toast	버릇이 나빠졌어요! 간식으로 떼는 멈췄지만 예절 −%d
+teach_title	가르치기
+teach_body	가르치기는 펫이 바르게 행동하도록 도와줘요. 절대 슬프게 하지 않아요.\n\n떼를 쓸 때 (낙서 말풍선, 버튼이 보라색으로) 가르치기로 달래요: 예절 +%d.\n\n얌전할 때는 작은 수업을 해요 (앉아, 기다려, “주세요”): 예절 +%d, 하루 %d번.\n\n떼쓸 때 간식은 안 돼요 — 버릇이 나빠져요, −%d.\n\n지금 예절: %d/100. 버튼을 길게 누르면 다시 볼 수 있어요.
+teach_now	지금 가르치기
+got_it	알겠어요
+on_screen	화면에 표시 중
+pane_back	탭해서 펫에게 돌아가기
+join_tab	%@ 새 펫으로 추가
+join_replace	%@ 대신하기
+join_body2	%1$@ 내 휴대폰과 친구 휴대폰에서 함께 살아요. %2$@ 옆에 추가하거나 (위에서 바꿔요), %2$@ 대신할 수 있어요 (%2$@ 작별해요).
+join_body_full	이미 펫 4마리를 돌보고 있어요 (최대). %1$@ %2$@ 대신할 수만 있어요 (%2$@ 작별해요).
+join_body_plus	%1$@ %2$@ 대신 내 휴대폰과 친구 휴대폰에서 살아요 (%2$@ 작별해요). Kibi Plus가 있으면 %2$@ 옆에 따로 탭을 둘 수 있어요. 내 펫들 (위의 +)을 확인하세요.
+together_line2	%@ 친구 최대 %d명과 공유해요. 모두 같은 펫을 보고, 누가 무엇을 해도 모든 휴대폰에 나타나요. 가입 없이 iCloud로.
+together_join_line	친구 코드가 있나요? 스캔해서 친구 펫을 함께 돌봐요. 내 펫을 대신하거나 따로 탭을 둘 수 있어요 (최대 %d마리).
+together_join_plus	친구 코드가 있나요? 스캔해서 친구 펫을 함께 돌봐요. %1$@ 대신하거나, Kibi Plus로 따로 탭을 둬요 (최대 %2$d마리).
+join_friend_title	친구 펫 함께 돌보기
+sync_now	최신 상태
+your_pets	내 펫들
+share_state_mine	%@와 공유 중
+share_state_waiting	공유 중 · 아직 아무도 없어요
+share_state_friend	%@의 펫 · 함께 돌보는 중
+share_state_none	지금은 나만의 펫
+together_code2	친구가 이걸 스캔하면 같은 펫을 돌볼 수 있어요
+together_full	친구 %d명과 공유 중 — 최대예요. 다른 친구를 초대하려면 한 명을 빼 주세요.
+your_name	내 이름 (친구에게 보여요)
+your_name_hint	예: 민지
+looking_after	돌보는 사람
+friends_count	친구 %d / %d
+you	나
+role_owner	주인
+last_here	%@ 접속
+ago_now	방금
+ago_min	%d분 전
+ago_h	%d시간 전
+ago_d	%d일 전
+remove	빼기
+remove_q	%@ 뺄까요?
+remove_body	%1$@ 더 이상 %2$@ 돌보지 않고, 예전 코드로 다시 들어올 수 없어요.
+stop_sharing_q	%@ 공유를 멈출까요?
+stop_sharing_body	펫은 내가 계속 키워요. 공유했던 친구들은 펫을 잃어요.
+leave_q	%@ 그만 돌볼까요?
+leave_body	%@ 주인에게 돌아가고 탭이 닫혀요.
+friend_anon	친구
+owner_anon	주인
+share_yours	내 펫의 코드예요.
+share_already	이미 이 펫을 돌보고 있어요.
+share_blocked	%@의 주인이 나를 뺐기 때문에 다시 들어갈 수 없어요.
+share_full5	%@ 이미 친구 %d명과 공유 중이에요. 주인에게 자리를 만들어 달라고 해 보세요.
+share_removed	%@의 주인이 나와의 공유를 멈췄어요.
+away_title	내가 없는 동안
+away_line	친구들이 %@ 돌봐 줬어요:
+away_ok	고마워, 친구들!
+away_toast	%@ %@ 돌봐 줬어요
+deed_toast	%1$@ %3$@에게 %2$@
+did.fed	식사
+did.snack	간식
+did.cleaned	청소
+did.medicine	약
+did.calmed	떼 달래기
+did.taught	수업
+did.played	놀이
+did.light	불 끄기
+deed.fed	밥을 줬어요
+deed.snack	간식을 줬어요
+deed.cleaned	청소를 해 줬어요
+deed.medicine	약을 줬어요
+deed.calmed	달래 줬어요
+deed.taught	가르쳐 줬어요
+deed.played	놀아 줬어요
+deed.light	불을 꺼 줬어요
+sync_note	변경 사항은 몇 초 안에 친구 휴대폰에 나타나요.
+shared_with	%@와 함께
+shared_badge	공유 중
+shared_waiting	공유 중 · 친구를 초대해요
+new_pet	새 펫 시작하기
+new_pet_toast	새 알이 따로 탭에 생겼어요. 밀어서 돌아가요.
+pets_full	펫이 %d마리, 최대예요. 자리를 만들려면 한 마리와 작별해 주세요.
+pets_title	내 펫들
+pets_add	펫
+pets_line	내 펫과 친구 펫을 합쳐 최대 4마리. 탭해서 보거나 홈 화면에서 밀어요.
+pets_free	빈자리
+pets_locked	Kibi Plus
+pets_plus	Kibi Plus로 펫을 더 키워요.
+pets_plus_title	Kibi Plus로 펫을 더 키워요
+pets_plus_line	멤버는 펫 %d마리를 한 번에 돌봐요. 내 펫을 포기하지 않고 알을 더 부화하고 친구 펫도 함께 돌봐요.
+pets_add_q	펫 추가
+hatch_egg	새 알 부화하기
+join_friend_pet	친구 펫 함께 돌보기
+join_friend_line	친구의 함께 키우기 페이지 코드를 스캔하면 둘이 같은 펫을 돌봐요.
+pet_yours	나만의 펫
+pet_shared	내가 공유함
+pet_friends	친구의 펫
+let_go	작별하기
+let_go_q	%@와 작별할까요?
+let_go_body	%@ 다정한 가족에게 가고 자리가 비어요. 일기에는 남아요.
+released	%@ 새 집으로 갔어요.
+cause.away	새 집으로 떠남
+mistakes_stat	실수
+set_general	일반
+set_test	테스트
+tour_again	둘러보기 다시 보기
+gc_rankings	순위표
+avatar_title	내 아바타
+avatar_make	아바타 만들기
+avatar_edit	아바타 바꾸기
+avatar_shuffle	랜덤
+avatar_face	얼굴
+avatar_skin	피부
+avatar_eyes	눈
+avatar_mouth	입
+avatar_hair	머리
+avatar_hairColor	머리 색
+avatar_hat	모자
+avatar_shirt	옷
+avatar_back	배경
+avatar_plus_note	자물쇠가 있는 아이템은 Kibi Plus로 쓸 수 있어요. 마음껏 입어 보세요.
+alb_journey	일기
+alb_story	이야기
+alb_helpers	도우미
+alb_pets	펫
+alb_collection	도감
+journey_empty	알이 부화하면 이야기가 시작돼요.
+helpers_title	%@ 돌봐 준 사람
+helpers_none	친구와 %@ 공유하면 (친구 › 함께 키우기) 누가 무엇을 했는지 여기서 볼 수 있어요.
+helpers_soon	친구들과 %@ 돌볼수록 여기에 모두 쌓여요.
+helpers_times	%d번
+album_pets	키운 펫들
+sage	현자
+sage_title	%@ 현자가 되었어요!
+sage_body	평생 돌봄 실수가 한 번도 없었어요. 거의 아무도 못 하는 일이에요. %1$@ %2$d일 더 함께해요.
+sage_share	%@ Kibi에서 현자가 되었어요!
+sage_share_button	배지 공유
+sage_ok	멋져요
+sage_badge_line	현자 · 돌봄 실수 없는 %@
+j.sage	현자가 되었어요
+to_stars	별나라로 보내기
+to_stars_named	%@ 별나라로 보내기
+to_stars_body_shared	%@ 친구들과의 공유가 끝나고 별나라로 떠나며, 새 알이 그 자리를 채워요. 앨범에는 남아요.
+to_stars_body_friend	%@ 친구의 펫이에요. 내가 그만 돌보고 펫은 친구 곁에 남아요.
+to_stars_hint	작별하고 새 알로 시작하기
+to_stars_q	%@ 별나라로 보낼까요?
+to_stars_body	%@ 별나라로 떠나요. 하나뿐인 펫이에요. 대신 새 알을 부화할까요? 앨범에는 남아요.
+to_stars_toast	별나라로 떠났어요. 새 알이 왔어요!
+to_stars_toast_more	별나라로 떠났어요. 앨범에는 남아요.
+to_stars_egg	보내고 알 부화하기
+to_stars_body_more	%@ 별나라로 떠나요. 앨범에는 남고, 다른 펫들은 계속 함께해요.
+to_stars_body_shared_more	%@ 친구들과의 공유가 끝나고 별나라로 떠나요. 앨범에는 남아요.
+to_stars_hint_more	작별해요. 앨범에는 남아요
+cause.stars	별나라로 보내짐
+joining	%@에 연결 중…
+joined_toast	%@ 왔어요! 밀어서 펫을 바꿔요.
+joined_toast_one	%@ 왔어요! 이제 함께 돌봐요.
+n.hungry	%@ 배고파요!
+woke_hungry	%@ 배고파서 깼어요! 밥을 주면 다시 잘 거예요
+n.dirty	%@ 어질렀어요
+n.sick	%@ 몸이 안 좋아요
+n.bored	%@ 놀고 싶어요
+n.sleep	%@ 졸려요 — 불 끌까요?
+n.hatch	알이 부화하고 있어요!
+n.body	탭해서 돌봐 주세요
+item.apple	사과
+item.fish	생선
+item.parfait	파르페
+item.vitamin	비타민
+item.ball	공
+item.musicbox	오르골
+item.hat_bow	리본
+item.hat_flower	꽃
+item.hat_cap	캡 모자
+item.hat_party	파티 모자
+item.hat_crown	왕관
+item.milk	우유
+item.cookie	쿠키
+item.strawberry	딸기
+item.candy	사탕
+item.donut	도넛
+item.fries	감자튀김
+item.taiyaki	붕어빵
+item.icecream	아이스크림
+item.cupcake	컵케이크
+item.sushi	초밥
+item.burger	버거
+item.pizza	피자
+item.ramen	라멘
+item.yarn	털실
+item.kite	연
+item.robot	로봇
+item.plush	인형
+item.hat_beanie	비니
+item.hat_witch	마녀 모자
+item.hat_chef	요리사 모자
+item.hat_tiara	티아라
+your_pet	내 펫
+open_kibi	Kibi 열기

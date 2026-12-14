@@ -33,7 +33,7 @@ enum Notify {
             }
             if !p.alive { break }
         }
-        let name = pet.name.isEmpty ? (Prefs.shared.isJapanese ? "ペット" : "Your pet") : pet.name
+        let name = pet.name.isEmpty ? L.t("your_pet") : pet.name
         func at(_ sim: Date) -> TimeInterval { max(5, sim.timeIntervalSince(simNow) / max(1, speed)) }
         if let hatch { add("hatch", L.t("n.hatch"), at(hatch)) }
         let lines: [(Need, String)] = [(.hungry, "n.hungry"), (.dirty, "n.dirty"), (.bored, "n.bored"), (.sleepyLight, "n.sleep")]

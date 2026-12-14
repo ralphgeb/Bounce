@@ -19,6 +19,7 @@ enum WidgetLink {
         let busy = { (key: String) in waiting.contains(key) || (waiting.contains("") && key == pet.widgetKey) }
         var s = WidgetSnapshot(pet: pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
                          coins: coins, boxes: boxes)
+        s.lang = Prefs.shared.code
         // Keep the widget's own little reaction showing if it's very recent.
         if let old = Shared.loadSnapshot() {
             s.spot = old.spot
@@ -36,6 +37,7 @@ enum WidgetLink {
             for o in others where !busy(o.pet.widgetKey) {
                 var t = WidgetSnapshot(pet: o.pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
                                        coins: coins, boxes: boxes)
+                t.lang = Prefs.shared.code
                 if let old = Shared.loadSnapshot(pet: o.pet.widgetKey), old.pet.widgetKey == o.pet.widgetKey {
                     t.spot = old.spot
                 }

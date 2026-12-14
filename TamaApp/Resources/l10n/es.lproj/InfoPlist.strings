@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Kibi usa la cámara para escanear el código de la mascota de un amigo.";
+"NSHealthShareUsageDescription" = "Kibi lee los pasos de hoy en Salud (incluido tu Apple Watch) para que tus paseos alimenten, animen y pongan en forma a tu mascota. No lee nada más y tus pasos se quedan en tu iPhone.";
+"NSHealthUpdateUsageDescription" = "Kibi nunca escribe nada en Salud. Solo lee los pasos de hoy.";
+"NSMotionUsageDescription" = "Kibi lee tus pasos para que tus paseos alimenten, animen y pongan en forma a tu mascota. Tus pasos se quedan en tu iPhone.";
+"NSFaceIDUsageDescription" = "La compra de prueba de Kibi en TestFlight confirma que eres tú. No se cobra nada.";

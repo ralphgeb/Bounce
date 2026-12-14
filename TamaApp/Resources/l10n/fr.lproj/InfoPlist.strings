@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Kibi utilise l'appareil photo pour scanner le code de l'animal d'un ami.";
+"NSHealthShareUsageDescription" = "Kibi lit le nombre de pas du jour dans Santé (y compris ton Apple Watch) pour que tes balades nourrissent, réjouissent et affinent ton animal. Rien d'autre n'est lu, et tes pas restent sur ton iPhone.";
+"NSHealthUpdateUsageDescription" = "Kibi n'écrit jamais rien dans Santé. Il lit seulement le nombre de pas du jour.";
+"NSMotionUsageDescription" = "Kibi lit ton nombre de pas pour que tes balades nourrissent, réjouissent et affinent ton animal. Tes pas restent sur ton iPhone.";
+"NSFaceIDUsageDescription" = "L'achat test de Kibi dans TestFlight vérifie que c'est bien toi. Rien n'est facturé.";

@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "يستخدم Kibi الكاميرا لمسح رمز حيوان صديقك.";
+"NSHealthShareUsageDescription" = "يقرأ Kibi عدد خطوات اليوم من تطبيق الصحة (بما في ذلك Apple Watch) لكي تُطعم نزهاتك حيوانك وتُسعده وتحافظ على رشاقته. لا يُقرأ أي شيء آخر، وتبقى خطواتك على iPhone.";
+"NSHealthUpdateUsageDescription" = "لا يكتب Kibi أي شيء في تطبيق الصحة. يقرأ خطوات اليوم فقط.";
+"NSMotionUsageDescription" = "يقرأ Kibi عدد خطواتك لكي تُطعم نزهاتك حيوانك وتُسعده وتحافظ على رشاقته. تبقى خطواتك على iPhone.";
+"NSFaceIDUsageDescription" = "يتأكد شراء Kibi التجريبي في TestFlight من أنك أنت. لا يُخصم أي مبلغ.";

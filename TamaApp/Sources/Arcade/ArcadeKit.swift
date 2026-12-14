@@ -316,6 +316,7 @@ struct ArcadeScreen: View {
         // Full screen it gets a phone-shaped column; in the right-hand pane it fills the pane,
         // so the board always fits inside it.
         .modifier(FullScreenColumn(on: !inPane))
+        .environment(\.layoutDirection, .leftToRight)
         .onAppear {
             Sound.shared.music(kind.song)
             if !HowToCard.seen(kind) { howTo = true }

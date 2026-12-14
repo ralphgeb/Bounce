@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Kibi nutzt die Kamera, um den Tier-Code eines Freundes zu scannen.";
+"NSHealthShareUsageDescription" = "Kibi liest die heutigen Schritte aus Health (auch von deiner Apple Watch), damit deine Spaziergänge dein Tier füttern, aufmuntern und schlank halten. Sonst wird nichts gelesen, und deine Schritte bleiben auf deinem iPhone.";
+"NSHealthUpdateUsageDescription" = "Kibi schreibt nie etwas in Health. Es liest nur die heutigen Schritte.";
+"NSMotionUsageDescription" = "Kibi liest deine Schritte, damit deine Spaziergänge dein Tier füttern, aufmuntern und schlank halten. Deine Schritte bleiben auf deinem iPhone.";
+"NSFaceIDUsageDescription" = "Der Testkauf von Kibi in TestFlight prüft, dass du es bist. Es wird nichts berechnet.";

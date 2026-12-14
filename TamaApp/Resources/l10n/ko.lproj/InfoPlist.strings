@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Kibi는 친구 펫 코드를 스캔하기 위해 카메라를 사용해요.";
+"NSHealthShareUsageDescription" = "Kibi는 건강 앱에서 오늘 걸음 수(Apple Watch 포함)를 읽어 산책으로 펫에게 밥을 주고, 기분을 좋게 하고, 날씬하게 만들어요. 다른 데이터는 읽지 않으며 걸음 수는 iPhone에만 남아요.";
+"NSHealthUpdateUsageDescription" = "Kibi는 건강 앱에 아무것도 기록하지 않아요. 오늘 걸음 수만 읽어요.";
+"NSMotionUsageDescription" = "Kibi는 산책으로 펫을 돌볼 수 있도록 걸음 수를 읽어요. 걸음 수는 iPhone에만 남아요.";
+"NSFaceIDUsageDescription" = "TestFlight의 테스트 결제에서 본인인지 확인해요. 요금은 청구되지 않아요.";

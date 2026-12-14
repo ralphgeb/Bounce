@@ -105,6 +105,9 @@ struct PetEntry: TimelineEntry {
     let pet: Pet?
     let simNow: Date
     let japanese: Bool
+    /// The app's language; nil from older snapshots (then English or Japanese).
+    var langCode: String? = nil
+    var lang: String { langCode ?? (japanese ? "ja" : "en") }
     var coins: Int?
     var boxes: Int?
     /// Which way it's wandering (a few cells either side), and a step of its little dance.
@@ -150,8 +153,10 @@ struct PetProvider: AppIntentTimelineProvider {
         PetClock.advance(&p, &sim, from: s.real, to: now, speed: s.speed)
         var out: [PetEntry] = []
         func entry(_ d: Date, spot: Int, beat: Int, reaction: String? = nil) -> PetEntry {
-            PetEntry(date: d, petKey: chosen, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
-                     wander: spot, beat: beat, reaction: reaction)
+            var e = PetEntry(date: d, petKey: chosen, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
+                             wander: spot, beat: beat, reaction: reaction)
+            e.langCode = s.lang
+            return e
         }
         var t = now
         let minuteNow = Int(now.timeIntervalSince1970 / 60)
@@ -339,7 +344,7 @@ struct TamaWidgetView: View {
             } else {
                 VStack(spacing: 6) {
                     WidgetPixels(rows: Art.icon("egg"), colors: Art.iconColors()).frame(height: 46)
-                    Text(entry.japanese ? "Kibiをひらいてね" : "Open Kibi").font(W.font(13)).foregroundStyle(W.ink)
+                    Text(t("open_kibi", "Open Kibi", "Kibiをひらいてね")).font(W.font(13)).foregroundStyle(W.ink)
                 }
             }
         }
@@ -384,9 +389,9 @@ struct TamaWidgetView: View {
                 .frame(width: 132)
             VStack(alignment: .leading, spacing: 5) {
                 header(p, compact: false)
-                bar(t("Hunger", "おなか"), p.hunger, W.yellow)
-                bar(t("Happy", "ごきげん"), p.happy, W.pink)
-                bar(p.sick ? t("Health · sick", "けんこう・かぜ") : t("Health", "けんこう"), p.health, p.sick ? W.pink : Color(hex: 0x8FCB6B))
+                bar(t("hunger", "Hunger", "おなか"), p.hunger, W.yellow)
+                bar(t("happy", "Happy", "ごきげん"), p.happy, W.pink)
+                bar(p.sick ? t("health_sick", "Health · sick", "けんこう・かぜ") : t("health", "Health", "けんこう"), p.health, p.sick ? W.pink : Color(hex: 0x8FCB6B))
                 Spacer(minLength: 0)
                 buttons(p, count: 4, labels: false)
             }
@@ -399,14 +404,14 @@ struct TamaWidgetView: View {
             window(p, pixel: 7)
             HStack(alignment: .top, spacing: 12) {
                 VStack(spacing: 4) {
-                    bar(t("Hunger", "おなか"), p.hunger, W.yellow)
-                    bar(t("Happy", "ごきげん"), p.happy, W.pink)
-                    bar(t("Rest", "やすみ"), p.energy, W.lilac)
+                    bar(t("hunger", "Hunger", "おなか"), p.hunger, W.yellow)
+                    bar(t("happy", "Happy", "ごきげん"), p.happy, W.pink)
+                    bar(t("rest", "Rest", "やすみ"), p.energy, W.lilac)
                 }
                 VStack(spacing: 4) {
-                    bar(t("Clean", "きれい"), p.hygiene, W.mint)
-                    bar(p.sick ? t("Health · sick", "けんこう・かぜ") : t("Health", "けんこう"), p.health, p.sick ? W.pink : Color(hex: 0x8FCB6B))
-                    bar(t("Discipline", "しつけ"), p.discipline, Color(hex: 0xA38BE6))
+                    bar(t("clean", "Clean", "きれい"), p.hygiene, W.mint)
+                    bar(p.sick ? t("health_sick", "Health · sick", "けんこう・かぜ") : t("health", "Health", "けんこう"), p.health, p.sick ? W.pink : Color(hex: 0x8FCB6B))
+                    bar(t("discipline", "Discipline", "しつけ"), p.discipline, Color(hex: 0xA38BE6))
                 }
             }
             VStack(spacing: 7) {
@@ -689,13 +694,13 @@ struct TamaWidgetView: View {
 
     private func title(_ a: CareAction) -> String {
         switch a {
-        case .meal: return t("Meal", "ごはん")
-        case .snack: return t("Snack", "おやつ")
-        case .clean: return t("Clean", "おそうじ")
-        case .medicine: return t("Medicine", "くすり")
-        case .pat: return t("Pat", "なでる")
-        case .light: return t("Light", "でんき")
-        case .scold: return t("Teach", "しつけ")
+        case .meal: return t("meal", "Meal", "ごはん")
+        case .snack: return t("snack", "Snack", "おやつ")
+        case .clean: return t("wash", "Clean", "おそうじ")
+        case .medicine: return t("medicine", "Medicine", "くすり")
+        case .pat: return t("pet", "Pat", "なでる")
+        case .light: return t("light", "Light", "でんき")
+        case .scold: return t("teach", "Teach", "しつけ")
         }
     }
 
@@ -726,10 +731,17 @@ struct TamaWidgetView: View {
         }
     }
 
-    private func t(_ en: String, _ ja: String) -> String { entry.japanese ? ja : en }
+    /// The word in the app's language: English and Japanese inline, the rest from Resources/l10n.
+    private func t(_ key: String, _ en: String, _ ja: String) -> String {
+        switch entry.lang {
+        case "en": return en
+        case "ja": return ja
+        default: return Words.lookup(key, entry.lang) ?? en
+        }
+    }
 
     private func name(_ p: Pet) -> String {
-        p.stage == .egg || p.name.isEmpty ? t("Egg", "たまご") : p.name
+        p.stage == .egg || p.name.isEmpty ? t("st.egg", "Egg", "たまご") : p.name
     }
 
     private func status(_ p: Pet) -> String {
@@ -739,8 +751,9 @@ struct TamaWidgetView: View {
             "sick": ("Sick", "びょうき"), "lonely": ("Lonely", "さみしい"), "tantrum": ("Naughty", "わがまま"),
             "weak": ("Weak", "よわってる"), "egg_status": ("Warming", "あたためちゅう"),
         ]
-        let w = words[Sim.status(p, now: entry.simNow)] ?? ("Ok", "げんき")
-        return entry.japanese ? w.1 : w.0
+        let key = Sim.status(p, now: entry.simNow)
+        let w = words[key] ?? ("Ok", "げんき")
+        return t(words[key] == nil ? "ok" : key, w.0, w.1)
     }
 
     private func statusColor(_ p: Pet) -> Color {

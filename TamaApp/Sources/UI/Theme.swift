@@ -321,3 +321,15 @@ enum Layout {
         return EdgeInsets(top: i.top, leading: i.left, bottom: i.bottom, trailing: i.right)
     }
 }
+
+/// Arabic reads right to left: the sheets, tour and pop-ups mirror. The home screen and the games
+/// keep their left-to-right layout (arrows, swipes and pixel scenes stay where they are).
+private struct ReadingDirection: ViewModifier {
+    func body(content: Content) -> some View {
+        content.environment(\.layoutDirection, Prefs.shared.rtl ? .rightToLeft : .leftToRight)
+    }
+}
+
+extension View {
+    func readingDirection() -> some View { modifier(ReadingDirection()) }
+}

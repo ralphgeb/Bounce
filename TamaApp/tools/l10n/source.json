@@ -1,0 +1,2642 @@
+{
+"sp.cat": [
+"Cat",
+"ねこ"
+],
+"sp.rabbit": [
+"Rabbit",
+"うさぎ"
+],
+"sp.dog": [
+"Dog",
+"いぬ"
+],
+"sp.bear": [
+"Bear",
+"くま"
+],
+"sp.chick": [
+"Chick",
+"ひよこ"
+],
+"sp.fox": [
+"Fox",
+"きつね"
+],
+"sp.penguin": [
+"Penguin",
+"ペンギン"
+],
+"sp.unicorn": [
+"Unicorn",
+"ユニコーン"
+],
+"st.egg": [
+"Egg",
+"たまご"
+],
+"st.baby": [
+"Baby",
+"ベビー"
+],
+"st.child": [
+"Child",
+"こども"
+],
+"st.teen": [
+"Teen",
+"ヤング"
+],
+"st.adult": [
+"Adult",
+"おとな"
+],
+"st.senior": [
+"Senior",
+"シニア"
+],
+"gen": [
+"GEN.%d",
+"%dだいめ"
+],
+"day": [
+"DAY %d",
+"%dにちめ"
+],
+"days": [
+"%d days",
+"%d日"
+],
+"day1": [
+"1 day",
+"1日"
+],
+"hours": [
+"%d hours",
+"%d時間"
+],
+"care": [
+"Care",
+"おせわ"
+],
+"hunger": [
+"Hunger",
+"おなか"
+],
+"happy": [
+"Happy",
+"ごきげん"
+],
+"energy": [
+"Energy",
+"げんき"
+],
+"clean": [
+"Clean",
+"きれい"
+],
+"health": [
+"Health",
+"けんこう"
+],
+"health_sick": [
+"Health · sick",
+"けんこう・かぜ"
+],
+"discipline": [
+"Discipline",
+"しつけ"
+],
+"weight": [
+"Weight",
+"たいじゅう"
+],
+"mistakes": [
+"Care mistakes",
+"おせわミス"
+],
+"age": [
+"Days alive",
+"いきた日"
+],
+"steps": [
+"Steps today",
+"きょうの歩数"
+],
+"coins": [
+"Coins",
+"コイン"
+],
+"ok": [
+"Ok",
+"げんき"
+],
+"hungry": [
+"Hungry",
+"おなかすいた"
+],
+"sad": [
+"Bored",
+"たいくつ"
+],
+"sleepy": [
+"Sleepy",
+"ねむい"
+],
+"asleep": [
+"Asleep",
+"おやすみ中"
+],
+"dirty": [
+"Dirty",
+"よごれてる"
+],
+"sick": [
+"Sick",
+"びょうき"
+],
+"lonely": [
+"Lonely",
+"さみしい"
+],
+"tantrum": [
+"Naughty",
+"わがまま"
+],
+"weak": [
+"Weak",
+"よわってる"
+],
+"egg_status": [
+"Warming",
+"あたためちゅう"
+],
+"feed": [
+"Feed",
+"ごはん"
+],
+"play": [
+"Play",
+"あそぶ"
+],
+"wash": [
+"Clean",
+"おそうじ"
+],
+"light": [
+"Light",
+"でんき"
+],
+"medicine": [
+"Medicine",
+"くすり"
+],
+"scold": [
+"Teach",
+"しつけ"
+],
+"teach": [
+"Teach",
+"しつけ"
+],
+"walk": [
+"Walk",
+"おさんぽ"
+],
+"shop": [
+"Shop",
+"おみせ"
+],
+"pet": [
+"Pet",
+"なでる"
+],
+"meal": [
+"Meal",
+"ごはん"
+],
+"snack": [
+"Snack",
+"おやつ"
+],
+"meal_line": [
+"Fills hunger. +1g",
+"おなかがいっぱいに。+1g"
+],
+"snack_line": [
+"Cheers up. +2g",
+"ごきげんに。+2g"
+],
+"full": [
+"Not hungry!",
+"おなかいっぱい！"
+],
+"yum": [
+"Yum!",
+"おいしい！"
+],
+"sparkly": [
+"Sparkly clean!",
+"ピカピカ！"
+],
+"no_need": [
+"Nothing to clean",
+"きれいだよ"
+],
+"better": [
+"Feeling better",
+"なおってきた"
+],
+"not_sick": [
+"Not sick: yuck!",
+"びょうきじゃないよ…"
+],
+"good_tama": [
+"Good now!",
+"いい子になった！"
+],
+"why": [
+"Why? :(",
+"どうして？"
+],
+"zzz": [
+"Zzz…",
+"スヤスヤ…"
+],
+"awake": [
+"Morning!",
+"おはよう！"
+],
+"lights_on": [
+"Lights on",
+"でんきをつけた"
+],
+"lights_off": [
+"Lights off",
+"でんきをけした"
+],
+"sleeping_now": [
+"Shh, asleep",
+"しーっ、ねてるよ"
+],
+"pet_happy": [
+"Purr",
+"うれしい"
+],
+"hatched": [
+"It's a %@!",
+"%@がうまれた！"
+],
+"evolved": [
+"Now: %@!",
+"%@になった！"
+],
+"name_title": [
+"Name your pet",
+"なまえをつけよう"
+],
+"name_ok": [
+"That's it",
+"けってい"
+],
+"died_title": [
+"%@ has gone to the stars",
+"%@はおほしさまになった"
+],
+"died_line": [
+"Lived %@ · Gen. %d",
+"%@いきた · %dだいめ"
+],
+"new_egg": [
+"A new egg",
+"あたらしいたまご"
+],
+"cause.hunger": [
+"from hunger",
+"おなかがすいて"
+],
+"cause.sick": [
+"from illness",
+"びょうきで"
+],
+"cause.sad": [
+"from sadness",
+"さみしくて"
+],
+"cause.age": [
+"of old age, peacefully",
+"じゅみょうで、おだやかに"
+],
+"cause.dirty": [
+"from neglect",
+"おせわされなくて"
+],
+"level_up": [
+"Evolved!",
+"しんか！"
+],
+"best": [
+"Best: %@",
+"さいこう：%@"
+],
+"journey": [
+"%@'s journey",
+"%@のものがたり"
+],
+"j.day": [
+"DAY %d",
+"%dにちめ"
+],
+"j.hatched": [
+"Hatched from the egg: a %@!",
+"たまごから%@がうまれた！"
+],
+"j.named": [
+"Named %@",
+"なまえは%@"
+],
+"j.evolved": [
+"Grew up: %@",
+"%@になった"
+],
+"j.sick": [
+"Caught a cold",
+"かぜをひいた"
+],
+"j.cured": [
+"Better again",
+"げんきになった"
+],
+"j.visit": [
+"%@ came to play",
+"%@があそびにきた"
+],
+"j.walk": [
+"A 10,000-step walk together",
+"いっしょに10,000歩あるいた"
+],
+"form_star": [
+"Great care made it a star!",
+"おせわがよくてスターになった！"
+],
+"form_scruffy": [
+"A bit scruffy… more care next time",
+"ちょっとボサボサ…つぎはもっとおせわを"
+],
+"tab_visit": [
+"Play dates",
+"あそびにいく"
+],
+"tab_together": [
+"Together",
+"いっしょにそだてる"
+],
+"my_code": [
+"Your pet's code. A friend scans it in Kibi and your pets meet for a play date.",
+"ペットのコード。ともだちがKibiでよみとると、ペットどうしがあそべます。"
+],
+"scan_code": [
+"Scan a friend's code",
+"ともだちのコードをよみとる"
+],
+"scan_line": [
+"Point the camera at a friend's pet code.",
+"ともだちのペットのコードにカメラをむけてね。"
+],
+"no_camera": [
+"The camera can't scan codes on this device. Paste their link instead.",
+"このきかいではよみとれません。リンクをはりつけてね。"
+],
+"together_line": [
+"Look after %@ together with a friend: you both see the same pet, and whatever either of you does shows on both phones. No sign-in, it goes through iCloud.",
+"ともだちと%@をいっしょにそだてよう。おなじペットがふたりのiPhoneに。どちらかのおせわがふたりにとどきます。iCloudをつかうので、ログインはいりません。"
+],
+"together_start": [
+"Share %@ with a friend",
+"%@をともだちとシェア"
+],
+"together_code": [
+"Your friend scans this to look after the same pet.",
+"ともだちがこれをよみとると、おなじペットをそだてられます。"
+],
+"together_joined": [
+"You're looking after this pet together.",
+"いっしょにそだてています。"
+],
+"together_send": [
+"Send the invite",
+"しょうたいをおくる"
+],
+"together_text": [
+"Help me look after %@ in Kibi!",
+"Kibiで%@をいっしょにそだてよう！"
+],
+"together_setup": [
+"Sharing a pet is switched on once its iCloud space is set up.",
+"iCloudのじゅんびができたら、ペットのシェアがつかえます。"
+],
+"synced": [
+"Up to date",
+"どうきずみ"
+],
+"save": [
+"Save",
+"ほぞん"
+],
+"you_appear_as": [
+"Friends see you as",
+"ともだちへのなまえ"
+],
+"edit_name": [
+"Change your name",
+"なまえをかえる"
+],
+"syncing": [
+"Syncing…",
+"どうきちゅう…"
+],
+"stop_sharing": [
+"Stop sharing",
+"シェアをやめる"
+],
+"leave_shared": [
+"Stop looking after it",
+"いっしょにそだてるのをやめる"
+],
+"join_title": [
+"Look after %@ together?",
+"%@をいっしょにそだてる？"
+],
+"join_body": [
+"%@ will live on both phones. %@ waits safely aside and comes back when you stop.",
+"%@がふたりのiPhoneでくらします。%@はまっていて、やめるともどってきます。"
+],
+"join_yes": [
+"Look after together",
+"いっしょにそだてる"
+],
+"cancel": [
+"Cancel",
+"キャンセル"
+],
+"share_failed": [
+"Couldn't reach iCloud. Try again in a moment.",
+"iCloudにつながりません。すこししてからもういちど。"
+],
+"share_setup": [
+"iCloud isn't ready for shared pets yet. Try again later.",
+"iCloudのじゅんびがまだです。あとでもういちど。"
+],
+"cloud_title": [
+"Your pet in iCloud",
+"iCloudのペット"
+],
+"cloud_body": [
+"Your iCloud already has %@ from another device, and this device has %@. Kibi keeps one pet on all your devices: which one?",
+"iCloudにはべつのデバイスの%@、このデバイスには%@がいます。Kibiはすべてのデバイスでおなじペットになります。どちらにする？"
+],
+"cloud_use": [
+"Use %@",
+"%@にする"
+],
+"cloud_keep": [
+"Keep %@ instead",
+"%@をのこす"
+],
+"cloud_pet": [
+"%@ the %@",
+"%@（%@）"
+],
+"cloud_egg": [
+"a %@ egg",
+"%@のたまご"
+],
+"cloud_sync": [
+"Same pet on all my devices",
+"すべてのデバイスでおなじペット"
+],
+"cloud_sync_line": [
+"Your pet is kept in your iCloud, so your iPhone and iPad show the same one.",
+"ペットをiCloudにほぞんして、iPhoneとiPadでおなじペットをそだてます。"
+],
+"share_full": [
+"Your iCloud storage is full.",
+"iCloudのようりょうがいっぱいです。"
+],
+"share_off": [
+"Sharing pets isn't on yet.",
+"ペットのシェアはまだつかえません。"
+],
+"share_icloud": [
+"Sign in to iCloud in Settings to share a pet.",
+"せっていでiCloudにサインインしてね。"
+],
+"share_offline": [
+"Offline. It'll catch up when you're back online.",
+"オフライン。つながったらどうきします。"
+],
+"share_ended": [
+"%@'s owner stopped sharing it.",
+"%@のシェアがおわりました。"
+],
+"j.joined": [
+"Started looking after %@ with a friend",
+"ともだちと%@をそだてはじめた"
+],
+"rest": [
+"Rest",
+"やすみ"
+],
+"energy_boxes": [
+"Energy",
+"パワー"
+],
+"e_energy": [
+"energy",
+"パワー"
+],
+"streak_toast": [
+"Day %d in a row! +%d coins, +1 energy",
+"%dにちれんぞく！ +%dコイン、パワー+1"
+],
+"charged": [
+"Charged up! +1 energy",
+"じゅうでん！パワー+1"
+],
+"steps_paid": [
+"+%d coins for your steps!",
+"あるいて+%dコイン！"
+],
+"entry_cost": [
+"To play",
+"あそぶには"
+],
+"entry_win": [
+"Win",
+"かつと"
+],
+"play_now": [
+"Play!",
+"あそぶ！"
+],
+"win_short": [
+"Win %d",
+"かち%d"
+],
+"use_one": [
+"Use one (×%d)",
+"つかう（×%d）"
+],
+"no_energy": [
+"Out of energy! Each game uses one box. Give vitamins or electrolytes to play again, or wait: one comes back each day.",
+"パワーがない！ゲーム1かいでパワー1。ビタミンかスポーツドリンクでかいふく。1にち1つもどるよ。"
+],
+"no_coins": [
+"Not enough coins to play this one.",
+"コインがたりないよ。"
+],
+"arcade_line": [
+"Each game can be played once a day, for half its prize in coins plus one energy box. Win to get the full prize.",
+"ゲームは1日1かいずつ。しょうきんのはんぶんのコインとパワー1であそべる。かつとしょうきんぜんぶもらえる。"
+],
+"walk_capped": [
+"All of today's step coins are in!",
+"きょうのおさんぽコインはぜんぶもらったよ！"
+],
+"earn_energy": [
+"Energy: each game uses a box. Vitamins and electrolytes refill it.",
+"パワー：ゲーム1かいで1つ。ビタミンとスポーツドリンクでかいふく。"
+],
+"earn_charge": [
+"Charge your phone and your pet charges too: +1 energy a day",
+"iPhoneをじゅうでんするとペットもじゅうでん：1日パワー+1"
+],
+"refill_energy": [
+"Fill energy",
+"パワーまんたん"
+],
+"drain_energy": [
+"Empty energy",
+"パワーをからに"
+],
+"powers": [
+"Powers",
+"パワー"
+],
+"power_on": [
+"Active",
+"はつどうちゅう"
+],
+"shop_line_power": [
+"Charms that halve a need for good, for every pet from now on. The clover is used up by the next egg.",
+"ずっときくおまもり。これからのペットみんなにきく。クローバーはつぎのたまごでつかいきり。"
+],
+"power.clover": [
+"Next egg: a unicorn is 20× likelier",
+"つぎのたまご：ユニコーン20ばい"
+],
+"power.p_shield": [
+"Gets sick half as often",
+"びょうきになるのがはんぶんに"
+],
+"power.p_belly": [
+"Gets hungry half as fast",
+"おなかがへるのがはんぶんに"
+],
+"power.p_soap": [
+"Poops half as often and stays clean longer",
+"うんちがはんぶん、きれいがながもち"
+],
+"power.p_sun": [
+"Happiness drops half as fast",
+"ごきげんがながもち"
+],
+"item.p_shield": [
+"Health charm",
+"けんこうおまもり"
+],
+"item.p_belly": [
+"Full tummy",
+"まんぷくおまもり"
+],
+"item.p_soap": [
+"Tidy charm",
+"きれいおまもり"
+],
+"item.p_sun": [
+"Sunny charm",
+"おひさまおまもり"
+],
+"item.p_mend": [
+"Mending potion",
+"なおしのくすり"
+],
+"power.p_mend": [
+"Takes back one care mistake: a longer life (used at once)",
+"おせわのミスを1つけす：ながいきに（すぐつかう）"
+],
+"mend_none": [
+"No care mistakes to take back.",
+"けすミスはないよ。"
+],
+"mend_yum": [
+"Feeling better",
+"げんきになった"
+],
+"mend_toast": [
+"One care mistake taken back. %d left.",
+"ミスを1つけしたよ。のこり%d。"
+],
+"item.p_youth": [
+"Fountain of youth",
+"わかがえりのいずみ"
+],
+"power.p_youth": [
+"Back to a child, with a whole new life (once per pet)",
+"こどもにもどって、もういちどながいきできる（1ぴき1かい）"
+],
+"youth_title": [
+"Fountain of youth",
+"わかがえりのいずみ"
+],
+"youth_body": [
+"Your pet becomes a child again and gets a whole new life to live. It keeps its name and everything it has. Each pet can drink it once.",
+"ペットがこどもにもどって、もういちどながいきできるよ。なまえももちものもそのまま。1ぴき1かいだけ。"
+],
+"youth_yes": [
+"Drink it · %d coins",
+"のむ・%dコイン"
+],
+"youth_no": [
+"Only a teen, adult or senior can drink it, and only once.",
+"ティーン、おとな、シニアが1かいだけのめるよ。"
+],
+"j.youth": [
+"Drank from the fountain of youth",
+"わかがえりのいずみをのんだ"
+],
+"plus_line": [
+"Play every game as often as you like, and look after up to 4 pets.",
+"ゲームがなんかいでもあそべて、ペットは4ひきまで。"
+],
+"plus_p4": [
+"Up to 4 pets: hatch more eggs, and join friends' pets in their own tabs",
+"ペットは4ひきまで：たまごをふやしたり、ともだちのペットをべつのタブで"
+],
+"plus_on": [
+"You're a member, thank you! Play as much as you like, with up to 4 pets.",
+"メンバーです。ありがとう！すきなだけあそんでね。"
+],
+"plus_p1": [
+"Every arcade game as many times a day as you like (free: once a day each)",
+"どのゲームも1日なんかいでも（むりょうは1日1かいずつ）"
+],
+"plus_p2": [
+"Games still use coins and an energy box each",
+"ゲームにはコインとエネルギーをつかうよ"
+],
+"plus_p3": [
+"Helps us make more games, hats and pets",
+"あたらしいゲームやぼうしやペットのおうえんに"
+],
+"plus_buy": [
+"Subscribe · %@ a month",
+"%@ / 月でとうろく"
+],
+"plus_renew": [
+"Renews monthly · cancel any time",
+"まいつきこうしん・いつでもかいやく"
+],
+"plus_small": [
+"Kibi Plus is %@ a month, charged to your Apple Account. It renews automatically unless cancelled at least 24 hours before the end of the month. Manage or cancel it in Settings › your name › Subscriptions.",
+"Kibi Plusは1か月%@です（Appleアカウントにせいきゅう）。きかんがおわる24じかんまえまでにかいやくしないと、じどうでこうしんされます。せっていアプリ › なまえ › サブスクリプションでかいやくできます。"
+],
+"plus_restore": [
+"Restore",
+"ふくげん"
+],
+"terms": [
+"Terms of Use",
+"りようきやく"
+],
+"privacy": [
+"Privacy",
+"プライバシー"
+],
+"plus_manage": [
+"Manage subscription",
+"サブスクリプションのかんり"
+],
+"plus_none": [
+"No Kibi Plus subscription was found for this Apple Account.",
+"このAppleアカウントにKibi Plusはみつかりませんでした。"
+],
+"plus_month": [
+"1 month · renews monthly",
+"1か月・まいつきこうしん"
+],
+"played_today": [
+"Played today",
+"きょうはあそんだ"
+],
+"once_a_day": [
+"Each game can be played once a day. Come back tomorrow, or play as much as you like with Kibi Plus.",
+"ゲームは1日1かいずつ。またあしたね。Kibi Plusならなんかいでもあそべるよ。"
+],
+"your_data": [
+"Your data",
+"あなたのデータ"
+],
+"share_stats": [
+"Share anonymous stats",
+"とくめいのとうけいをおくる"
+],
+"share_stats_line": [
+"How long you play, which buttons you tap (feed, games, shop…) and how your pets are doing, with a random number instead of your name, so we can make Kibi better. Never your name, email or Apple Account.",
+"あそんだじかん、おしたボタン（ごはん、ゲーム、ショップなど）、ペットのようすを、なまえのかわりにランダムなばんごうでおくります。なまえ、メール、Appleアカウントはおくりません。"
+],
+"erase_button": [
+"Delete all my data",
+"データをすべてさくじょ"
+],
+"erase_title": [
+"Delete all your data?",
+"データをすべてさくじょする？"
+],
+"erase_body": [
+"Your pet, album, coins, items and settings are deleted from this device, the stats sent from it are deleted from our server, and a pet you look after together stops being shared. This can't be undone. Purchases stay with your Apple Account: cancel Kibi Plus in Settings › your name › Subscriptions.",
+"ペット、アルバム、コイン、もちもの、せっていをこのデバイスからけし、おくったとうけいもサーバーからけします。いっしょにそだてているペットのきょうゆうもおわります。もとにはもどせません。こうにゅうはAppleアカウントにのこります（Kibi Plusのかいやくは せってい › なまえ › サブスクリプション）。"
+],
+"erase_yes": [
+"Delete everything",
+"すべてさくじょ"
+],
+"erase_done": [
+"Everything was deleted",
+"すべてさくじょしました"
+],
+"erase_offline": [
+"Deleted here. The server couldn't be reached, but your stats there are no longer linked to this device.",
+"このデバイスからけしました。サーバーにつながりませんでしたが、とうけいはこのデバイスとむすびつかなくなりました。"
+],
+"plus_test_end": [
+"End the Kibi Plus test month",
+"Kibi Plusテストをおわる"
+],
+"collection_line": [
+"Raise each animal through all five stages to fill its row.",
+"それぞれのどうぶつを5だんかいまでそだてよう。"
+],
+"g.flap": [
+"Flutter",
+"パタパタ"
+],
+"g.flap_line": [
+"Tap to flap through the gaps in the hedges. 10 to win.",
+"タップではばたいて、いけがきのすきまをくぐろう。10こでかち。"
+],
+"g.flap.s1": [
+"Tap anywhere to flap up. Let go and your pet drops.",
+"どこでもタップではばたくよ。はなすとおちていく。"
+],
+"g.flap.s2": [
+"Fly through the gaps: touch a hedge or the ground and it's over.",
+"すきまをくぐろう。いけがきやじめんにあたるとおしまい。"
+],
+"g.flap.s3": [
+"Coins float in some gaps. It speeds up and the gaps get tighter.",
+"すきまにコインがあることも。だんだんはやく、せまくなるよ。"
+],
+"g.flap.goal": [
+"Get through 10 to win, then keep going for a high score.",
+"10こくぐったらかち。そのあともハイスコアをめざそう。"
+],
+"item.drink": [
+"Electrolytes",
+"スポーツドリンク"
+],
+"item.clover": [
+"Lucky clover",
+"よつばのクローバー"
+],
+"item.drum": [
+"Drum",
+"たいこ"
+],
+"item.balloon": [
+"Balloon",
+"ふうせん"
+],
+"item.hat_santa": [
+"Santa hat",
+"サンタぼう"
+],
+"item.hat_pirate": [
+"Pirate hat",
+"かいぞくぼう"
+],
+"item.hat_cowboy": [
+"Cowboy hat",
+"カウボーイ"
+],
+"item.hat_halo": [
+"Halo",
+"てんしのわ"
+],
+"item.hat_propeller": [
+"Propeller",
+"プロペラ"
+],
+"item.hat_tophat": [
+"Top hat",
+"シルクハット"
+],
+"item.hat_viking": [
+"Viking",
+"バイキング"
+],
+"item.hat_bunny": [
+"Bunny ears",
+"うさみみ"
+],
+"item.hat_sunhat": [
+"Sun hat",
+"むぎわら"
+],
+"item.hat_wizard": [
+"Wizard hat",
+"まほうつかい"
+],
+"item.hat_sprout": [
+"Sprout",
+"ふたば"
+],
+"item.hat_mushroom": [
+"Mushroom",
+"きのこ"
+],
+"item.hat_beret": [
+"Beret",
+"ベレーぼう"
+],
+"how_to_play": [
+"How to play",
+"あそびかた"
+],
+"lets_play": [
+"Let's play!",
+"あそぶ！"
+],
+"g.reward": [
+"Costs %d coins and 1 energy to play. A win pays %d coins and cheers your pet up.",
+"あそぶのに%dコインとパワー1。かつと%dコイン、ペットもごきげんに。"
+],
+"memory_shuffle_hint": [
+"2 misses and your pet swaps two cards",
+"2かいまちがえると、ペットがカードを2まいいれかえる"
+],
+"memory_shuffled": [
+"Swapped! Watch them…",
+"いれかえた！よくみて…"
+],
+"g.guess.s1": [
+"Your pet is about to hop to the left or to the right.",
+"ペットがみぎかひだりにジャンプするよ。"
+],
+"g.guess.s2": [
+"Tap the side you think it'll jump to.",
+"どっちにとぶか、タップしてあててね。"
+],
+"g.guess.s3": [
+"Five rounds. A heart lights up for every right guess.",
+"5かいしょうぶ。あたるとハートがつくよ。"
+],
+"g.guess.goal": [
+"Guess 3 out of 5 to win.",
+"5かい中3かいあてたらかち。"
+],
+"g.catcher.s1": [
+"Stars and hearts fall from the sky: catch them with your pet.",
+"ほしとハートがふってくるよ。ペットでキャッチ！"
+],
+"g.catcher.s2": [
+"Drag anywhere on the screen, or tap the arrows, to move.",
+"がめんをドラッグするか、やじるしでうごかそう。"
+],
+"g.catcher.s3": [
+"Skulls take 3 points away, and there are lots. Coins are worth 2. It speeds up as time runs out.",
+"ドクロは3てんマイナス、たくさんふってくるよ。コインは2てん。だんだんはやくなる。"
+],
+"g.catcher.goal": [
+"Catch 12 in 20 seconds.",
+"20びょうで12こキャッチ。"
+],
+"g.maze.s1": [
+"It's pitch dark. Your pet's torch only lights the way ahead, and the light stops at walls.",
+"まっくら。ライトはまえだけてらして、かべでとまるよ。"
+],
+"g.maze.s2": [
+"Swipe or use the arrows. Your pet slides until a wall or a turning.",
+"スワイプかやじるしでうごく。かべかわかれみちまですべるよ。"
+],
+"g.maze.s3": [
+"Push towards a wall to shine the torch that way. Squares you've walked stay faintly on the map.",
+"かべのほうへおすと、そっちをてらせる。とおったマスはうっすらのこるよ。"
+],
+"g.maze.goal": [
+"Find the star before time runs out. Every game is a new maze.",
+"じかんないにほしをみつけよう。まいかいちがうめいろだよ。"
+],
+"g.bounce.s1": [
+"Your pet is the ball! Drag to move the paddle, let go to launch.",
+"ペットがボール！ドラッグでパドルをうごかし、はなすとはっしゃ。"
+],
+"g.bounce.s2": [
+"Where it lands on the paddle sets the angle: the edges send it sideways.",
+"パドルのはしにあてると、ななめにとぶよ。"
+],
+"g.bounce.s3": [
+"Silver bricks take two hits. Coin bricks drop 2 real coins into your purse, win or lose.",
+"ぎんのブロックは2かい。コインのブロックはほんもののコインが2まい（まけてももらえる）。"
+],
+"g.bounce.goal": [
+"Break every brick. You only have 2 lives.",
+"ブロックをぜんぶこわそう。ライフは2つだけ。"
+],
+"g.match.s1": [
+"Swipe a snack onto its neighbour to swap them, or tap one and then the other.",
+"となりのおやつにスワイプしていれかえ。タップ2かいでもOK。"
+],
+"g.match.s2": [
+"Three or more in a line clear, and the rest drop down.",
+"3つならぶときえて、うえからおちてくるよ。"
+],
+"g.match.s3": [
+"A clear that sets off another is a chain: x2, x3 and up.",
+"つづけてきえるとチェーン！2ばい、3ばい…"
+],
+"g.match.goal": [
+"Score 600 in 20 moves.",
+"20てで600てん。"
+],
+"g.memory.s1": [
+"Turn over two cards. A matching pair stays face up.",
+"2まいめくって、おなじならそのまま。"
+],
+"g.memory.s2": [
+"Watch out for look-alikes: apple and strawberry, cookie and donut, sushi and fish…",
+"にているおやつにちゅうい：りんごといちご、クッキーとドーナツ…"
+],
+"g.memory.s3": [
+"Every second miss, your pet swaps two hidden cards. Watch which two move!",
+"2かいまちがえると、ペットがカードを2まいいれかえる。よくみて！"
+],
+"g.memory.goal": [
+"Find all 12 pairs in 2 minutes.",
+"2ふんで12ペアぜんぶみつけよう。"
+],
+"g.hop.s1": [
+"Your pet runs along on its own.",
+"ペットはかってにはしるよ。"
+],
+"g.hop.s2": [
+"Tap to jump high over the poops and rocks. Hold to float further.",
+"タップでたかくジャンプ。ながおしでとおくまで。"
+],
+"g.hop.s3": [
+"Later they come in pairs: hold for those. It keeps getting faster, and coins in the air count too.",
+"あとで2こならびもくるよ。ながおしでこえよう。どんどんはやくなる。"
+],
+"g.hop.goal": [
+"Clear 15 to win, then keep going for a high score.",
+"15こよけたらかち。そのあともハイスコアをめざそう。"
+],
+"arcade": [
+"Arcade",
+"ゲームセンター"
+],
+"tap_start": [
+"TAP TO START",
+"タップでスタート"
+],
+"clear": [
+"CLEAR!",
+"クリア！"
+],
+"game_over": [
+"GAME OVER",
+"ゲームオーバー"
+],
+"new_best": [
+"NEW BEST!",
+"さいこうきろく！"
+],
+"close": [
+"Close",
+"とじる"
+],
+"g.guess": [
+"Left or Right",
+"みぎ？ひだり？"
+],
+"g.guess_line": [
+"Guess which way your pet hops. 3 of 5 wins.",
+"どっちにとぶかあててね。5かい中3かいでかち。"
+],
+"g.catcher": [
+"Catch",
+"キャッチ"
+],
+"g.catcher_line": [
+"Catch stars and hearts, dodge the skulls. 12 in 20 seconds.",
+"ほしとハートをキャッチ、ドクロはよけて。20びょうで12こ。"
+],
+"g.maze": [
+"Maze",
+"めいろ"
+],
+"g.maze_line": [
+"Lead your pet through the dark to the star.",
+"くらいめいろでほしまでつれていこう。"
+],
+"g.bounce": [
+"Bounce",
+"バウンス"
+],
+"g.bounce_line": [
+"Your pet is the ball. Break the bricks, grab the coins.",
+"ペットがボールに！ブロックをこわしてコインをゲット。"
+],
+"g.match": [
+"Snack Match",
+"おやつパズル"
+],
+"g.match_line": [
+"Swipe snacks into rows of 3. 600 in 20 moves.",
+"おやつを3つならべよう。20手で600点。"
+],
+"g.memory": [
+"Memory",
+"しんけいすいじゃく"
+],
+"g.memory_line": [
+"12 pairs, look-alikes, and a pet who swaps cards.",
+"12ペア。にているおやつと、カードをいれかえるペット。"
+],
+"g.hop": [
+"Hop",
+"ジャンプ"
+],
+"g.hop_line": [
+"Tap to jump the poops and rocks. Hold to float further.",
+"タップでジャンプ。ながおしでとおくまで。"
+],
+"catch_title": [
+"Catch!",
+"キャッチ！"
+],
+"catch_line": [
+"Catch stars and hearts, dodge the skulls. 8 to win.",
+"ほしとハートをキャッチ、ドクロはよけてね。8こでかち。"
+],
+"guess": [
+"Left or right?",
+"みぎ？ひだり？"
+],
+"score": [
+"SCORE %d",
+"スコア %d"
+],
+"time": [
+"TIME %d",
+"のこり %d"
+],
+"game_title": [
+"Left or right?",
+"みぎ？ひだり？"
+],
+"game_line": [
+"Guess which way %@ will look. 3 of 5 wins.",
+"%@がどっちをむくかあてよう。5回中3回でかち。"
+],
+"left": [
+"Left",
+"ひだり"
+],
+"right": [
+"Right",
+"みぎ"
+],
+"win": [
+"You win! +%d coins",
+"かち！ +%dコイン"
+],
+"lose": [
+"So close…",
+"ざんねん…"
+],
+"round": [
+"ROUND %d/5",
+"%d/5かいめ"
+],
+"again": [
+"Again",
+"もういちど"
+],
+"done": [
+"Done",
+"おわり"
+],
+"too_tired": [
+"Too tired to play",
+"つかれてあそべない"
+],
+"walk_title": [
+"Walk together",
+"いっしょにおさんぽ"
+],
+"walk_today_label": [
+"steps today, as in Apple Health",
+"きょうの歩数（ヘルスケアとおなじ）"
+],
+"walk_how": [
+"What your steps do",
+"歩数でもらえるもの"
+],
+"walk_r1_t": [
+"Coins",
+"コイン"
+],
+"walk_r1_b": [
+"10 coins for every 5,000 steps, up to 40 coins a day.",
+"5,000歩ごとに10コイン、1日40コインまで。"
+],
+"walk_r1_s": [
+"%d earned today",
+"きょう%dコイン"
+],
+"walk_r2_t": [
+"A happy, trim pet",
+"ごきげん＆ダイエット"
+],
+"walk_r2_b": [
+"Every 2,000 steps is a walk together: +15 happiness and 1 gram lighter.",
+"2,000歩ごとにいっしょにおさんぽ：ごきげん+15、たいじゅう-1g。"
+],
+"walk_r2_s": [
+"%d walks today",
+"きょう%dかい"
+],
+"walk_r3_t": [
+"The big walk",
+"ビッグウォーク"
+],
+"walk_r3_b": [
+"10,000 steps in a day: +25 health and +20 energy, once a day.",
+"1日10,000歩：けんこう+25、げんき+20（1日1かい）。"
+],
+"walk_done": [
+"Done today!",
+"きょうはたっせい！"
+],
+"walk_left": [
+"%d steps to go",
+"あと%d歩"
+],
+"walk_r4_t": [
+"Company",
+"いっしょにいる"
+],
+"walk_r4_b": [
+"Each walk counts as time together, so your pet won't get lonely.",
+"おさんぽはいっしょのじかん。さみしくなりません。"
+],
+"walk_note": [
+"Steps start again at midnight. Rewards arrive when you open Kibi.",
+"歩数はまよなかにリセット。ごほうびはKibiをひらいたときにもらえます。"
+],
+"walk_line": [
+"Your real steps help %@: every 2,000 steps cheer them up and burn a gram, 10,000 in a day is a health boost, and every 5,000 earn 10 coins.",
+"あなたの歩数が%@のちからに。2,000歩ごとにごきげん＆1gへる。1日10,000歩でけんこうアップ。5,000歩で10コイン。"
+],
+"walk_allow": [
+"Count my steps",
+"歩数をかぞえる"
+],
+"walk_none": [
+"Step counting is off. Turn on Motion & Fitness for Kibi in the Settings app.",
+"歩数がよみとれません。設定アプリでKibiのモーションとフィットネスをオンにしてね。"
+],
+"walk_today": [
+"%d steps today",
+"きょう %d歩"
+],
+"walk_next": [
+"Next 10 coins at %d steps",
+"つぎの10コインは%d歩"
+],
+"shop_title": [
+"Shop",
+"おみせ"
+],
+"owned": [
+"Owned: %d",
+"もってる：%d"
+],
+"buy": [
+"Buy",
+"かう"
+],
+"wear": [
+"Wear",
+"つける"
+],
+"worn": [
+"Wearing",
+"つけてる"
+],
+"take_off": [
+"Take off",
+"はずす"
+],
+"not_enough": [
+"Not enough coins",
+"コインがたりない"
+],
+"toy_box": [
+"Toy box",
+"おもちゃばこ"
+],
+"toy_box_tap": [
+"Tap a toy to play",
+"タップであそぶ"
+],
+"toy_box_fun": [
+"Having fun!",
+"たのしい！"
+],
+"toy_box_none": [
+"No toys yet",
+"まだおもちゃがないよ"
+],
+"toy_box_shop": [
+"Get toys in the Shop",
+"ショップでおもちゃをかう"
+],
+"shop_line_toy": [
+"Toys are yours for good: they live in the toy box at the top of Play.",
+"おもちゃはずっとつかえる。あそぶのいちばんうえのおもちゃばこにあるよ。"
+],
+"food": [
+"Food",
+"たべもの"
+],
+"toys": [
+"Toys",
+"おもちゃ"
+],
+"hats": [
+"Hats",
+"ぼうし"
+],
+"get_coins": [
+"Get coins",
+"コインをえる"
+],
+"have_it": [
+"Yours",
+"もってる"
+],
+"e_food": [
+"food",
+"おなか"
+],
+"e_fun": [
+"fun",
+"ごきげん"
+],
+"e_health": [
+"health",
+"けんこう"
+],
+"shop_line_food": [
+"Treats from the shop. Meals and snacks on the Feed button are always free.",
+"おみせのおやつ。ごはんボタンのごはんとおやつはいつでもむりょう。"
+],
+"shop_line_hat": [
+"Hats are yours for good. Tap one you own to put it on.",
+"ぼうしはずっとつかえる。タップでかぶせよう。"
+],
+"coins_line": [
+"Earn coins by playing, or get a bag from the App Store. Every pack is a one-off purchase, never a subscription.",
+"あそんでコインをためよう。App Storeでコインのふくろもかえます。サブスクではなく、1回ずつのおかいものです。"
+],
+"pack_small": [
+"Bag of coins",
+"コインのふくろ"
+],
+"pack_medium": [
+"Chest of coins",
+"コインのはこ"
+],
+"pack_large": [
+"Mountain of coins",
+"コインのやま"
+],
+"pack_line": [
+"%d coins",
+"%dコイン"
+],
+"earn_title": [
+"Ways to earn coins",
+"コインのため方"
+],
+"earn_games": [
+"Win a game: 10 to 30 coins (playing costs half, and 1 energy)",
+"ゲームにかつ：10〜30コイン（あそぶのにはんぶんとパワー1）"
+],
+"earn_walk": [
+"Walk: 10 coins every 5,000 steps (40 a day)",
+"あるく：5,000歩で10コイン（1日40まで）"
+],
+"earn_grow": [
+"Your pet grows up: 25 coins",
+"せいちょう：25コイン"
+],
+"earn_friends": [
+"A friend visits: 5 coins a day",
+"ともだちがくる：1日5コイン"
+],
+"earn_daily": [
+"Open Kibi each day: 5 coins, up to 15 for a week in a row, and 1 energy back",
+"まいにちひらく：5コイン（れんぞくで15まで）とパワー1"
+],
+"store_down": [
+"The App Store isn't answering right now. Please try again in a moment.",
+"App Storeにつながりません。しばらくしてからもういちど。"
+],
+"store_pending": [
+"Your purchase is waiting for approval.",
+"しょうにんまちです。"
+],
+"plus_kind": [
+"In-App Purchase",
+"App内課金"
+],
+"album": [
+"Album",
+"アルバム"
+],
+"album_empty": [
+"Pets that have gone to the stars will be remembered here.",
+"おほしさまになったペットがここにのこります。"
+],
+"collection": [
+"Collection",
+"ずかん"
+],
+"secret": [
+"Secret",
+"ひみつ"
+],
+"friends": [
+"Friends",
+"ともだち"
+],
+"friends_line": [
+"Play dates: show your pet's card to a friend (or send it). When they scan it, your pets meet on both phones and both cheer up.",
+"あそびにいこう：ペットのカードをともだちにみせよう（おくってもOK）。よみとると、ふたりのiPhoneでペットどうしがあそんでごきげんに。"
+],
+"invite": [
+"Invite a friend",
+"ともだちをしょうたい"
+],
+"invite_text": [
+"🐾 %@ the %@ wants a play date! Open it in Kibi: %@",
+"🐾 %@（%@）があそびたいって！Kibiでひらいてね：%@"
+],
+"invite_title": [
+"A play date with %@",
+"%@とあそぼう"
+],
+"enter_code": [
+"Paste a friend's card",
+"ともだちのカードをはりつける"
+],
+"visit": [
+"Play date!",
+"あそびにきた！"
+],
+"visited_line": [
+"%2$@ went over to play with %1$@",
+"%2$@が%1$@のところへあそびにいった"
+],
+"visit_bonus": [
+"Both pets are happier, on both phones. +5 coins (once a day per friend).",
+"ふたりのペットがごきげんに。+5コイン（ともだちごとに1日1かい）"
+],
+"own_code": [
+"That's your own pet's card!",
+"それはじぶんのペットのカードだよ！"
+],
+"j.visited": [
+"Went to play with %@",
+"%@のところへあそびにいった"
+],
+"j.calmed": [
+"Calmed down from a tantrum",
+"わがままがおさまった"
+],
+"visit_line": [
+"%@ came to play with %@",
+"%@が%@とあそびにきた"
+],
+"met": [
+"Friends met",
+"あったともだち"
+],
+"bad_code": [
+"That card can't be read",
+"カードがよめません"
+],
+"settings": [
+"Settings",
+"せってい"
+],
+"language": [
+"Language",
+"ことば"
+],
+"lang.system": [
+"Automatic",
+"じどう"
+],
+"lang.en": [
+"English",
+"English"
+],
+"lang.ja": [
+"日本語",
+"日本語"
+],
+"sounds": [
+"Sounds",
+"おと"
+],
+"haptics": [
+"Vibration",
+"しんどう"
+],
+"notifications": [
+"Calls when it needs you",
+"よびだしのおしらせ"
+],
+"tutorial_again": [
+"How to play",
+"あそびかた"
+],
+"about": [
+"About",
+"このアプリについて"
+],
+"tf_tools": [
+"TestFlight tools",
+"TestFlightツール"
+],
+"speed": [
+"Game speed",
+"ゲームのはやさ"
+],
+"next_egg": [
+"Next egg",
+"つぎのたまご"
+],
+"random": [
+"Random",
+"ランダム"
+],
+"grow": [
+"Grow to the next stage",
+"つぎのステージへ"
+],
+"make_hungry": [
+"Make hungry",
+"おなかをへらす"
+],
+"make_dirty": [
+"Make a mess",
+"うんちをする"
+],
+"make_sick": [
+"Make sick",
+"びょうきにする"
+],
+"make_tantrum": [
+"Start a tantrum",
+"わがままにする"
+],
+"make_sleepy": [
+"Make sleepy",
+"ねむくする"
+],
+"make_lonely": [
+"Make lonely",
+"さみしくする"
+],
+"give_coins": [
+"Give 500 coins",
+"500コインもらう"
+],
+"add_steps": [
+"Add 2,000 steps",
+"2,000歩たす"
+],
+"kill": [
+"Send to the stars",
+"おほしさまにする"
+],
+"fresh": [
+"Start over (new player)",
+"さいしょから"
+],
+"unicorn_chance": [
+"Unicorn: 1 in %d eggs",
+"ユニコーン：%dこに1こ"
+],
+"tour_hi_t": [
+"Meet your Kibi",
+"Kibiにあいさつ"
+],
+"tour_hi_b": [
+"A tiny pixel pet that lives on your phone, in real time: even with the app closed it gets hungry, sleepy and messy. Here's a quick look around.",
+"スマホのなかでいきている、ちいさなドットのペット。アプリをとじていても、おなかがすいたりねむくなったり。かんたんにあんないするね。"
+],
+"tour_pet_t": [
+"Your pet",
+"あなたのペット"
+],
+"tour_pet_b_egg": [
+"This egg hatches in a couple of minutes. Tap your pet to stroke it. When it needs you, a bubble shows what's wrong: answer within 15 minutes or it's a care mistake.",
+"たまごはすぐにかえるよ。ペットをタップするとなでられる。ふきだしがでたら15ふんいないにおせわしよう。ほうっておくとおせわミスに。"
+],
+"tour_pet_b": [
+"Tap your pet to stroke it. When it needs you, a bubble shows what's wrong: answer within 15 minutes or it's a care mistake.",
+"ペットをタップするとなでられる。ふきだしがでたら15ふんいないにおせわしよう。ほうっておくとおせわミスに。"
+],
+"tour_care_t": [
+"Looking after it",
+"おせわ"
+],
+"tour_care_b": [
+"Feed it, clean up the poops, give medicine when a thermometer shows, and turn the light off at night so it sleeps well. Walk counts your steps for coins.",
+"ごはん、うんちのおそうじ、たいおんけいがでたらおくすり、よるはでんきをけそう。おさんぽは歩数でコインに。"
+],
+"tour_teach_t": [
+"Teach",
+"しつけ"
+],
+"tour_teach_b": [
+"Calms a tantrum, or gives a short lesson: up to 3 a day. Good manners help it grow into a star adult and live longer. Don't give treats during a tantrum!",
+"わがままをなだめたり、レッスンしたり（1日3かいまで）。おぎょうぎがいいとスターのおとなに、ながいきにも。わがままのときにおやつはだめ！"
+],
+"tour_play_t": [
+"Play",
+"あそぶ"
+],
+"tour_play_b": [
+"Eight mini games starring your pet. Win coins to spend in the Shop on food, hats, powers and the mending potion.",
+"ペットがしゅやくのミニゲームが8つ。コインをかせいでショップでたべもの、ぼうし、パワー、なおしのくすりをかおう。"
+],
+"tour_friends_t": [
+"Friends",
+"ともだち"
+],
+"tour_friends_b": [
+"Together: share this pet with up to 5 friends and look after it as a team. Play dates: scan a friend's code and both pets cheer up.",
+"いっしょに：5にんまでとペットをシェアしてみんなでおせわ。あそびにいく：ともだちのコードでペットがおおよろこび。"
+],
+"tour_pets_t": [
+"Your pets",
+"あなたのペット"
+],
+"tour_pets_b": [
+"With Kibi Plus you can look after up to 4 pets: hatch another egg or join a friend's pet. They line up here; swipe on the pet to switch.",
+"Kibi Plusなら4ひきまでそだてられます。たまごをもうひとつ、またはともだちのペットにさんか。ここにならび、スワイプできりかえ。"
+],
+"tour_bars_t": [
+"How it's doing",
+"ようす"
+],
+"tour_bars_b": [
+"Hunger, happiness, rest, cleanliness, health and discipline. A well-loved Kibi lives up to 24 days; every care mistake takes more than a day off, and a pet left starving can die within hours.",
+"おなか、きもち、やすみ、きれいさ、けんこう、しつけ。だいじにすると24にちまでいきるよ。おせわミスごとに1にちいじょうみじかくなり、おなかがすいたままだとすうじかんでしんでしまうことも。"
+],
+"tour_top_t": [
+"Coins and more",
+"コインなど"
+],
+"tour_top_b": [
+"Your coins and energy for the games, the album with each pet's journal, and Settings (with Show the tour, if you need a reminder).",
+"コインとゲームのエネルギー、ペットのにっきがあるアルバム、せってい（「ツアーをみる」もここ）。"
+],
+"tour_ready_t": [
+"Ready?",
+"じゅんびOK？"
+],
+"tour_ready_b": [
+"Your name, so friends know who's helping, and let your pet call you when it needs something.",
+"ともだちにみせるなまえと、ペットからのおしらせをせっていしよう。"
+],
+"tour_go": [
+"Let's go",
+"はじめよう"
+],
+"ob_bell": [
+"Let it call me",
+"おしらせをうけとる"
+],
+"ob_bell_on": [
+"It can call you",
+"おしらせオン"
+],
+"ob_bell_off": [
+"No calls (change in Settings)",
+"おしらせオフ（せっていでかえられる）"
+],
+"tut1_t": [
+"Welcome to Kibi",
+"Kibiへようこそ"
+],
+"tut1_b": [
+"An egg is waiting for you. Tap it to keep it warm and see who hatches: a cat, a rabbit, a dog, a bear, a chick, a fox or a penguin… and people say there's a secret one.",
+"たまごがまっているよ。タップしてあたためて、だれがうまれるかみてみよう。ねこ、うさぎ、いぬ、くま、ひよこ、きつね、ペンギン…ひみつのなかまもいるらしい。"
+],
+"tut2_t": [
+"Feed it",
+"ごはんをあげよう"
+],
+"tut2_b": [
+"The bars at the bottom show how it's doing. Feed meals when Hunger is low; snacks cheer it up but add weight. Shop food gives more.",
+"したのバーがようすだよ。おなかがへったらごはん。おやつはごきげんになるけど、ふとりやすい。ショップのたべものはもっときく。"
+],
+"tut3_t": [
+"Clean and care",
+"おそうじとおくすり"
+],
+"tut3_b": [
+"Wash away the poops before it gets dirty and ill. If it's sick (a thermometer shows), give medicine until it's better. Tap your pet to stroke it.",
+"うんちはすぐにおそうじ。ほうっておくとびょうきに。びょうきのときはなおるまでおくすり。ペットをタップするとなでられるよ。"
+],
+"tut4_t": [
+"Day and night",
+"ひるとよる"
+],
+"tut4_b": [
+"It sleeps at night: turn the light off so it rests well. The Rest bar shows how sleepy it is. Hungry in the night? It wakes up for food, then goes back to sleep.",
+"よるはねむるよ。でんきをけしてあげよう。「やすみ」のバーはねむさだよ。よるにおなかがすくと おきてごはんをまつよ。たべたら またねるよ。"
+],
+"tut5_t": [
+"When it calls",
+"よばれたら"
+],
+"tut5_b": [
+"When it needs you it beeps and shows what's wrong. Answer within 15 minutes, or it's a care mistake. Being naughty for no reason? Tap Teach to calm it down: its Discipline goes up. Don't give it a treat, that's spoiling!",
+"こまるとピピッとよぶよ。15ふんいないにこたえないと「おせわミス」。わがままなときは「しつけ」でおちつかせると、しつけがあがる。おやつはあまやかしだよ！"
+],
+"tut6_t": [
+"Growing up",
+"おおきくなる"
+],
+"tut6_b": [
+"Baby, child, teen, adult, senior. Few care mistakes and Discipline 50 or more, and it grows into a gold star adult; neglect makes it scruffy. Every animal you raise goes in the journal.",
+"ベビー、こども、ヤング、おとな、シニア。おせわミスがすくなく、しつけが50いじょうなら、きんのほしのおとなに。そだてたなかまはずかんにのこるよ。"
+],
+"tut7_t": [
+"Walk together",
+"いっしょにおさんぽ"
+],
+"tut7_b": [
+"Carry your phone: every 5,000 steps is 10 coins, every 2,000 cheers it up and trims it, and 10,000 in a day is a big health boost.",
+"iPhoneをもってあるこう。5,000歩で10コイン、2,000歩ごとにごきげん＆スリムに、1日10,000歩でげんきアップ。"
+],
+"tut8_t": [
+"The arcade",
+"ゲームセンター"
+],
+"tut8_b": [
+"Play opens eight games starring your pet, each once a day (as often as you like with Kibi Plus). A game costs half its prize plus one energy box; vitamins and electrolytes refill energy, and one box comes back each day.",
+"「あそぶ」でペットがしゅやくのゲームが8つ、それぞれ1日1かい（Kibi Plusならなんかいでも）。あそぶにはしょうきんのはんぶんとパワー1。ビタミンやドリンクでかいふく、1にち1つもどるよ。"
+],
+"tut9_t": [
+"The shop",
+"ショップ"
+],
+"tut9_b": [
+"Spend coins on food, toys, hats and powers: charms that halve a need for good. Hats show on your pet. Things aren't cheap, so save up!",
+"コインでたべもの、おもちゃ、ぼうし、パワー（ずっときくおまもり）をかおう。ぼうしはペットがかぶるよ。たかいから、コツコツためよう！"
+],
+"tut10_t": [
+"Friends",
+"ともだち"
+],
+"tut10_b": [
+"Scan a friend's QR code for a play date: both pets cheer up, on both phones. Or share your pet with up to 5 friends and look after it together.",
+"ともだちのQRコードをよみとるとあそびにいけるよ。ふたりのペットがげんきに。5にんまでのともだちとペットをいっしょにそだてることもできるよ。"
+],
+"start": [
+"Start",
+"はじめる"
+],
+"next": [
+"Next",
+"つぎへ"
+],
+"skip": [
+"Skip",
+"スキップ"
+],
+"teach_calm": [
+"Calm again!",
+"おちついた！"
+],
+"teach_calm_toast": [
+"Calmed down · Discipline +%d",
+"おちついた・しつけ+%d"
+],
+"teach_sit": [
+"Sit!",
+"おすわり！"
+],
+"teach_wait": [
+"Wait…",
+"まて…"
+],
+"teach_please": [
+"Say please!",
+"おねがいして！"
+],
+"teach_share": [
+"Share nicely!",
+"なかよくね！"
+],
+"teach_learn_toast": [
+"A lesson · Discipline +%d (%d more today)",
+"レッスン・しつけ+%d（きょうはあと%d）"
+],
+"teach_enough": [
+"Enough for today",
+"きょうはおしまい"
+],
+"teach_enough_toast": [
+"Three lessons today: that's plenty. Teach again when it's naughty.",
+"きょうは3かいレッスンした。わがままなときにまたしつけよう。"
+],
+"spoiled_toast": [
+"Spoiled! A treat stops the tantrum, but Discipline −%d",
+"あまやかした！しつけ−%d"
+],
+"teach_title": [
+"Teach",
+"しつけ"
+],
+"teach_body": [
+"Teach helps your pet behave. It never makes it sad.\\n\\nWhen it's being naughty (a scribble bubble, the button turns lilac), Teach calms it down: Discipline +%d.\\n\\nWhen it's good, Teach gives a short lesson (sit, wait, say please): Discipline +%d, %d a day.\\n\\nDon't give a treat during a tantrum: that's spoiling, −%d.\\n\\nDiscipline now: %d/100. Hold the button to see this again.",
+"しつけでおぎょうぎがよくなるよ。かなしませることはないよ。\\n\\nわがまま（ぐしゃぐしゃのふきだし、ボタンがむらさきに）のときはおちつかせる：しつけ+%d。\\n\\nいいこのときはみじかいレッスン（おすわり、まて、おねがい）：しつけ+%d、1日%dかい。\\n\\nわがままのときのおやつはあまやかし：−%d。\\n\\nいまのしつけ：%d/100。ボタンをながおしするとまたみられるよ。"
+],
+"teach_now": [
+"Teach now",
+"いましつける"
+],
+"got_it": [
+"Got it",
+"わかった"
+],
+"discipline_what": [
+"What Discipline does",
+"しつけってなに？"
+],
+"discipline_title": [
+"Discipline %d/100",
+"しつけ %d/100"
+],
+"discipline_body": [
+"How well-behaved your pet is.\\n\\nRaise it with Teach: when it's naughty (the scribble bubble) Teach calms it, +20. When it's good, Teach gives a short lesson, +6, %d a day (%d left today). It never makes it sad.\\n\\nIt goes down if you give a treat during a tantrum (spoiling, −5) or ignore a tantrum for 15 minutes (−5).\\n\\nWhy it matters: fewer tantrums, a gold star adult needs 50 or more, and a well-behaved pet lives longer as a senior.",
+"ペットのおぎょうぎのよさ。\\n\\n「しつけ」であげよう：わがまま（ぐしゃぐしゃのふきだし）のときはおちつかせて+20。いいこのときはレッスンで+6、1日%dかい（きょうはあと%d）。かなしませることはないよ。\\n\\nわがままのときにおやつ（あまやかし−5）、15ふんほうっておく（−5）とさがる。\\n\\nいいこと：わがままがへる、きんのほしのおとなには50いじょう、シニアでながいきする。"
+],
+"on_screen": [
+"on screen",
+"ひょうじちゅう"
+],
+"pane_back": [
+"Tap to go back to your pet",
+"タップでペットにもどる"
+],
+"join_tab": [
+"Add %@ as a new pet",
+"%@をあたらしくくわえる"
+],
+"join_replace": [
+"Replace %@",
+"%@といれかえる"
+],
+"join_body2": [
+"%1$@ will live on your phone and your friend's. Add it next to %2$@ (you'll switch between them at the top), or replace %2$@ with it (%2$@ says goodbye).",
+"%1$@があなたとともだちのiPhoneでくらします。%2$@のとなりにくわえる（うえできりかえ）か、%2$@といれかえる（%2$@とはおわかれ）。"
+],
+"join_body_full": [
+"You already look after 4 pets, the most. %1$@ can only replace %2$@ (%2$@ says goodbye).",
+"もう4ひきそだてています。%1$@は%2$@といれかえることだけできます（%2$@とはおわかれ）。"
+],
+"join_body_plus": [
+"%1$@ will live on your phone and your friend's, in place of %2$@ (%2$@ says goodbye). With Kibi Plus it could have a tab of its own next to %2$@ instead: see Your pets (+ at the top).",
+"%1$@があなたとともだちのiPhoneでくらします。%2$@とはおわかれです。Kibi Plusなら%2$@のとなりにくわえられます（うえの＋から）。"
+],
+"together_line2": [
+"Share %@ with up to %d friends: everyone sees the same pet, and whatever anyone does shows on every phone. No sign-in, it goes through iCloud.",
+"%@を%dにんまでのともだちとシェア。みんなにおなじペットがみえて、だれかのおせわがみんなにとどきます。iCloudをつかうので、ログインはいりません。"
+],
+"together_join_line": [
+"Got a friend's code? Scan it to help look after their pet: it can replace yours or get its own tab (up to %d pets).",
+"ともだちのコードをよみとると、そのペットをいっしょにそだてられます。いまのペットといれかえるか、べつにくわえるか（%dひきまで）えらべるよ。"
+],
+"together_join_plus": [
+"Got a friend's code? Scan it to help look after their pet. It takes the place of %1$@, or with Kibi Plus gets a tab of its own (up to %2$d pets).",
+"ともだちのコードをよみとると、そのペットをいっしょにそだてられます。%1$@といれかわるか、Kibi Plusならべつのタブに（%2$dひきまで）。"
+],
+"join_friend_title": [
+"Join a friend's pet",
+"ともだちのペットにさんか"
+],
+"sync_now": [
+"Up to date",
+"さいしん"
+],
+"your_pets": [
+"Your pets",
+"あなたのペット"
+],
+"share_state_mine": [
+"Shared with %@",
+"%@とシェアちゅう"
+],
+"share_state_waiting": [
+"Shared · no one has joined yet",
+"シェアちゅう・まだだれもいません"
+],
+"share_state_friend": [
+"%@'s pet · you help look after it",
+"%@のペット・いっしょにおせわ"
+],
+"share_state_none": [
+"Just yours for now",
+"いまはあなただけ"
+],
+"together_code2": [
+"Friends scan this to look after the same pet",
+"ともだちがよみとると、おなじペットをそだてられます"
+],
+"together_full": [
+"Shared with %d friends: that's the most. Remove someone to invite another.",
+"%dにんとシェアちゅう：これがさいだい。だれかをはずすとまたさそえます。"
+],
+"together_joined2": [
+"%@'s pet: you're helping look after it.",
+"%@のペット：いっしょにそだてています。"
+],
+"your_name": [
+"Your name (friends see it)",
+"あなたのなまえ（ともだちにみえる）"
+],
+"your_name_hint": [
+"e.g. Sam",
+"れい：さくら"
+],
+"looking_after": [
+"Looking after it",
+"そだてているひと"
+],
+"friends_count": [
+"%d of %d friends",
+"ともだち %d/%d"
+],
+"you": [
+"You",
+"あなた"
+],
+"role_owner": [
+"Owner",
+"もちぬし"
+],
+"last_here": [
+"Last here %@",
+"さいご：%@"
+],
+"ago_now": [
+"just now",
+"いま"
+],
+"ago_min": [
+"%d min ago",
+"%dふんまえ"
+],
+"ago_h": [
+"%d h ago",
+"%dじかんまえ"
+],
+"ago_d": [
+"%d days ago",
+"%dにちまえ"
+],
+"remove": [
+"Remove",
+"はずす"
+],
+"remove_q": [
+"Remove %@?",
+"%@をはずす？"
+],
+"remove_body": [
+"%1$@ stops looking after %2$@ and can't join again with the old code.",
+"%1$@は%2$@のおせわができなくなり、まえのコードではもうはいれません。"
+],
+"stop_sharing_q": [
+"Stop sharing %@?",
+"%@のシェアをやめる？"
+],
+"stop_sharing_body": [
+"You keep the pet. Everyone you shared it with loses it.",
+"ペットはあなたのもと。シェアしたみんなからはいなくなります。"
+],
+"leave_q": [
+"Stop looking after %@?",
+"%@のおせわをやめる？"
+],
+"leave_body": [
+"%@ goes back to its owner and its tab closes.",
+"%@はもちぬしのもとへ。タブがとじます。"
+],
+"friend_anon": [
+"A friend",
+"ともだち"
+],
+"owner_anon": [
+"The owner",
+"もちぬし"
+],
+"share_yours": [
+"That's your own pet's code.",
+"それはじぶんのペットのコードだよ。"
+],
+"share_already": [
+"You already look after this pet.",
+"このペットはもうそだてているよ。"
+],
+"share_blocked": [
+"%@'s owner removed you, so you can't join again.",
+"%@のもちぬしにはずされたので、もうはいれません。"
+],
+"share_full5": [
+"%@ is already shared with %d friends: ask the owner to make room.",
+"%@はもう%dにんとシェアしています。もちぬしにたのんでね。"
+],
+"share_removed": [
+"%@'s owner stopped sharing with you.",
+"%@のもちぬしがシェアをおわりにしました。"
+],
+"away_title": [
+"While you were away",
+"るすのあいだに"
+],
+"away_line": [
+"Your friends looked after %@:",
+"ともだちが%@のおせわをしてくれたよ："
+],
+"away_ok": [
+"Thanks, friends!",
+"ありがとう！"
+],
+"away_toast": [
+"%@ looked after %@",
+"%@が%@のおせわをしたよ"
+],
+"deed_toast": [
+"%1$@ %2$@ %3$@",
+"%1$@が%3$@に%2$@"
+],
+"did.fed": [
+"fed",
+"ごはん"
+],
+"did.snack": [
+"snack",
+"おやつ"
+],
+"did.cleaned": [
+"cleaned",
+"おそうじ"
+],
+"did.medicine": [
+"medicine",
+"おくすり"
+],
+"did.calmed": [
+"calmed a tantrum",
+"なだめた"
+],
+"did.taught": [
+"lesson",
+"しつけ"
+],
+"did.played": [
+"played",
+"あそんだ"
+],
+"did.light": [
+"lights off",
+"でんきをけした"
+],
+"deed.fed": [
+"fed",
+"ごはん"
+],
+"deed.snack": [
+"gave a snack to",
+"おやつ"
+],
+"deed.cleaned": [
+"cleaned up after",
+"おそうじ"
+],
+"deed.medicine": [
+"gave medicine to",
+"おくすり"
+],
+"deed.calmed": [
+"calmed",
+"なだめた"
+],
+"deed.taught": [
+"taught",
+"しつけ"
+],
+"deed.played": [
+"played with",
+"あそんだ"
+],
+"deed.light": [
+"turned the light off for",
+"でんきをけした"
+],
+"sync_note": [
+"Changes reach your friends' phones in a few seconds.",
+"へんこうはすうびょうでともだちのスマホにとどくよ。"
+],
+"shared_with": [
+"With %@",
+"%@といっしょ"
+],
+"shared_badge": [
+"Shared",
+"シェアちゅう"
+],
+"shared_waiting": [
+"Shared · invite friends",
+"シェアちゅう・ともだちをさそう"
+],
+"more_pets": [
+"More pets",
+"ほかのペット"
+],
+"more_pets_line": [
+"Look after a friend's pet too (scan their code), or start another pet of your own. Each gets its own tab: swipe between them. %d of %d pets.",
+"ともだちのペットもそだてる（コードをよみとる）か、じぶんのペットをもう1ぴき。それぞれタブになるよ。スワイプできりかえ。%d/%dひき。"
+],
+"new_pet": [
+"Start another pet",
+"あたらしいペットをそだてる"
+],
+"new_pet_toast": [
+"A new egg, in a tab of its own. Swipe to go back.",
+"あたらしいたまご！スワイプでもどれるよ。"
+],
+"pets_full": [
+"That's %d pets, the most you can have. Let one go to make room.",
+"ペットは%dひきまでだよ。"
+],
+"pets_title": [
+"Your pets",
+"あなたのペット"
+],
+"pets_add": [
+"Pet",
+"ペット"
+],
+"pets_line": [
+"Up to 4 pets, your own and friends'. Tap one to show it, or swipe on the home screen.",
+"じぶんのペットとともだちのペット、4ひきまで。タップでひょうじ、ホームでスワイプ。"
+],
+"pets_free": [
+"Free place",
+"あき"
+],
+"pets_locked": [
+"Kibi Plus",
+"Kibi Plus"
+],
+"pets_plus": [
+"More pets come with Kibi Plus.",
+"ペットをふやすにはKibi Plus。"
+],
+"pets_plus_title": [
+"More pets with Kibi Plus",
+"Kibi Plusでペットをふやす"
+],
+"pets_plus_line": [
+"Members look after up to %d pets at once: hatch more eggs, and join friends' pets without giving up your own.",
+"メンバーは%dひきまでいっしょにそだてられます。たまごをふやしたり、じぶんのペットはそのままでともだちのペットにさんかしたり。"
+],
+"pets_add_q": [
+"Add a pet",
+"ペットをふやす"
+],
+"hatch_egg": [
+"Hatch a new egg",
+"あたらしいたまご"
+],
+"join_friend_pet": [
+"Join a friend's pet",
+"ともだちのペットにさんか"
+],
+"join_friend_line": [
+"Scan the code from a friend's Together page: you'll both look after the same pet.",
+"ともだちの「いっしょに」のコードをよみとると、おなじペットをいっしょにそだてられます。"
+],
+"pet_yours": [
+"Just yours",
+"あなただけ"
+],
+"pet_shared": [
+"Shared by you",
+"シェアちゅう"
+],
+"pet_friends": [
+"A friend's pet",
+"ともだちのペット"
+],
+"let_go": [
+"Let go",
+"おわかれ"
+],
+"let_go_q": [
+"Let %@ go?",
+"%@とおわかれする？"
+],
+"let_go_body": [
+"%@ goes to live with a kind family, and its place is free again. It stays in your journal.",
+"%@はやさしいかぞくのところへ。あきができます。ジャーナルにはのこります。"
+],
+"released": [
+"%@ went to a kind new home.",
+"%@はあたらしいおうちへ。"
+],
+"cause.away": [
+"went to a kind new home",
+"あたらしいおうちへ"
+],
+"mistakes_short": [
+"%d mistakes",
+"ミス%d"
+],
+"mistakes_stat": [
+"Mistakes",
+"ミス"
+],
+"set_general": [
+"General",
+"いっぱん"
+],
+"set_test": [
+"Test",
+"テスト"
+],
+"tour_again": [
+"Show the tour",
+"ツアーをみる"
+],
+"gc_rankings": [
+"Rankings",
+"ランキング"
+],
+"sage_preview": [
+"Preview the Wise Elder page",
+"ちょうろうのページをみる"
+],
+"avatar_title": [
+"Your avatar",
+"あなたのアバター"
+],
+"avatar_make": [
+"Make your avatar",
+"アバターをつくる"
+],
+"avatar_edit": [
+"Change your avatar",
+"アバターをかえる"
+],
+"avatar_shuffle": [
+"Shuffle",
+"シャッフル"
+],
+"avatar_face": [
+"Face",
+"かお"
+],
+"avatar_skin": [
+"Skin",
+"はだ"
+],
+"avatar_eyes": [
+"Eyes",
+"め"
+],
+"avatar_mouth": [
+"Mouth",
+"くち"
+],
+"avatar_hair": [
+"Hair",
+"かみ"
+],
+"avatar_hairColor": [
+"Hair colour",
+"かみのいろ"
+],
+"avatar_hat": [
+"Hat",
+"ぼうし"
+],
+"avatar_shirt": [
+"Top",
+"ふく"
+],
+"avatar_back": [
+"Background",
+"はいけい"
+],
+"avatar_plus_note": [
+"The parts with a lock come with Kibi Plus. Try them on as much as you like.",
+"かぎのパーツはKibi Plusでつかえるよ。ためしてみるのはじゆう。"
+],
+"alb_journey": [
+"Journal",
+"にっき"
+],
+"alb_story": [
+"Story",
+"おはなし"
+],
+"alb_helpers": [
+"Helpers",
+"おせわ"
+],
+"alb_pets": [
+"Pets",
+"ペット"
+],
+"alb_collection": [
+"Collection",
+"ずかん"
+],
+"journey_empty": [
+"Its story starts when the egg hatches.",
+"たまごがかえると、ものがたりがはじまるよ。"
+],
+"helpers_title": [
+"Who looked after %@",
+"%@をおせわしたひと"
+],
+"helpers_none": [
+"Share %@ with friends (Friends › Together) and you'll see here who did what.",
+"%@をともだちとシェアすると（ともだち › いっしょに）、だれがなにをしたかここにでるよ。"
+],
+"helpers_soon": [
+"As you and your friends look after %@, it all adds up here.",
+"みんなが%@をおせわすると、ここにたまっていくよ。"
+],
+"helpers_times": [
+"%d times",
+"%dかい"
+],
+"album_pets": [
+"Pets you've raised",
+"そだてたペット"
+],
+"sage": [
+"Wise Elder",
+"ちょうろう"
+],
+"sage_title": [
+"%@ is a Wise Elder!",
+"%@はちょうろうになった！"
+],
+"sage_body": [
+"A whole life without a single care mistake: almost nobody gets here. %1$@ stays with you %2$d days longer.",
+"いちどもおせわミスなし。ほとんどだれもたどりつけないよ。%1$@はあと%2$dにちいっしょにいられます。"
+],
+"sage_share": [
+"%@ became a Wise Elder in Kibi!",
+"%@がKibiでちょうろうになった！"
+],
+"sage_share_button": [
+"Share the badge",
+"バッジをシェア"
+],
+"sage_ok": [
+"Wonderful",
+"すごい！"
+],
+"sage_badge_line": [
+"Wise Elder · %@, no care mistakes",
+"ちょうろう・%@・ミスなし"
+],
+"j.sage": [
+"Became a Wise Elder",
+"ちょうろうになった"
+],
+"to_stars": [
+"Send to the stars",
+"ほしにおくる"
+],
+"to_stars_named": [
+"Send %@ to the stars",
+"%@をほしにおくる"
+],
+"to_stars_body_shared": [
+"%@ stops being shared with your friends, goes to live among the stars, and a new egg takes its place. It stays in your album.",
+"%@はともだちとのシェアをやめて、ほしになるよ。かわりにあたらしいたまごがくるよ。アルバムにはのこるよ。"
+],
+"to_stars_body_friend": [
+"%@ belongs to a friend: you'll stop looking after it, and it stays with them.",
+"%@はともだちのペットだよ。おせわをやめて、ともだちのところにのこるよ。"
+],
+"to_stars_hint": [
+"Say goodbye and start again with a new egg",
+"おわかれして、あたらしいたまごからはじめる"
+],
+"to_stars_q": [
+"Send %@ to the stars?",
+"%@をほしにおくる？"
+],
+"to_stars_body": [
+"%@ goes to live among the stars. It's your only pet: would you like to hatch a new egg in its place? It stays in your album.",
+"%@はほしになります。ほかにペットがいないので、あたらしいたまごをかえしますか？アルバムにはのこります。"
+],
+"to_stars_toast": [
+"Off to the stars. A new egg is here!",
+"ほしになったよ。あたらしいたまご！"
+],
+"to_stars_toast_more": [
+"Off to the stars. It stays in your album.",
+"ほしになったよ。アルバムにのこるよ。"
+],
+"to_stars_egg": [
+"Send it and hatch a new egg",
+"おくって、あたらしいたまごをかえす"
+],
+"to_stars_body_more": [
+"%@ goes to live among the stars. It stays in your album, and your other pets carry on.",
+"%@はほしになります。アルバムにはのこり、ほかのペットはそのまま。"
+],
+"to_stars_body_shared_more": [
+"%@ stops being shared with your friends and goes to live among the stars. It stays in your album.",
+"%@はともだちとのシェアをやめて、ほしになるよ。アルバムにはのこるよ。"
+],
+"to_stars_hint_more": [
+"Say goodbye. It stays in your album",
+"おわかれする。アルバムにはのこるよ"
+],
+"cause.stars": [
+"sent to the stars",
+"ほしになった"
+],
+"joining": [
+"Joining %@…",
+"%@にさんかちゅう…"
+],
+"joined_toast": [
+"%@ is here! Swipe to switch pets.",
+"%@がきたよ！スワイプでペットをきりかえ。"
+],
+"joined_toast_one": [
+"%@ is here! You're looking after it together now.",
+"%@がきたよ！いっしょにおせわしよう。"
+],
+"n.hungry": [
+"%@ is hungry!",
+"%@がおなかをすかせてるよ！"
+],
+"woke_hungry": [
+"%@ woke up hungry! Feed it and it goes back to sleep",
+"%@がおなかがすいて おきちゃった！ごはんをあげると またねるよ"
+],
+"n.dirty": [
+"%@ made a mess",
+"%@がうんちしたよ"
+],
+"n.sick": [
+"%@ doesn't feel well",
+"%@のぐあいがわるいみたい"
+],
+"n.bored": [
+"%@ wants to play",
+"%@があそびたがってるよ"
+],
+"n.sleep": [
+"%@ is sleepy: lights off?",
+"%@がねむそう。でんきをけしてあげて"
+],
+"n.hatch": [
+"Your egg is hatching!",
+"たまごがかえるよ！"
+],
+"n.body": [
+"Tap to look after them",
+"タップしておせわしよう"
+],
+"item.apple": [
+"Apple",
+"りんご"
+],
+"item.fish": [
+"Fish",
+"おさかな"
+],
+"item.parfait": [
+"Parfait",
+"パフェ"
+],
+"item.vitamin": [
+"Vitamins",
+"ビタミン"
+],
+"item.ball": [
+"Ball",
+"ボール"
+],
+"item.musicbox": [
+"Music box",
+"オルゴール"
+],
+"item.hat_bow": [
+"Bow",
+"リボン"
+],
+"item.hat_flower": [
+"Flower",
+"おはな"
+],
+"item.hat_cap": [
+"Cap",
+"キャップ"
+],
+"item.hat_party": [
+"Party hat",
+"パーティー"
+],
+"item.hat_crown": [
+"Crown",
+"おうかん"
+],
+"item.milk": [
+"Milk",
+"ミルク"
+],
+"item.cookie": [
+"Cookie",
+"クッキー"
+],
+"item.strawberry": [
+"Strawberry",
+"いちご"
+],
+"item.candy": [
+"Candy",
+"キャンディ"
+],
+"item.donut": [
+"Donut",
+"ドーナツ"
+],
+"item.fries": [
+"Fries",
+"ポテト"
+],
+"item.taiyaki": [
+"Taiyaki",
+"たいやき"
+],
+"item.icecream": [
+"Ice cream",
+"アイス"
+],
+"item.cupcake": [
+"Cupcake",
+"カップケーキ"
+],
+"item.sushi": [
+"Sushi",
+"おすし"
+],
+"item.burger": [
+"Burger",
+"ハンバーガー"
+],
+"item.pizza": [
+"Pizza",
+"ピザ"
+],
+"item.ramen": [
+"Ramen",
+"ラーメン"
+],
+"item.yarn": [
+"Yarn",
+"けいと"
+],
+"item.kite": [
+"Kite",
+"たこ"
+],
+"item.robot": [
+"Robot",
+"ロボット"
+],
+"item.plush": [
+"Teddy",
+"ぬいぐるみ"
+],
+"item.hat_beanie": [
+"Beanie",
+"ニットぼう"
+],
+"item.hat_witch": [
+"Witch hat",
+"まじょのぼうし"
+],
+"item.hat_chef": [
+"Chef hat",
+"コックぼう"
+],
+"item.hat_tiara": [
+"Tiara",
+"ティアラ"
+],
+"your_pet": [
+"Your pet",
+"ペット"
+],
+"open_kibi": [
+"Open Kibi",
+"Kibiをひらいてね"
+]
+}

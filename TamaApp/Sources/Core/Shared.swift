@@ -20,6 +20,8 @@ struct WidgetSnapshot: Codable {
     var reactionAt: Date?
     /// Where the pet hopped to after the last press (cells from the middle).
     var spot: Int?
+    /// The app's language ("es", "zh-Hans"…); older snapshots only have `japanese`.
+    var lang: String? = nil
 }
 
 /// A button pressed on the widget, and which pet's widget it was (nil: the pet on screen).
@@ -245,5 +247,24 @@ enum Shared {
     private static func delete(_ key: String) {
         SecItemDelete(query(key, group: group) as CFDictionary)
         if group != nil { SecItemDelete(query(key, group: nil) as CFDictionary) }
+    }
+}
+
+/// The other languages' words (Resources/l10n/<code>.lproj/Localizable.strings), read once each.
+/// Shared by the app and the widget.
+enum Words {
+    nonisolated(unsafe) private static var cache: [String: [String: String]] = [:]
+    private static let lock = NSLock()
+
+    static func lookup(_ key: String, _ code: String) -> String? {
+        lock.lock(); defer { lock.unlock() }
+        if let t = cache[code] { return t[key] }
+        var t: [String: String] = [:]
+        if let url = Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: code),
+           let d = NSDictionary(contentsOf: url) as? [String: String] {
+            t = d
+        }
+        cache[code] = t
+        return t[key]
     }
 }

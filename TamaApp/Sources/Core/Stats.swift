@@ -142,7 +142,7 @@ final class Stats {
             "build": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
             "model": Self.model,
             "os": UIDevice.current.systemVersion,
-            "lang": Prefs.shared.isJapanese ? "ja" : "en",
+            "lang": Prefs.shared.code,
             "region": Locale.current.region?.identifier ?? "",
             "channel": Self.channel,
             "days": days,

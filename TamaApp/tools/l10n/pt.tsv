@@ -1,0 +1,602 @@
+sp.cat	Gato
+sp.rabbit	Coelho
+sp.dog	Cachorro
+sp.bear	Urso
+sp.chick	Pintinho
+sp.fox	Raposa
+sp.penguin	Pinguim
+sp.unicorn	Unicórnio
+st.egg	Ovo
+st.baby	Bebê
+st.child	Criança
+st.teen	Adolescente
+st.adult	Adulto
+st.senior	Idoso
+gen	GER.%d
+day	DIA %d
+days	%d dias
+day1	1 dia
+hours	%d horas
+care	Cuidados
+hunger	Fome
+happy	Alegria
+energy	Energia
+clean	Limpeza
+health	Saúde
+health_sick	Saúde · doente
+discipline	Disciplina
+weight	Peso
+mistakes	Descuidos
+age	Dias de vida
+steps	Passos hoje
+coins	Moedas
+ok	Tudo bem
+hungry	Com fome
+sad	Entediado
+sleepy	Com sono
+asleep	Dormindo
+dirty	Sujo
+sick	Doente
+lonely	Sozinho
+tantrum	Levado
+weak	Fraco
+egg_status	Aquecendo
+feed	Comer
+play	Brincar
+wash	Limpar
+light	Luz
+medicine	Remédio
+scold	Educar
+teach	Educar
+walk	Passeio
+shop	Loja
+pet	Bichinho
+meal	Refeição
+snack	Lanche
+meal_line	Mata a fome. +1 g
+snack_line	Anima. +2 g
+full	Tô cheio!
+yum	Delícia!
+sparkly	Brilhando!
+no_need	Nada pra limpar
+better	Já está melhor
+not_sick	Não está doente — eca!
+lights_on	Luz acesa
+lights_off	Luz apagada
+sleeping_now	Shh, está dormindo
+pet_happy	Ronron
+hatched	Nasceu um %@!
+evolved	Agora: %@!
+name_title	Dê um nome
+name_ok	Vamos lá
+died_title	%@ foi para as estrelas
+died_line	Viveu %@ · Ger. %d
+new_egg	Um ovo novo
+cause.hunger	de fome
+cause.sick	de doença
+cause.sad	de tristeza
+cause.age	de velhice, em paz
+cause.dirty	por falta de cuidados
+level_up	Evoluiu!
+best	Recorde: %@
+journey	O diário de %@
+j.day	DIA %d
+j.hatched	Nasceu: um %@!
+j.named	Ganhou o nome %@
+j.evolved	Cresceu: %@
+j.sick	Pegou um resfriado
+j.cured	Melhorou
+j.visit	%@ veio brincar
+j.walk	Passeio de 10.000 passos juntos
+form_star	Tão bem cuidado que virou uma estrela!
+form_scruffy	Meio desarrumado… mais cuidados da próxima vez
+tab_visit	Encontro
+tab_together	Juntos
+my_code	O código do seu bichinho. Um amigo escaneia no Kibi e os bichinhos se encontram pra brincar.
+scan_code	Escanear código de um amigo
+scan_line	Aponte a câmera para o código do bichinho do seu amigo.
+no_camera	A câmera não escaneia códigos neste aparelho. Cole o link em vez disso.
+together_start	Compartilhar %@ com um amigo
+together_send	Enviar convite
+together_text	Me ajuda a cuidar de %@ no Kibi!
+together_setup	O compartilhamento funciona quando o espaço do bichinho no iCloud estiver pronto.
+save	Salvar
+you_appear_as	Seus amigos te veem como
+edit_name	Mudar seu nome
+syncing	Sincronizando…
+stop_sharing	Parar de compartilhar
+leave_shared	Parar de cuidar
+join_title	Cuidar de %@ juntos?
+cancel	Cancelar
+share_failed	Não foi possível acessar o iCloud. Tente de novo daqui a pouco.
+share_setup	O iCloud ainda não está pronto para bichinhos compartilhados. Tente mais tarde.
+cloud_title	Seu bichinho no iCloud
+cloud_body	Seu iCloud já tem %@ de outro aparelho, e este aparelho tem %@. O Kibi mantém um bichinho em todos os seus aparelhos — qual deles?
+cloud_use	Usar %@
+cloud_keep	Manter %@
+cloud_pet	%@, o %@
+cloud_egg	um ovo de %@
+share_full	Seu armazenamento do iCloud está cheio.
+share_off	Bichinhos compartilhados ainda não estão ativados.
+share_icloud	Entre no iCloud em Ajustes para compartilhar um bichinho.
+share_offline	Offline. Tudo atualiza quando você voltar a se conectar.
+share_ended	O dono de %@ parou de compartilhar.
+j.joined	Começou a cuidar de %@ com um amigo
+rest	Descanso
+energy_boxes	Energia
+e_energy	energia
+streak_toast	%d dias seguidos! +%d moedas, +1 energia
+charged	Carregado! +1 energia
+steps_paid	+%d moedas pelos seus passos!
+entry_cost	Para jogar
+entry_win	Prêmio
+play_now	Jogar!
+win_short	Ganhe %d
+use_one	Usar um (×%d)
+no_energy	Sem energia! Cada jogo usa uma caixa. Dê vitaminas ou eletrólitos para jogar mais, ou espere: uma volta por dia.
+no_coins	Moedas insuficientes para este jogo.
+arcade_line	Cada jogo uma vez por dia, por metade do prêmio em moedas mais uma caixa de energia. Vença para levar o prêmio inteiro.
+walk_capped	Você já ganhou todas as moedas de passos de hoje!
+earn_energy	Energia: cada jogo usa uma caixa. Vitaminas e eletrólitos recarregam.
+earn_charge	Carregue o celular e o bichinho recarrega também: +1 energia por dia
+powers	Poderes
+power_on	Ativo
+shop_line_power	Amuletos que cortam uma necessidade pela metade, pra sempre, para todos os bichinhos. O trevo vale para o próximo ovo.
+power.clover	Próximo ovo: 20× mais chance de unicórnio
+power.p_shield	Fica doente metade das vezes
+power.p_belly	Sente fome na metade da velocidade
+power.p_soap	Faz cocô metade das vezes e fica limpo por mais tempo
+power.p_sun	A alegria cai na metade da velocidade
+item.p_shield	Amuleto da saúde
+item.p_belly	Barriga cheia
+item.p_soap	Amuleto da limpeza
+item.p_sun	Amuleto do sol
+item.p_mend	Poção de cura
+power.p_mend	Apaga um descuido: vida mais longa (usada na hora)
+mend_none	Nenhum descuido para apagar.
+mend_yum	Já está melhor
+mend_toast	Um descuido apagado. Restam %d.
+item.p_youth	Fonte da juventude
+power.p_youth	Volta a ser criança, com uma vida inteira nova (uma vez por bichinho)
+youth_title	Fonte da juventude
+youth_body	Seu bichinho volta a ser criança e ganha uma vida inteira pela frente. Ele mantém o nome e tudo o que tem. Cada bichinho pode beber uma vez.
+youth_yes	Beber · %d moedas
+youth_no	Só um adolescente, adulto ou idoso pode beber, e só uma vez.
+j.youth	Bebeu da fonte da juventude
+plus_line	Jogue todos os jogos quanto quiser e cuide de até 4 bichinhos.
+plus_p4	Até 4 bichinhos: choque mais ovos e entre nos bichinhos dos amigos, cada um na sua aba
+plus_on	Você é membro, obrigado! Jogue à vontade, com até 4 bichinhos.
+plus_p1	Cada jogo do fliperama quantas vezes quiser por dia (grátis: uma vez por dia cada)
+plus_p2	Os jogos ainda custam moedas e uma caixa de energia
+plus_p3	Nos ajuda a criar mais jogos, chapéus e bichinhos
+plus_buy	Assinar · %@ por mês
+plus_renew	Renova todo mês · cancele quando quiser
+plus_small	O Kibi Plus custa %@ por mês, cobrado na sua conta Apple. A assinatura renova automaticamente, a menos que seja cancelada pelo menos 24 horas antes do fim do mês. Gerencie ou cancele em Ajustes › seu nome › Assinaturas.
+plus_restore	Restaurar
+terms	Termos de Uso
+privacy	Privacidade
+plus_manage	Gerenciar assinatura
+plus_none	Nenhuma assinatura Kibi Plus encontrada nesta conta Apple.
+played_today	Jogado hoje
+once_a_day	Cada jogo uma vez por dia. Volte amanhã, ou jogue sem limite com o Kibi Plus.
+your_data	Seus dados
+share_stats	Compartilhar estatísticas anônimas
+erase_button	Apagar todos os meus dados
+erase_title	Apagar todos os seus dados?
+erase_body	Seu bichinho, álbum, moedas, itens e ajustes são apagados deste aparelho, as estatísticas enviadas daqui são apagadas do nosso servidor, e um bichinho cuidado em conjunto deixa de ser compartilhado. Isso não pode ser desfeito. As compras ficam na sua conta Apple; cancele o Kibi Plus em Ajustes › seu nome › Assinaturas.
+erase_yes	Apagar tudo
+erase_done	Tudo apagado
+erase_offline	Apagado aqui. Não deu para acessar o servidor, mas suas estatísticas lá não estão mais ligadas a este aparelho.
+g.flap	Bater asas
+g.flap_line	Toque para voar entre as cercas. 10 para vencer.
+g.flap.s1	Toque em qualquer lugar para subir. Solte e o bichinho desce.
+g.flap.s2	Passe pelos buracos — encostou na cerca ou no chão, acabou.
+g.flap.s3	Moedas flutuam em alguns buracos. Fica mais rápido e os buracos mais estreitos.
+g.flap.goal	Passe 10 para vencer, depois continue para um recorde.
+item.drink	Eletrólitos
+item.clover	Trevo da sorte
+item.drum	Tambor
+item.balloon	Balão
+item.hat_santa	Gorro de Natal
+item.hat_pirate	Chapéu de pirata
+item.hat_cowboy	Chapéu de caubói
+item.hat_halo	Auréola
+item.hat_propeller	Hélice
+item.hat_tophat	Cartola
+item.hat_viking	Viking
+item.hat_bunny	Orelhas de coelho
+item.hat_sunhat	Chapéu de sol
+item.hat_wizard	Chapéu de mago
+item.hat_sprout	Brotinho
+item.hat_mushroom	Cogumelo
+item.hat_beret	Boina
+how_to_play	Como jogar
+lets_play	Vamos jogar!
+g.reward	Jogar custa %d moedas e 1 energia. Vencer dá %d moedas e deixa seu bichinho feliz.
+memory_shuffle_hint	2 erros e seu bichinho troca duas cartas
+memory_shuffled	Trocadas! Fique de olho…
+g.guess.s1	Seu bichinho vai pular para a esquerda ou para a direita.
+g.guess.s2	Toque no lado para onde você acha que ele vai pular.
+g.guess.s3	Cinco rodadas. Um coração acende a cada acerto.
+g.guess.goal	Acerte 3 de 5 para vencer.
+g.catcher.s1	Estrelas e corações caem do céu — pegue com o seu bichinho.
+g.catcher.s2	Deslize em qualquer lugar da tela, ou toque nas setas, para se mexer.
+g.catcher.s3	Caveiras tiram 3 pontos, e são muitas. Moedas valem 2. Fica mais rápido conforme o tempo acaba.
+g.catcher.goal	Pegue 12 em 20 segundos.
+g.maze.s1	Está um breu. A lanterna do bichinho só ilumina à frente, e a luz para nas paredes.
+g.maze.s2	Deslize ou use as setas. O bichinho anda até uma parede ou curva.
+g.maze.s3	Empurre contra uma parede para iluminar nessa direção. Os lugares por onde passou continuam um pouco visíveis.
+g.maze.goal	Ache a estrela antes que o tempo acabe. Cada partida é um labirinto novo.
+g.bounce.s1	Seu bichinho é a bola! Deslize para mover a raquete, solte para lançar.
+g.bounce.s2	Onde ele bate na raquete define o ângulo — as pontas mandam para o lado.
+g.bounce.s3	Tijolos prateados precisam de duas batidas. Tijolos de moeda dão 2 moedas de verdade, vencendo ou não.
+g.bounce.goal	Quebre todos os tijolos. Você só tem 2 vidas.
+g.match.s1	Deslize um lanche até o vizinho para trocar, ou toque em um e depois no outro.
+g.match.s2	Três ou mais em linha somem e o resto cai.
+g.match.s3	Uma linha que forma outra faz uma corrente: x2, x3 e mais.
+g.match.goal	Faça 600 pontos em 20 jogadas.
+g.memory.s1	Vire duas cartas. Um par fica aberto.
+g.memory.s2	Cuidado com as parecidas: maçã e morango, biscoito e donut, sushi e peixe…
+g.memory.s3	A cada dois erros, seu bichinho troca duas cartas viradas. Veja quais se mexem!
+g.memory.goal	Ache os 12 pares em 2 minutos.
+g.hop.s1	Seu bichinho corre sozinho.
+g.hop.s2	Toque para pular cocôs e pedras. Segure para planar mais longe.
+g.hop.s3	Depois vêm em dupla — segure para essas. Fica cada vez mais rápido, e moedas no ar também contam.
+g.hop.goal	Passe 15 para vencer, depois continue para um recorde.
+arcade	Fliperama
+tap_start	TOQUE PARA COMEÇAR
+clear	CONSEGUIU!
+game_over	FIM DE JOGO
+new_best	NOVO RECORDE!
+close	Fechar
+g.guess	Esquerda ou direita
+g.guess_line	Adivinhe para onde seu bichinho pula. 3 de 5 para vencer.
+g.catcher	Pega-pega
+g.catcher_line	Pegue estrelas e corações, desvie das caveiras. 12 em 20 segundos.
+g.maze	Labirinto
+g.maze_line	Guie seu bichinho no escuro até a estrela.
+g.bounce	Quica
+g.bounce_line	Seu bichinho é a bola. Quebre tijolos, junte moedas.
+g.match	Lanches em linha
+g.match_line	Junte 3 lanches iguais. 600 em 20 jogadas.
+g.memory	Memória
+g.memory_line	12 pares, cartas parecidas e um bichinho que troca as cartas.
+g.hop	Pulo
+g.hop_line	Toque para pular cocôs e pedras. Segure para planar.
+guess	Esquerda ou direita?
+left	Esquerda
+right	Direita
+win	Venceu! +%d moedas
+again	De novo
+done	Pronto
+too_tired	Cansado demais para brincar
+walk_title	Passeio juntos
+walk_today_label	passos hoje, pelo Saúde da Apple
+walk_how	O que seus passos fazem
+walk_r1_t	Moedas
+walk_r1_b	10 moedas a cada 5.000 passos, até 40 moedas por dia.
+walk_r1_s	%d ganhas hoje
+walk_r2_t	Um bichinho feliz e em forma
+walk_r2_b	A cada 2.000 passos é um passeio juntos: +15 de alegria e 1 grama a menos.
+walk_r2_s	%d passeios hoje
+walk_r3_t	O grande passeio
+walk_r3_b	10.000 passos num dia: +25 de saúde e +20 de energia, uma vez por dia.
+walk_done	Feito por hoje!
+walk_left	Faltam %d passos
+walk_r4_t	Companhia
+walk_r4_b	Cada passeio conta como tempo juntos, então seu bichinho não se sente sozinho.
+walk_note	Os passos zeram à meia-noite. As recompensas chegam quando você abre o Kibi.
+walk_allow	Contar meus passos
+walk_none	A contagem de passos está desligada. Ative Movimento e Condicionamento para o Kibi no app Ajustes.
+walk_next	Mais 10 moedas com %d passos
+shop_title	Loja
+owned	Você tem: %d
+wear	Usar
+take_off	Tirar
+not_enough	Moedas insuficientes
+toy_box	Caixa de brinquedos
+toy_box_tap	Toque num brinquedo para brincar
+toy_box_fun	Que divertido!
+toy_box_none	Ainda sem brinquedos
+toy_box_shop	Brinquedos na Loja
+shop_line_toy	Os brinquedos são seus pra sempre — ficam na caixa de brinquedos, no topo de Brincar.
+food	Comida
+toys	Brinquedos
+hats	Chapéus
+get_coins	Pegar moedas
+have_it	Seu
+e_food	fome
+e_fun	alegria
+e_health	saúde
+shop_line_food	Gostosuras da loja. Refeições e lanches do botão Comer são sempre grátis.
+shop_line_hat	Chapéus são seus pra sempre. Toque em um que você tem para usar.
+coins_line	Ganhe moedas jogando, ou pegue uma bolsa na App Store. Cada pacote é uma compra única, nunca uma assinatura.
+pack_small	Bolsa de moedas
+pack_medium	Baú de moedas
+pack_large	Montanha de moedas
+pack_line	%d moedas
+earn_title	Como ganhar moedas
+earn_games	Vença um jogo: 10–30 moedas (jogar custa metade e 1 energia)
+earn_walk	Caminhe: 10 moedas a cada 5.000 passos (40 por dia)
+earn_grow	Seu bichinho cresce: 25 moedas
+earn_friends	Um amigo visita: 5 moedas por dia
+earn_daily	Abra o Kibi todo dia: 5 moedas, até 15 após uma semana seguida, e 1 energia de volta
+store_down	A App Store não está respondendo agora. Tente de novo daqui a pouco.
+store_pending	Sua compra está aguardando aprovação.
+album	Álbum
+album_empty	Os bichinhos que vão para as estrelas são lembrados aqui.
+collection	Coleção
+secret	Segredo
+friends	Amigos
+friends_line	Encontro: mostre o cartão do seu bichinho a um amigo (ou envie). Quando ele escanear, os bichinhos se encontram nos dois celulares e os dois ficam mais felizes.
+invite	Convidar um amigo
+invite_text	🐾 %@, o %@, quer brincar com você! Abra no Kibi: %@
+invite_title	Encontro com %@
+enter_code	Colar o cartão de um amigo
+visit	Encontro!
+visited_line	%2$@ brincou com %1$@
+visit_bonus	Os dois bichinhos estão mais felizes, nos dois celulares. +5 moedas (uma vez por dia por amigo).
+own_code	Esse é o cartão do seu próprio bichinho!
+j.visited	Brincou com %@
+j.calmed	Se acalmou depois de uma birra
+visit_line	%@ veio brincar com %@
+met	Amigos conhecidos
+bad_code	Não foi possível ler esse cartão
+settings	Ajustes
+language	Idioma
+lang.system	Automático
+sounds	Sons
+haptics	Vibração
+notifications	Chamar quando precisar de você
+tutorial_again	Como jogar
+tour_hi_t	Este é o seu Kibi
+tour_hi_b	Um bichinho de pixels que vive no seu celular em tempo real — mesmo com o app fechado, ele sente fome, sono e fica levado. Um tour rapidinho.
+tour_pet_t	Seu bichinho
+tour_pet_b_egg	Este ovo choca em poucos minutos. Toque no bichinho para fazer carinho. Quando ele precisar de você, um balão mostra o que há de errado — responda em 15 minutos, senão é um descuido.
+tour_pet_b	Toque no bichinho para fazer carinho. Quando ele precisar de você, um balão mostra o que há de errado — responda em 15 minutos, senão é um descuido.
+tour_care_t	Cuidar
+tour_care_b	Dê comida, limpe o cocô, dê remédio quando aparecer um termômetro e apague a luz à noite para ele dormir bem. Passeio conta seus passos e dá moedas.
+tour_teach_t	Educar
+tour_teach_b	Acalme uma birra ou dê uma liçãozinha — até 3 por dia. Boas maneiras ajudam a virar um adulto estrela e a viver mais. Nada de guloseimas durante a birra!
+tour_play_t	Brincar
+tour_play_b	Oito minijogos estrelando o seu bichinho. Ganhe moedas para gastar na Loja com comida, chapéus, poderes e poção de cura.
+tour_friends_t	Amigos
+tour_friends_b	Juntos: compartilhe este bichinho com até 5 amigos e cuidem dele em equipe. Encontro: escaneie o código de um amigo e os dois bichinhos ficam mais felizes.
+tour_pets_t	Seus bichinhos
+tour_pets_b	Com o Kibi Plus você cuida de até 4 bichinhos — choque outro ovo ou entre no bichinho de um amigo. Eles ficam aqui em fila; deslize sobre o bichinho para trocar.
+tour_bars_t	Como ele está
+tour_bars_b	Fome, alegria, descanso, limpeza, saúde e disciplina. Um Kibi bem amado vive até 24 dias; cada descuido tira mais de um dia, e um bichinho faminto pode morrer em poucas horas.
+tour_top_t	Moedas e mais
+tour_top_b	Suas moedas e energia de jogo, o álbum com o diário de cada bichinho e os Ajustes (com Rever o tour, se precisar).
+tour_ready_t	Pronto?
+tour_ready_b	Seu nome, para os amigos saberem quem está ajudando, e deixe o bichinho te chamar quando precisar de algo.
+tour_go	Vamos lá
+ob_bell	Pode me chamar
+ob_bell_on	Ele pode te chamar
+ob_bell_off	Sem chamadas (mude em Ajustes)
+tut1_t	Bem-vindo ao Kibi
+tut1_b	Um ovo está esperando. Toque para mantê-lo quentinho e veja quem nasce — gato, coelho, cachorro, urso, pintinho, raposa ou pinguim… e dizem que existe um secreto.
+tut2_t	Dê comida
+tut2_b	As barras embaixo mostram como ele está. Dê refeições quando a Fome estiver baixa; lanches deixam feliz mas engordam. A comida da loja dá mais.
+tut3_t	Limpar e cuidar
+tut3_b	Limpe o cocô antes que ele fique sujo e doente. Se ficar doente (aparece um termômetro), dê remédio até melhorar. Toque no bichinho para fazer carinho.
+tut4_t	Dia e noite
+tut4_b	Ele dorme à noite — apague a luz para ele descansar bem. A barra Descanso mostra se está com sono. Fome de madrugada? Ele acorda para comer e volta a dormir.
+tut5_t	Quando ele chama
+tut5_b	Quando precisa de você, ele apita e mostra o que há de errado. Responda em 15 minutos, senão é um descuido. Está levado sem motivo? Toque em Educar para acalmar — a Disciplina sobe. Nada de guloseimas, isso mima!
+tut6_t	Crescendo
+tut6_b	Bebê, criança, adolescente, adulto, idoso. Com poucos descuidos e Disciplina 50 ou mais, vira um adulto estrela dourada; pouco cuidado deixa desarrumado. Cada bichinho criado entra no diário.
+tut7_t	Passeio juntos
+tut7_b	Leve o celular com você: a cada 5.000 passos, 10 moedas; a cada 2.000, ele fica mais feliz e magrinho; e 10.000 num dia dão um grande bônus de saúde.
+tut8_t	O fliperama
+tut8_b	Brincar abre oito jogos com o seu bichinho, cada um uma vez por dia (sem limite com o Kibi Plus). Um jogo custa metade do prêmio mais uma caixa de energia; vitaminas e eletrólitos recarregam, e uma caixa volta por dia.
+tut9_t	A loja
+tut9_b	Gaste moedas com comida, brinquedos, chapéus e poderes — amuletos que cortam uma necessidade pela metade pra sempre. Os chapéus aparecem no bichinho. Nada é de graça, então economize!
+tut10_t	Amigos
+tut10_b	Escaneie o QR code de um amigo para um encontro — os dois bichinhos ficam mais felizes, nos dois celulares. Ou compartilhe seu bichinho com até 5 amigos e cuidem juntos.
+start	Começar
+next	Próximo
+skip	Pular
+teach_calm	Calminho!
+teach_calm_toast	Acalmou · Disciplina +%d
+teach_sit	Senta!
+teach_wait	Espera…
+teach_please	Diz por favor!
+teach_share	Divide direitinho!
+teach_learn_toast	Uma lição · Disciplina +%d (mais %d hoje)
+teach_enough	Chega por hoje
+teach_enough_toast	Três lições hoje — já está bom. Eduque de novo quando ele ficar levado.
+spoiled_toast	Mimado! Uma guloseima para a birra, mas Disciplina −%d
+teach_title	Educar
+teach_body	Educar ajuda seu bichinho a se comportar. Nunca o deixa triste.\n\nQuando ele está levado (um balão rabiscado, o botão fica lilás), Educar acalma: Disciplina +%d.\n\nQuando está bonzinho, Educar dá uma liçãozinha (senta, espera, diz por favor): Disciplina +%d, %d por dia.\n\nNada de guloseimas durante a birra — isso mima, −%d.\n\nDisciplina agora: %d/100. Segure o botão para ver isto de novo.
+teach_now	Educar agora
+got_it	Entendi
+on_screen	na tela
+pane_back	Toque para voltar ao seu bichinho
+join_tab	Adicionar %@ como novo bichinho
+join_replace	Substituir %@
+join_body2	%1$@ vai viver no seu celular e no do seu amigo. Adicione ao lado de %2$@ (troque lá em cima) ou substitua %2$@ (%2$@ se despede).
+join_body_full	Você já cuida de 4 bichinhos, o máximo. %1$@ só pode substituir %2$@ (%2$@ se despede).
+join_body_plus	%1$@ vai viver no seu celular e no do seu amigo, no lugar de %2$@ (%2$@ se despede). Com o Kibi Plus, poderia ter a própria aba ao lado de %2$@ — veja Seus bichinhos (+ no topo).
+together_line2	Compartilhe %@ com até %d amigos: todos veem o mesmo bichinho, e o que cada um faz aparece em todos os celulares. Sem cadastro, pelo iCloud.
+together_join_line	Tem o código de um amigo? Escaneie para ajudar a cuidar do bichinho dele — ele pode substituir o seu ou ter a própria aba (até %d bichinhos).
+together_join_plus	Tem o código de um amigo? Escaneie para ajudar a cuidar do bichinho dele. Ele fica no lugar de %1$@, ou com o Kibi Plus tem a própria aba (até %2$d bichinhos).
+join_friend_title	Entrar no bichinho de um amigo
+sync_now	Atualizado
+your_pets	Seus bichinhos
+share_state_mine	Compartilhado com %@
+share_state_waiting	Compartilhado · ninguém entrou ainda
+share_state_friend	Bichinho de %@ · você ajuda a cuidar
+share_state_none	Só seu por enquanto
+together_code2	Os amigos escaneiam isto para cuidar do mesmo bichinho
+together_full	Compartilhado com %d amigos — é o máximo. Remova alguém para convidar outra pessoa.
+your_name	Seu nome (os amigos veem)
+your_name_hint	ex. Sam
+looking_after	Cuidando
+friends_count	%d de %d amigos
+you	Você
+role_owner	Dono
+last_here	Visto %@
+ago_now	agora mesmo
+ago_min	há %d min
+ago_h	há %d h
+ago_d	há %d dias
+remove	Remover
+remove_q	Remover %@?
+remove_body	%1$@ deixa de cuidar de %2$@ e não pode voltar com o código antigo.
+stop_sharing_q	Parar de compartilhar %@?
+stop_sharing_body	Você fica com o bichinho. Todos com quem você compartilhou perdem o acesso.
+leave_q	Parar de cuidar de %@?
+leave_body	%@ volta para o dono e a aba se fecha.
+friend_anon	Um amigo
+owner_anon	O dono
+share_yours	Esse é o código do seu próprio bichinho.
+share_already	Você já cuida deste bichinho.
+share_blocked	O dono de %@ te removeu, então você não pode voltar.
+share_full5	%@ já está compartilhado com %d amigos — peça ao dono para abrir espaço.
+share_removed	O dono de %@ parou de compartilhar com você.
+away_title	Enquanto você estava fora
+away_line	Seus amigos cuidaram de %@:
+away_ok	Valeu, pessoal!
+away_toast	%@ cuidou de %@
+deed_toast	%1$@ %2$@ %3$@
+did.fed	refeições
+did.snack	lanches
+did.cleaned	limpezas
+did.medicine	remédios
+did.calmed	birras acalmadas
+did.taught	lições
+did.played	brincadeiras
+did.light	luz apagada
+deed.fed	deu comida para
+deed.snack	deu um lanche para
+deed.cleaned	limpou a sujeira de
+deed.medicine	deu remédio para
+deed.calmed	acalmou
+deed.taught	educou
+deed.played	brincou com
+deed.light	apagou a luz para
+sync_note	As mudanças aparecem nos celulares dos amigos em segundos.
+shared_with	Com %@
+shared_badge	Compartilhado
+shared_waiting	Compartilhado · convide amigos
+new_pet	Começar outro bichinho
+new_pet_toast	Um ovo novo, na sua própria aba. Deslize para voltar.
+pets_full	São %d bichinhos, o máximo. Despeça-se de um para abrir espaço.
+pets_title	Seus bichinhos
+pets_add	Bichinho
+pets_line	Até 4 bichinhos, seus e dos amigos. Toque em um para mostrar, ou deslize na tela inicial.
+pets_free	Vaga livre
+pets_locked	Kibi Plus
+pets_plus	Mais bichinhos com o Kibi Plus.
+pets_plus_title	Mais bichinhos com o Kibi Plus
+pets_plus_line	Membros cuidam de %d bichinhos ao mesmo tempo — choque mais ovos e entre nos bichinhos dos amigos sem abrir mão do seu.
+pets_add_q	Adicionar bichinho
+hatch_egg	Chocar um ovo novo
+join_friend_pet	Entrar no bichinho de um amigo
+join_friend_line	Escaneie o código da página Juntos de um amigo — vocês dois cuidam do mesmo bichinho.
+pet_yours	Só seu
+pet_shared	Compartilhado por você
+pet_friends	Bichinho de um amigo
+let_go	Despedir-se
+let_go_q	Despedir-se de %@?
+let_go_body	%@ vai morar com uma família carinhosa, e a vaga fica livre. Continua no seu diário.
+released	%@ foi para um novo lar.
+cause.away	foi para um novo lar
+mistakes_stat	Descuidos
+set_general	Geral
+set_test	Teste
+tour_again	Rever o tour
+gc_rankings	Rankings
+avatar_title	Seu avatar
+avatar_make	Crie seu avatar
+avatar_edit	Mudar seu avatar
+avatar_shuffle	Aleatório
+avatar_face	Rosto
+avatar_skin	Pele
+avatar_eyes	Olhos
+avatar_mouth	Boca
+avatar_hair	Cabelo
+avatar_hairColor	Cor do cabelo
+avatar_hat	Chapéu
+avatar_shirt	Roupa
+avatar_back	Fundo
+avatar_plus_note	Peças com cadeado vêm com o Kibi Plus. Experimente à vontade.
+alb_journey	Diário
+alb_story	História
+alb_helpers	Ajudantes
+alb_pets	Bichinhos
+alb_collection	Coleção
+journey_empty	A história começa quando o ovo choca.
+helpers_title	Quem cuidou de %@
+helpers_none	Compartilhe %@ com amigos (Amigos › Juntos) e veja aqui quem fez o quê.
+helpers_soon	Conforme você e seus amigos cuidam de %@, tudo vai somando aqui.
+helpers_times	%d vezes
+album_pets	Bichinhos que você criou
+sage	Sábio Ancião
+sage_title	%@ é um Sábio Ancião!
+sage_body	Uma vida inteira sem um único descuido — quase ninguém consegue. %1$@ fica com você mais %2$d dias.
+sage_share	%@ virou um Sábio Ancião no Kibi!
+sage_share_button	Compartilhar medalha
+sage_ok	Maravilha
+sage_badge_line	Sábio Ancião · %@ sem descuidos
+j.sage	Virou um Sábio Ancião
+to_stars	Enviar para as estrelas
+to_stars_named	Enviar %@ para as estrelas
+to_stars_body_shared	%@ deixa de ser compartilhado com seus amigos, vai viver entre as estrelas, e um ovo novo toma o lugar. Continua no seu álbum.
+to_stars_body_friend	%@ é de um amigo — você para de cuidar e ele fica com o amigo.
+to_stars_hint	Despeça-se e comece com um ovo novo
+to_stars_q	Enviar %@ para as estrelas?
+to_stars_body	%@ vai viver entre as estrelas. É seu único bichinho — quer chocar um ovo novo no lugar? Continua no seu álbum.
+to_stars_toast	Foi para as estrelas. Aqui está um ovo novo!
+to_stars_toast_more	Foi para as estrelas. Continua no seu álbum.
+to_stars_egg	Enviar e chocar um ovo
+to_stars_body_more	%@ vai viver entre as estrelas. Continua no seu álbum, e seus outros bichinhos seguem com você.
+to_stars_body_shared_more	%@ deixa de ser compartilhado com seus amigos e vai viver entre as estrelas. Continua no seu álbum.
+to_stars_hint_more	Despeça-se. Continua no seu álbum
+cause.stars	enviado para as estrelas
+joining	Conectando a %@…
+joined_toast	%@ chegou! Deslize para trocar de bichinho.
+joined_toast_one	%@ chegou! Agora vocês cuidam juntos.
+n.hungry	%@ está com fome!
+woke_hungry	%@ acordou com fome! Dê comida e ele volta a dormir
+n.dirty	%@ fez sujeira
+n.sick	%@ não está se sentindo bem
+n.bored	%@ quer brincar
+n.sleep	%@ está com sono — apagar a luz?
+n.hatch	Seu ovo está chocando!
+n.body	Toque para cuidar
+item.apple	Maçã
+item.fish	Peixe
+item.parfait	Parfait
+item.vitamin	Vitaminas
+item.ball	Bola
+item.musicbox	Caixinha de música
+item.hat_bow	Laço
+item.hat_flower	Flor
+item.hat_cap	Boné
+item.hat_party	Chapéu de festa
+item.hat_crown	Coroa
+item.milk	Leite
+item.cookie	Biscoito
+item.strawberry	Morango
+item.candy	Bala
+item.donut	Donut
+item.fries	Batata frita
+item.taiyaki	Taiyaki
+item.icecream	Sorvete
+item.cupcake	Cupcake
+item.sushi	Sushi
+item.burger	Hambúrguer
+item.pizza	Pizza
+item.ramen	Lámen
+item.yarn	Novelo
+item.kite	Pipa
+item.robot	Robô
+item.plush	Pelúcia
+item.hat_beanie	Gorro
+item.hat_witch	Chapéu de bruxa
+item.hat_chef	Chapéu de chef
+item.hat_tiara	Tiara
+your_pet	Seu bichinho
+open_kibi	Abra o Kibi

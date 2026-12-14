@@ -44,7 +44,7 @@ struct HomeView: View {
                 .padding(.bottom, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .sheet(item: $sheet) { s in
-                    sheetView(s)
+                    sheetView(s).readingDirection()
                         .presentationCornerRadius(28)
                         .presentationBackground(Theme.paper)
                 }
@@ -56,6 +56,7 @@ struct HomeView: View {
             if !prefs.onboarded {
                 GeometryReader { proxy in
                     Tour(anchors: anchors, proxy: proxy) { withAnimation(.easeOut(duration: 0.3)) { prefs.onboarded = true } }
+                        .readingDirection()
                 }
                 .transition(.opacity)
             }
@@ -109,7 +110,7 @@ struct HomeView: View {
                     }
                     .frame(width: half)
                     .frame(maxHeight: .infinity)
-                    sheetView(s)
+                    sheetView(s).readingDirection()
                         .environment(\.paneClose, { withAnimation(.snappy(duration: 0.25)) { sheet = nil } })
                         .environment(\.inPane, true)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)

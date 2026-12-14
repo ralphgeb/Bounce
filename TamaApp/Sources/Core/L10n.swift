@@ -1,11 +1,19 @@
 import Foundation
 
-/// The words, in English and Japanese. `L.t("feed")`; `L.t("days", 3)` fills in numbers.
+/// The words. English and Japanese live here; the other languages are in Resources/l10n
+/// (made from tools/l10n by build.py), and fall back to English for anything missing.
+/// `L.t("feed")`; `L.t("days", 3)` fills in numbers.
 @MainActor
 enum L {
     static func t(_ key: String, _ args: CVarArg...) -> String {
         let pair = table[key] ?? items[key] ?? (key, key)
-        let s = Prefs.shared.isJapanese ? pair.1 : pair.0
+        let code = Prefs.shared.code
+        let s: String
+        switch code {
+        case "en": s = pair.0
+        case "ja": s = pair.1
+        default: s = Words.lookup(key, code) ?? pair.0
+        }
         return args.isEmpty ? s : String(format: s, arguments: args)
     }
 
@@ -328,6 +336,9 @@ enum L {
         // Settings
         "settings": ("Settings", "せってい"), "language": ("Language", "ことば"),
         "lang.system": ("Automatic", "じどう"), "lang.en": ("English", "English"), "lang.ja": ("日本語", "日本語"),
+        "lang.ko": ("한국어", "한국어"), "lang.zh-Hans": ("简体中文", "简体中文"), "lang.zh-Hant": ("繁體中文", "繁體中文"),
+        "lang.es": ("Español", "Español"), "lang.pt-BR": ("Português (Brasil)", "Português (Brasil)"),
+        "lang.fr": ("Français", "Français"), "lang.de": ("Deutsch", "Deutsch"), "lang.ar": ("العربية", "العربية"),
         "sounds": ("Sounds", "おと"), "haptics": ("Vibration", "しんどう"), "notifications": ("Calls when it needs you", "よびだしのおしらせ"),
         "tutorial_again": ("How to play", "あそびかた"), "about": ("About", "このアプリについて"),
         "tf_tools": ("TestFlight tools", "TestFlightツール"),
@@ -570,6 +581,7 @@ enum L {
         "n.sleep": ("%@ is sleepy: lights off?", "%@がねむそう。でんきをけしてあげて"),
         "n.hatch": ("Your egg is hatching!", "たまごがかえるよ！"),
         "n.body": ("Tap to look after them", "タップしておせわしよう"),
+        "your_pet": ("Your pet", "ペット"), "open_kibi": ("Open Kibi", "Kibiをひらいてね"),
     ]
 }
 

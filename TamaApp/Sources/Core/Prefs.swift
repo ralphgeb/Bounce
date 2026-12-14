@@ -9,7 +9,7 @@ final class Prefs {
     private let d = UserDefaults.standard
 
     enum Language: String, CaseIterable, Identifiable {
-        case system, en, ja
+        case system, en, ja, ko, zhHans = "zh-Hans", zhHant = "zh-Hant", es, pt = "pt-BR", fr, de, ar
         var id: String { rawValue }
     }
 
@@ -43,14 +43,34 @@ final class Prefs {
         stepsAsked = false
     }
 
-    /// English or Japanese, for the text.
-    var isJapanese: Bool {
-        switch language {
-        case .ja: return true
-        case .en: return false
-        case .system: return (Locale.preferredLanguages.first ?? "en").hasPrefix("ja")
+    /// The language the words are in: the one picked, or (Automatic) the first of the phone's
+    /// languages that Kibi speaks, else English.
+    var code: String {
+        if language != .system { return language.rawValue }
+        for id in Locale.preferredLanguages {
+            if let c = Prefs.match(id) { return c }
+        }
+        return "en"
+    }
+
+    nonisolated static func match(_ id: String) -> String? {
+        let l = Locale(identifier: id)
+        let lang = l.language.languageCode?.identifier ?? String(id.prefix(2))
+        switch lang {
+        case "en", "ja", "ko", "es", "fr", "de", "ar": return lang
+        case "pt": return "pt-BR"
+        case "zh":
+            let script = l.language.script?.identifier
+            let region = l.language.region?.identifier ?? ""
+            if script == "Hant" || (script == nil && ["TW", "HK", "MO"].contains(region)) { return "zh-Hant" }
+            return "zh-Hans"
+        default: return nil
         }
     }
+
+    var isJapanese: Bool { code == "ja" }
+    /// Arabic reads right to left.
+    var rtl: Bool { code == "ar" }
 }
 
 /// TestFlight builds show a testing tab in Settings (never App Store downloads or App Review).

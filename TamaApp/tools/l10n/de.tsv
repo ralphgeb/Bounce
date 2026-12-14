@@ -1,0 +1,602 @@
+sp.cat	Katze
+sp.rabbit	Hase
+sp.dog	Hund
+sp.bear	Bär
+sp.chick	Küken
+sp.fox	Fuchs
+sp.penguin	Pinguin
+sp.unicorn	Einhorn
+st.egg	Ei
+st.baby	Baby
+st.child	Kind
+st.teen	Teen
+st.adult	Erwachsen
+st.senior	Senior
+gen	GEN.%d
+day	TAG %d
+days	%d Tage
+day1	1 Tag
+hours	%d Stunden
+care	Pflege
+hunger	Hunger
+happy	Freude
+energy	Energie
+clean	Sauber
+health	Gesundheit
+health_sick	Gesundheit · krank
+discipline	Erziehung
+weight	Gewicht
+mistakes	Pflegefehler
+age	Lebenstage
+steps	Schritte heute
+coins	Münzen
+ok	Alles gut
+hungry	Hungrig
+sad	Langweilt sich
+sleepy	Müde
+asleep	Schläft
+dirty	Schmutzig
+sick	Krank
+lonely	Einsam
+tantrum	Frech
+weak	Schwach
+egg_status	Wird gewärmt
+feed	Füttern
+play	Spielen
+wash	Putzen
+light	Licht
+medicine	Medizin
+scold	Erziehen
+teach	Erziehen
+walk	Spazieren
+shop	Laden
+pet	Tier
+meal	Mahlzeit
+snack	Snack
+meal_line	Stillt den Hunger. +1 g
+snack_line	Hebt die Laune. +2 g
+full	Satt!
+yum	Lecker!
+sparkly	Blitzsauber!
+no_need	Nichts zu putzen
+better	Geht schon besser
+not_sick	Nicht krank – bäh!
+lights_on	Licht an
+lights_off	Licht aus
+sleeping_now	Psst, es schläft
+pet_happy	Schnurr
+hatched	Ein %@ ist geschlüpft!
+evolved	Jetzt: %@!
+name_title	Gib ihm einen Namen
+name_ok	Los geht's
+died_title	%@ ist zu den Sternen gegangen
+died_line	Lebte %@ · Gen. %d
+new_egg	Ein neues Ei
+cause.hunger	vor Hunger
+cause.sick	an einer Krankheit
+cause.sad	vor Traurigkeit
+cause.age	friedlich an Altersschwäche
+cause.dirty	aus Mangel an Pflege
+level_up	Weiterentwickelt!
+best	Rekord: %@
+journey	%@s Tagebuch
+j.day	TAG %d
+j.hatched	Geschlüpft: ein %@!
+j.named	Heißt jetzt %@
+j.evolved	Gewachsen: %@
+j.sick	Hat sich erkältet
+j.cured	Wieder gesund
+j.visit	%@ kam zum Spielen
+j.walk	10.000 Schritte zusammen gelaufen
+form_star	So gut gepflegt, dass es ein Stern wurde!
+form_scruffy	Etwas zerzaust … nächstes Mal mehr Pflege
+tab_visit	Spieltreff
+tab_together	Gemeinsam
+my_code	Der Code deines Tieres. Ein Freund scannt ihn in Kibi, und eure Tiere treffen sich zum Spielen.
+scan_code	Code eines Freundes scannen
+scan_line	Richte die Kamera auf den Tier-Code deines Freundes.
+no_camera	Die Kamera kann auf diesem Gerät keine Codes scannen. Füge stattdessen den Link ein.
+together_start	%@ mit einem Freund teilen
+together_send	Einladung senden
+together_text	Hilf mir, mich in Kibi um %@ zu kümmern!
+together_setup	Teilen funktioniert, sobald der iCloud-Bereich des Tieres bereit ist.
+save	Speichern
+you_appear_as	Freunde sehen dich als
+edit_name	Namen ändern
+syncing	Wird synchronisiert …
+stop_sharing	Teilen beenden
+leave_shared	Nicht mehr kümmern
+join_title	Gemeinsam um %@ kümmern?
+cancel	Abbrechen
+share_failed	iCloud ist nicht erreichbar. Versuch es gleich noch mal.
+share_setup	iCloud ist für geteilte Tiere noch nicht bereit. Versuch es später noch mal.
+cloud_title	Dein Tier in iCloud
+cloud_body	In deiner iCloud ist schon %@ von einem anderen Gerät, und auf diesem Gerät ist %@. Kibi behält ein Tier auf allen Geräten – welches?
+cloud_use	%@ nehmen
+cloud_keep	%@ behalten
+cloud_pet	%@ der/die %@
+cloud_egg	ein %@-Ei
+share_full	Dein iCloud-Speicher ist voll.
+share_off	Geteilte Tiere sind noch nicht aktiviert.
+share_icloud	Melde dich in den Einstellungen bei iCloud an, um ein Tier zu teilen.
+share_offline	Offline. Alles aktualisiert sich, sobald du wieder verbunden bist.
+share_ended	Der Besitzer von %@ teilt es nicht mehr.
+j.joined	Kümmert sich jetzt mit einem Freund um %@
+rest	Ruhe
+energy_boxes	Energie
+e_energy	Energie
+streak_toast	%d Tage am Stück! +%d Münzen, +1 Energie
+charged	Aufgeladen! +1 Energie
+steps_paid	+%d Münzen für deine Schritte!
+entry_cost	Zum Spielen
+entry_win	Gewinn
+play_now	Spielen!
+win_short	Gewinne %d
+use_one	Eins benutzen (×%d)
+no_energy	Keine Energie mehr! Jedes Spiel braucht eine Box. Gib Vitamine oder Elektrolyte für mehr Spiele, oder warte – jeden Tag kommt eine zurück.
+no_coins	Nicht genug Münzen für dieses Spiel.
+arcade_line	Jedes Spiel einmal am Tag, für die Hälfte des Gewinns plus eine Energiebox. Gewinne, um den ganzen Gewinn zu holen.
+walk_capped	Du hast alle Schrittmünzen für heute!
+earn_energy	Energie: Jedes Spiel braucht eine Box. Vitamine und Elektrolyte füllen auf.
+earn_charge	Lade dein Handy, dann lädt dein Tier auch: +1 Energie am Tag
+powers	Kräfte
+power_on	Aktiv
+shop_line_power	Glücksbringer, die einen Bedarf für immer halbieren, für jedes Tier. Das Kleeblatt gilt für das nächste Ei.
+power.clover	Nächstes Ei: 20× eher ein Einhorn
+power.p_shield	Wird nur halb so oft krank
+power.p_belly	Wird nur halb so schnell hungrig
+power.p_soap	Macht halb so oft Häufchen und bleibt länger sauber
+power.p_sun	Freude sinkt nur halb so schnell
+item.p_shield	Gesundheitsglück
+item.p_belly	Voller Bauch
+item.p_soap	Sauberglück
+item.p_sun	Sonnenglück
+item.p_mend	Heiltrank
+power.p_mend	Löscht einen Pflegefehler: ein längeres Leben (wird sofort benutzt)
+mend_none	Keine Pflegefehler zu löschen.
+mend_yum	Geht schon besser
+mend_toast	Ein Pflegefehler gelöscht. Noch %d übrig.
+item.p_youth	Jungbrunnen
+power.p_youth	Wird wieder ein Kind, mit einem ganzen neuen Leben (einmal pro Tier)
+youth_title	Jungbrunnen
+youth_body	Dein Tier wird wieder ein Kind und hat ein ganzes neues Leben vor sich. Es behält seinen Namen und alles, was es hat. Jedes Tier kann einmal daraus trinken.
+youth_yes	Trinken · %d Münzen
+youth_no	Nur ein Teen, Erwachsener oder Senior kann daraus trinken, und nur einmal.
+j.youth	Hat aus dem Jungbrunnen getrunken
+plus_line	Spiele jedes Spiel so oft du willst und kümmere dich um bis zu 4 Tiere.
+plus_p4	Bis zu 4 Tiere: brüte mehr Eier aus und hilf bei Tieren von Freunden, jedes im eigenen Tab
+plus_on	Du bist Mitglied – danke! Spiel so viel du willst, mit bis zu 4 Tieren.
+plus_p1	Jedes Arcade-Spiel so oft am Tag du willst (kostenlos: je einmal am Tag)
+plus_p2	Spiele kosten weiter Münzen und eine Energiebox
+plus_p3	Hilft uns, mehr Spiele, Hüte und Tiere zu machen
+plus_buy	Abonnieren · %@ pro Monat
+plus_renew	Verlängert sich monatlich · jederzeit kündbar
+plus_small	Kibi Plus kostet %@ pro Monat und wird über deinen Apple-Account abgerechnet. Das Abo verlängert sich automatisch, wenn es nicht mindestens 24 Stunden vor Monatsende gekündigt wird. Verwalte oder kündige es in Einstellungen › dein Name › Abonnements.
+plus_restore	Wiederherstellen
+terms	Nutzungsbedingungen
+privacy	Datenschutz
+plus_manage	Abo verwalten
+plus_none	Kein Kibi Plus-Abo für diesen Apple-Account gefunden.
+played_today	Heute gespielt
+once_a_day	Jedes Spiel einmal am Tag. Komm morgen wieder oder spiel unbegrenzt mit Kibi Plus.
+your_data	Deine Daten
+share_stats	Anonyme Statistiken teilen
+erase_button	Alle meine Daten löschen
+erase_title	Alle deine Daten löschen?
+erase_body	Dein Tier, Album, Münzen, Sachen und Einstellungen werden von diesem Gerät gelöscht, die von hier gesendeten Statistiken von unserem Server, und ein gemeinsam gepflegtes Tier wird nicht mehr geteilt. Das lässt sich nicht rückgängig machen. Käufe bleiben bei deinem Apple-Account; kündige Kibi Plus in Einstellungen › dein Name › Abonnements.
+erase_yes	Alles löschen
+erase_done	Alles gelöscht
+erase_offline	Hier gelöscht. Der Server war nicht erreichbar, aber deine Statistiken sind dort nicht mehr mit diesem Gerät verbunden.
+g.flap	Flattern
+g.flap_line	Tippe, um zwischen Hecken hindurchzuflattern. 10 zum Gewinnen.
+g.flap.s1	Tippe irgendwo, um nach oben zu flattern. Lass los, dann sinkt dein Tier.
+g.flap.s2	Flieg durch die Lücken – Hecke oder Boden berühren, und es ist vorbei.
+g.flap.s3	In manchen Lücken schweben Münzen. Es wird schneller und die Lücken enger.
+g.flap.goal	Schaff 10 zum Gewinnen, dann weiter für einen Rekord.
+item.drink	Elektrolyte
+item.clover	Glücksklee
+item.drum	Trommel
+item.balloon	Ballon
+item.hat_santa	Weihnachtsmütze
+item.hat_pirate	Piratenhut
+item.hat_cowboy	Cowboyhut
+item.hat_halo	Heiligenschein
+item.hat_propeller	Propeller
+item.hat_tophat	Zylinder
+item.hat_viking	Wikinger
+item.hat_bunny	Hasenohren
+item.hat_sunhat	Sonnenhut
+item.hat_wizard	Zauberhut
+item.hat_sprout	Keimling
+item.hat_mushroom	Pilz
+item.hat_beret	Baskenmütze
+how_to_play	So geht's
+lets_play	Los geht's!
+g.reward	Spielen kostet %d Münzen und 1 Energie. Ein Sieg bringt %d Münzen und macht dein Tier fröhlich.
+memory_shuffle_hint	2 Fehler, und dein Tier tauscht zwei Karten
+memory_shuffled	Getauscht! Pass gut auf …
+g.guess.s1	Dein Tier springt gleich nach links oder rechts.
+g.guess.s2	Tippe auf die Seite, auf die es deiner Meinung nach springt.
+g.guess.s3	Fünf Runden. Für jeden Treffer leuchtet ein Herz.
+g.guess.goal	Rate 3 von 5 richtig zum Gewinnen.
+g.catcher.s1	Sterne und Herzen fallen vom Himmel – fang sie mit deinem Tier.
+g.catcher.s2	Wisch irgendwo auf dem Bildschirm oder tippe die Pfeile, um dich zu bewegen.
+g.catcher.s3	Totenköpfe kosten 3 Punkte, und es gibt viele. Münzen zählen 2. Es wird schneller, je weniger Zeit bleibt.
+g.catcher.goal	Fang 12 in 20 Sekunden.
+g.maze.s1	Es ist stockdunkel. Die Lampe deines Tieres leuchtet nur nach vorn, und das Licht endet an Wänden.
+g.maze.s2	Wisch oder nutze die Pfeile. Dein Tier läuft bis zu einer Wand oder Abzweigung.
+g.maze.s3	Drück gegen eine Wand, um in diese Richtung zu leuchten. Besuchte Felder bleiben schwach sichtbar.
+g.maze.goal	Finde den Stern, bevor die Zeit abläuft. Jedes Spiel ist ein neues Labyrinth.
+g.bounce.s1	Dein Tier ist der Ball! Wisch, um den Schläger zu bewegen, lass los zum Abschlagen.
+g.bounce.s2	Wo es den Schläger trifft, bestimmt den Winkel – die Ränder schicken es zur Seite.
+g.bounce.s3	Silberne Steine brauchen zwei Treffer. Münzsteine geben 2 echte Münzen, ob du gewinnst oder nicht.
+g.bounce.goal	Zerbrich alle Steine. Du hast nur 2 Leben.
+g.match.s1	Wisch einen Snack auf seinen Nachbarn, um sie zu tauschen, oder tippe einen und dann den anderen.
+g.match.s2	Drei oder mehr in einer Reihe verschwinden, und der Rest fällt nach.
+g.match.s3	Eine Reihe, die eine weitere auslöst, ergibt eine Kette: x2, x3 und mehr.
+g.match.goal	Hol 600 Punkte in 20 Zügen.
+g.memory.s1	Dreh zwei Karten um. Ein Paar bleibt offen.
+g.memory.s2	Achtung, Doppelgänger: Apfel und Erdbeere, Keks und Donut, Sushi und Fisch …
+g.memory.s3	Nach jeweils zwei Fehlern tauscht dein Tier zwei verdeckte Karten. Schau, welche sich bewegen!
+g.memory.goal	Finde alle 12 Paare in 2 Minuten.
+g.hop.s1	Dein Tier rennt von allein.
+g.hop.s2	Tippe, um über Häufchen und Steine zu springen. Halte gedrückt, um weiter zu schweben.
+g.hop.s3	Später kommen sie zu zweit – dafür gedrückt halten. Es wird immer schneller, und Münzen in der Luft zählen auch.
+g.hop.goal	Schaff 15 zum Gewinnen, dann weiter für einen Rekord.
+arcade	Arcade
+tap_start	TIPPEN ZUM STARTEN
+clear	GESCHAFFT!
+game_over	GAME OVER
+new_best	NEUER REKORD!
+close	Schließen
+g.guess	Links oder rechts
+g.guess_line	Rate, wohin dein Tier springt. 3 von 5 zum Gewinnen.
+g.catcher	Fangen
+g.catcher_line	Fang Sterne und Herzen, weich Totenköpfen aus. 12 in 20 Sekunden.
+g.maze	Labyrinth
+g.maze_line	Führe dein Tier durch die Dunkelheit zum Stern.
+g.bounce	Abpraller
+g.bounce_line	Dein Tier ist der Ball. Zerbrich Steine, sammle Münzen.
+g.match	Snack-Reihe
+g.match_line	Bilde 3er-Reihen mit Snacks. 600 in 20 Zügen.
+g.memory	Memo
+g.memory_line	12 Paare, Doppelgänger und ein Tier, das Karten tauscht.
+g.hop	Hüpfen
+g.hop_line	Tippe, um über Häufchen und Steine zu springen. Halten zum Schweben.
+guess	Links oder rechts?
+left	Links
+right	Rechts
+win	Gewonnen! +%d Münzen
+again	Nochmal
+done	Fertig
+too_tired	Zu müde zum Spielen
+walk_title	Zusammen spazieren
+walk_today_label	Schritte heute, laut Apple Health
+walk_how	Was deine Schritte bringen
+walk_r1_t	Münzen
+walk_r1_b	10 Münzen alle 5.000 Schritte, bis zu 40 Münzen am Tag.
+walk_r1_s	%d heute verdient
+walk_r2_t	Ein fröhliches, fittes Tier
+walk_r2_b	Alle 2.000 Schritte gibt's einen gemeinsamen Spaziergang: +15 Freude und 1 Gramm weniger.
+walk_r2_s	%d Spaziergänge heute
+walk_r3_t	Der große Spaziergang
+walk_r3_b	10.000 Schritte an einem Tag: +25 Gesundheit und +20 Energie, einmal am Tag.
+walk_done	Für heute geschafft!
+walk_left	Noch %d Schritte
+walk_r4_t	Gesellschaft
+walk_r4_b	Jeder Spaziergang zählt als gemeinsame Zeit, dein Tier fühlt sich nicht einsam.
+walk_note	Die Schritte beginnen um Mitternacht von vorn. Belohnungen kommen, wenn du Kibi öffnest.
+walk_allow	Meine Schritte zählen
+walk_none	Schrittzählen ist aus. Aktiviere Bewegung & Fitness für Kibi in der Einstellungen-App.
+walk_next	10 Münzen mehr bei %d Schritten
+shop_title	Laden
+owned	Besitzt: %d
+wear	Tragen
+take_off	Absetzen
+not_enough	Nicht genug Münzen
+toy_box	Spielzeugkiste
+toy_box_tap	Tippe ein Spielzeug zum Spielen
+toy_box_fun	So lustig!
+toy_box_none	Noch kein Spielzeug
+toy_box_shop	Spielzeug im Laden
+shop_line_toy	Spielzeug gehört dir für immer – es wohnt in der Spielzeugkiste oben bei Spielen.
+food	Essen
+toys	Spielzeug
+hats	Hüte
+get_coins	Münzen holen
+have_it	Deins
+e_food	Hunger
+e_fun	Freude
+e_health	Gesundheit
+shop_line_food	Leckereien aus dem Laden. Mahlzeiten und Snacks über Füttern sind immer gratis.
+shop_line_hat	Hüte gehören dir für immer. Tippe einen, den du hast, um ihn aufzusetzen.
+coins_line	Verdiene Münzen beim Spielen oder hol dir einen Beutel im App Store. Jedes Paket ist ein Einmalkauf, nie ein Abo.
+pack_small	Münzbeutel
+pack_medium	Münztruhe
+pack_large	Münzberg
+pack_line	%d Münzen
+earn_title	So verdienst du Münzen
+earn_games	Gewinne ein Spiel: 10–30 Münzen (Spielen kostet die Hälfte und 1 Energie)
+earn_walk	Geh spazieren: 10 Münzen alle 5.000 Schritte (40 am Tag)
+earn_grow	Dein Tier wächst: 25 Münzen
+earn_friends	Ein Freund besucht dich: 5 Münzen am Tag
+earn_daily	Öffne Kibi jeden Tag: 5 Münzen, bis zu 15 nach einer Woche am Stück, und 1 Energie zurück
+store_down	Der App Store antwortet gerade nicht. Versuch es gleich noch mal.
+store_pending	Dein Kauf wartet auf Freigabe.
+album	Album
+album_empty	Tiere, die zu den Sternen gehen, bleiben hier in Erinnerung.
+collection	Sammlung
+secret	Geheim
+friends	Freunde
+friends_line	Spieltreff: Zeig einem Freund die Karte deines Tieres (oder schick sie). Wenn er sie scannt, treffen sich eure Tiere auf beiden Handys, und beide werden fröhlicher.
+invite	Freund einladen
+invite_text	🐾 %@ der/die %@ will mit dir spielen! Öffne es in Kibi: %@
+invite_title	Spieltreff mit %@
+enter_code	Karte eines Freundes einfügen
+visit	Spieltreff!
+visited_line	%2$@ hat mit %1$@ gespielt
+visit_bonus	Beide Tiere sind fröhlicher, auf beiden Handys. +5 Münzen (einmal am Tag pro Freund).
+own_code	Das ist die Karte deines eigenen Tieres!
+j.visited	Hat mit %@ gespielt
+j.calmed	Hat sich nach einem Wutanfall beruhigt
+visit_line	%@ kam, um mit %@ zu spielen
+met	Getroffene Freunde
+bad_code	Diese Karte lässt sich nicht lesen
+settings	Einstellungen
+language	Sprache
+lang.system	Automatisch
+sounds	Töne
+haptics	Vibration
+notifications	Rufen, wenn es dich braucht
+tutorial_again	So geht's
+tour_hi_t	Das ist dein Kibi
+tour_hi_b	Ein kleines Pixeltier, das in Echtzeit in deinem Handy lebt – auch wenn die App zu ist, wird es hungrig, müde und frech. Eine kurze Tour.
+tour_pet_t	Dein Tier
+tour_pet_b_egg	Dieses Ei schlüpft in ein paar Minuten. Tippe dein Tier an, um es zu streicheln. Wenn es dich braucht, zeigt eine Blase, was los ist – antworte innerhalb von 15 Minuten, sonst ist es ein Pflegefehler.
+tour_pet_b	Tippe dein Tier an, um es zu streicheln. Wenn es dich braucht, zeigt eine Blase, was los ist – antworte innerhalb von 15 Minuten, sonst ist es ein Pflegefehler.
+tour_care_t	Pflegen
+tour_care_b	Füttere es, mach Häufchen weg, gib Medizin, wenn ein Thermometer erscheint, und mach nachts das Licht aus, damit es gut schläft. Spazieren zählt deine Schritte für Münzen.
+tour_teach_t	Erziehen
+tour_teach_b	Beruhige einen Wutanfall oder gib eine kleine Lektion – bis zu 3 am Tag. Gute Manieren helfen ihm, ein Stern-Erwachsener zu werden und länger zu leben. Keine Leckerlis während eines Wutanfalls!
+tour_play_t	Spielen
+tour_play_b	Acht Minispiele mit deinem Tier in der Hauptrolle. Gewinne Münzen für Essen, Hüte, Kräfte und Heiltrank im Laden.
+tour_friends_t	Freunde
+tour_friends_b	Gemeinsam: Teile dieses Tier mit bis zu 5 Freunden und kümmert euch zusammen darum. Spieltreff: Scanne den Code eines Freundes, und beide Tiere werden fröhlicher.
+tour_pets_t	Deine Tiere
+tour_pets_b	Mit Kibi Plus kümmerst du dich um bis zu 4 Tiere – brüte ein weiteres Ei aus oder hilf beim Tier eines Freundes. Sie stehen hier in einer Reihe; wisch über das Tier zum Wechseln.
+tour_bars_t	Wie es ihm geht
+tour_bars_b	Hunger, Freude, Ruhe, Sauberkeit, Gesundheit und Erziehung. Ein geliebtes Kibi lebt bis zu 24 Tage; jeder Pflegefehler kostet mehr als einen Tag, und ein hungerndes Tier kann in wenigen Stunden sterben.
+tour_top_t	Münzen und mehr
+tour_top_b	Deine Münzen und Spielenergie, das Album mit dem Tagebuch jedes Tieres und die Einstellungen (mit Tour wiederholen, wenn du sie brauchst).
+tour_ready_t	Bereit?
+tour_ready_b	Dein Name, damit Freunde sehen, wer hilft, und lass dein Tier rufen, wenn es etwas braucht.
+tour_go	Los geht's
+ob_bell	Ruf mich
+ob_bell_on	Es darf dich rufen
+ob_bell_off	Kein Rufen (in den Einstellungen änderbar)
+tut1_t	Willkommen bei Kibi
+tut1_b	Ein Ei wartet. Tippe es an, um es warm zu halten, und schau, wer schlüpft – Katze, Hase, Hund, Bär, Küken, Fuchs oder Pinguin … und man munkelt von einem geheimen.
+tut2_t	Füttern
+tut2_b	Die Balken unten zeigen, wie es ihm geht. Gib Mahlzeiten, wenn der Hunger niedrig ist; Snacks machen fröhlich, aber dick. Essen aus dem Laden gibt mehr.
+tut3_t	Putzen und pflegen
+tut3_b	Mach Häufchen weg, bevor es schmutzig und krank wird. Wenn es krank ist (ein Thermometer erscheint), gib Medizin, bis es besser ist. Tippe dein Tier zum Streicheln an.
+tut4_t	Tag und Nacht
+tut4_b	Nachts schläft es – mach das Licht aus, damit es sich gut ausruht. Der Ruhe-Balken zeigt, ob es müde ist. Hunger in der Nacht? Es wacht zum Essen auf und schläft dann weiter.
+tut5_t	Wenn es ruft
+tut5_b	Wenn es dich braucht, piept es und zeigt, was los ist. Antworte innerhalb von 15 Minuten, sonst ist es ein Pflegefehler. Ist es ohne Grund frech? Tippe Erziehen, um es zu beruhigen – das stärkt die Erziehung. Keine Leckerlis, das verwöhnt!
+tut6_t	Groß werden
+tut6_b	Baby, Kind, Teen, Erwachsen, Senior. Mit wenigen Fehlern und Erziehung ab 50 wird es ein goldener Stern-Erwachsener; wenig Pflege macht es zerzaust. Jedes aufgezogene Tier kommt ins Tagebuch.
+tut7_t	Zusammen spazieren
+tut7_b	Trag dein Handy bei dir: alle 5.000 Schritte gibt's 10 Münzen, alle 2.000 wird es fröhlicher und schlanker, und 10.000 an einem Tag bringen einen großen Gesundheitsschub.
+tut8_t	Die Arcade
+tut8_b	Spielen öffnet acht Spiele mit deinem Tier, jedes einmal am Tag (unbegrenzt mit Kibi Plus). Ein Spiel kostet die Hälfte seines Gewinns plus eine Energiebox; Vitamine und Elektrolyte füllen Energie auf, und jeden Tag kommt eine Box zurück.
+tut9_t	Der Laden
+tut9_b	Gib Münzen für Essen, Spielzeug, Hüte und Kräfte aus – Glücksbringer, die einen Bedarf für immer halbieren. Hüte sieht man an deinem Tier. Nichts ist geschenkt, also spar!
+tut10_t	Freunde
+tut10_b	Scanne den QR-Code eines Freundes für einen Spieltreff – beide Tiere werden fröhlicher, auf beiden Handys. Oder teile dein Tier mit bis zu 5 Freunden und kümmert euch gemeinsam darum.
+start	Start
+next	Weiter
+skip	Überspringen
+teach_calm	Beruhigt!
+teach_calm_toast	Beruhigt · Erziehung +%d
+teach_sit	Sitz!
+teach_wait	Warte …
+teach_please	Sag bitte!
+teach_share	Schön teilen!
+teach_learn_toast	Eine Lektion · Erziehung +%d (heute noch %d)
+teach_enough	Genug für heute
+teach_enough_toast	Drei Lektionen heute – das reicht. Erzieh es wieder, wenn es frech wird.
+spoiled_toast	Verwöhnt! Ein Leckerli stoppt den Wutanfall, aber Erziehung −%d
+teach_title	Erziehen
+teach_body	Erziehen hilft deinem Tier, sich gut zu benehmen. Es macht es nie traurig.\n\nWenn es frech ist (eine Kritzelblase, der Knopf wird lila), beruhigt Erziehen es: Erziehung +%d.\n\nWenn es brav ist, gibt Erziehen eine kleine Lektion (sitz, warte, sag bitte): Erziehung +%d, %d am Tag.\n\nKeine Leckerlis während eines Wutanfalls – das verwöhnt, −%d.\n\nErziehung jetzt: %d/100. Halte den Knopf gedrückt, um das wieder zu sehen.
+teach_now	Jetzt erziehen
+got_it	Verstanden
+on_screen	auf dem Bildschirm
+pane_back	Tippe, um zu deinem Tier zurückzukehren
+join_tab	%@ als neues Tier hinzufügen
+join_replace	%@ ersetzen
+join_body2	%1$@ lebt auf deinem Handy und dem deines Freundes. Füge es neben %2$@ hinzu (oben wechseln) oder ersetze %2$@ (%2$@ verabschiedet sich).
+join_body_full	Du kümmerst dich schon um 4 Tiere, das Maximum. %1$@ kann nur %2$@ ersetzen (%2$@ verabschiedet sich).
+join_body_plus	%1$@ lebt auf deinem Handy und dem deines Freundes, statt %2$@ (%2$@ verabschiedet sich). Mit Kibi Plus könnte es einen eigenen Tab neben %2$@ haben – siehe Deine Tiere (+ oben).
+together_line2	Teile %@ mit bis zu %d Freunden: Alle sehen dasselbe Tier, und was einer tut, erscheint auf allen Handys. Ohne Anmeldung, über iCloud.
+together_join_line	Hast du den Code eines Freundes? Scanne ihn, um bei seinem Tier zu helfen – es kann deins ersetzen oder einen eigenen Tab bekommen (bis zu %d Tiere).
+together_join_plus	Hast du den Code eines Freundes? Scanne ihn, um bei seinem Tier zu helfen. Es ersetzt %1$@, oder mit Kibi Plus bekommt es einen eigenen Tab (bis zu %2$d Tiere).
+join_friend_title	Beim Tier eines Freundes mitmachen
+sync_now	Aktuell
+your_pets	Deine Tiere
+share_state_mine	Geteilt mit %@
+share_state_waiting	Geteilt · noch niemand dabei
+share_state_friend	%@s Tier · du hilfst mit
+share_state_none	Gerade nur deins
+together_code2	Freunde scannen das, um sich um dasselbe Tier zu kümmern
+together_full	Mit %d Freunden geteilt – das ist das Maximum. Entferne jemanden, um einen anderen einzuladen.
+your_name	Dein Name (Freunde sehen ihn)
+your_name_hint	z. B. Sam
+looking_after	Kümmern sich
+friends_count	%d von %d Freunden
+you	Du
+role_owner	Besitzer
+last_here	Zuletzt da %@
+ago_now	gerade eben
+ago_min	vor %d Min.
+ago_h	vor %d Std.
+ago_d	vor %d Tagen
+remove	Entfernen
+remove_q	%@ entfernen?
+remove_body	%1$@ kümmert sich nicht mehr um %2$@ und kann mit dem alten Code nicht zurück.
+stop_sharing_q	%@ nicht mehr teilen?
+stop_sharing_body	Du behältst das Tier. Alle, mit denen du es geteilt hast, verlieren es.
+leave_q	Nicht mehr um %@ kümmern?
+leave_body	%@ geht zurück zu seinem Besitzer und sein Tab schließt sich.
+friend_anon	Ein Freund
+owner_anon	Der Besitzer
+share_yours	Das ist der Code deines eigenen Tieres.
+share_already	Du kümmerst dich schon um dieses Tier.
+share_blocked	Der Besitzer von %@ hat dich entfernt, also kannst du nicht zurück.
+share_full5	%@ ist schon mit %d Freunden geteilt – bitte den Besitzer, Platz zu machen.
+share_removed	Der Besitzer von %@ teilt es nicht mehr mit dir.
+away_title	Während du weg warst
+away_line	Deine Freunde haben sich um %@ gekümmert:
+away_ok	Danke, Freunde!
+away_toast	%@ hat sich um %@ gekümmert
+deed_toast	%1$@ hat %3$@ %2$@
+did.fed	Mahlzeiten
+did.snack	Snacks
+did.cleaned	Putzen
+did.medicine	Medizin
+did.calmed	Wutanfälle beruhigt
+did.taught	Lektionen
+did.played	Spiele
+did.light	Licht aus
+deed.fed	gefüttert
+deed.snack	einen Snack gegeben
+deed.cleaned	saubergemacht
+deed.medicine	Medizin gegeben
+deed.calmed	beruhigt
+deed.taught	erzogen
+deed.played	bespaßt
+deed.light	das Licht ausgemacht
+sync_note	Änderungen erscheinen in Sekunden auf den Handys deiner Freunde.
+shared_with	Mit %@
+shared_badge	Geteilt
+shared_waiting	Geteilt · lade Freunde ein
+new_pet	Ein weiteres Tier starten
+new_pet_toast	Ein neues Ei, im eigenen Tab. Wisch, um zurückzuwechseln.
+pets_full	Das sind %d Tiere, das Maximum. Verabschiede eines, um Platz zu machen.
+pets_title	Deine Tiere
+pets_add	Tier
+pets_line	Bis zu 4 Tiere, deine und die deiner Freunde. Tippe eins, um es zu zeigen, oder wisch auf dem Startbildschirm.
+pets_free	Freier Platz
+pets_locked	Kibi Plus
+pets_plus	Mehr Tiere mit Kibi Plus.
+pets_plus_title	Mehr Tiere mit Kibi Plus
+pets_plus_line	Mitglieder kümmern sich um %d Tiere auf einmal – brüte mehr Eier aus und hilf bei Tieren von Freunden, ohne deins aufzugeben.
+pets_add_q	Tier hinzufügen
+hatch_egg	Ein neues Ei ausbrüten
+join_friend_pet	Beim Tier eines Freundes mitmachen
+join_friend_line	Scanne den Code von der Gemeinsam-Seite eines Freundes – dann kümmert ihr euch beide um dasselbe Tier.
+pet_yours	Nur deins
+pet_shared	Von dir geteilt
+pet_friends	Tier eines Freundes
+let_go	Verabschieden
+let_go_q	%@ verabschieden?
+let_go_body	%@ zieht zu einer lieben Familie, und sein Platz wird frei. Es bleibt in deinem Tagebuch.
+released	%@ ist in ein neues Zuhause gezogen.
+cause.away	in ein neues Zuhause gezogen
+mistakes_stat	Fehler
+set_general	Allgemein
+set_test	Test
+tour_again	Tour wiederholen
+gc_rankings	Bestenlisten
+avatar_title	Dein Avatar
+avatar_make	Avatar erstellen
+avatar_edit	Avatar ändern
+avatar_shuffle	Zufall
+avatar_face	Gesicht
+avatar_skin	Haut
+avatar_eyes	Augen
+avatar_mouth	Mund
+avatar_hair	Haare
+avatar_hairColor	Haarfarbe
+avatar_hat	Hut
+avatar_shirt	Oberteil
+avatar_back	Hintergrund
+avatar_plus_note	Teile mit Schloss gibt es mit Kibi Plus. Probier sie aus, so viel du willst.
+alb_journey	Tagebuch
+alb_story	Geschichte
+alb_helpers	Helfer
+alb_pets	Tiere
+alb_collection	Sammlung
+journey_empty	Seine Geschichte beginnt, wenn das Ei schlüpft.
+helpers_title	Wer sich um %@ gekümmert hat
+helpers_none	Teile %@ mit Freunden (Freunde › Gemeinsam), dann siehst du hier, wer was getan hat.
+helpers_soon	Während du und deine Freunde euch um %@ kümmert, kommt hier alles zusammen.
+helpers_times	%d-mal
+album_pets	Tiere, die du großgezogen hast
+sage	Alter Weiser
+sage_title	%@ ist ein Alter Weiser!
+sage_body	Ein ganzes Leben ohne einen einzigen Pflegefehler – das schafft kaum jemand. %1$@ bleibt %2$d Tage länger bei dir.
+sage_share	%@ ist in Kibi ein Alter Weiser geworden!
+sage_share_button	Abzeichen teilen
+sage_ok	Wunderbar
+sage_badge_line	Alter Weiser · %@ ohne Pflegefehler
+j.sage	Wurde ein Alter Weiser
+to_stars	Zu den Sternen schicken
+to_stars_named	%@ zu den Sternen schicken
+to_stars_body_shared	%@ wird nicht mehr mit deinen Freunden geteilt, zieht zu den Sternen, und ein neues Ei nimmt seinen Platz ein. Es bleibt in deinem Album.
+to_stars_body_friend	%@ gehört einem Freund – du kümmerst dich nicht mehr darum, und es bleibt bei ihm.
+to_stars_hint	Verabschiede dich und starte mit einem neuen Ei
+to_stars_q	%@ zu den Sternen schicken?
+to_stars_body	%@ zieht zu den Sternen. Es ist dein einziges Tier – möchtest du an seiner Stelle ein neues Ei ausbrüten? Es bleibt in deinem Album.
+to_stars_toast	Zu den Sternen gezogen. Hier ist ein neues Ei!
+to_stars_toast_more	Zu den Sternen gezogen. Es bleibt in deinem Album.
+to_stars_egg	Schicken und Ei ausbrüten
+to_stars_body_more	%@ zieht zu den Sternen. Es bleibt in deinem Album, und deine anderen Tiere bleiben bei dir.
+to_stars_body_shared_more	%@ wird nicht mehr mit deinen Freunden geteilt und zieht zu den Sternen. Es bleibt in deinem Album.
+to_stars_hint_more	Verabschiede dich. Es bleibt in deinem Album
+cause.stars	zu den Sternen geschickt
+joining	Verbinde mit %@ …
+joined_toast	%@ ist da! Wisch, um Tiere zu wechseln.
+joined_toast_one	%@ ist da! Ihr kümmert euch jetzt gemeinsam darum.
+n.hungry	%@ hat Hunger!
+woke_hungry	%@ ist hungrig aufgewacht! Füttere es, dann schläft es weiter
+n.dirty	%@ hat eine Sauerei gemacht
+n.sick	%@ fühlt sich nicht gut
+n.bored	%@ will spielen
+n.sleep	%@ ist müde – Licht aus?
+n.hatch	Dein Ei schlüpft!
+n.body	Tippe, um dich zu kümmern
+item.apple	Apfel
+item.fish	Fisch
+item.parfait	Parfait
+item.vitamin	Vitamine
+item.ball	Ball
+item.musicbox	Spieluhr
+item.hat_bow	Schleife
+item.hat_flower	Blume
+item.hat_cap	Kappe
+item.hat_party	Partyhut
+item.hat_crown	Krone
+item.milk	Milch
+item.cookie	Keks
+item.strawberry	Erdbeere
+item.candy	Bonbon
+item.donut	Donut
+item.fries	Pommes
+item.taiyaki	Taiyaki
+item.icecream	Eis
+item.cupcake	Cupcake
+item.sushi	Sushi
+item.burger	Burger
+item.pizza	Pizza
+item.ramen	Ramen
+item.yarn	Wollknäuel
+item.kite	Drachen
+item.robot	Roboter
+item.plush	Kuscheltier
+item.hat_beanie	Mütze
+item.hat_witch	Hexenhut
+item.hat_chef	Kochmütze
+item.hat_tiara	Tiara
+your_pet	Dein Tier
+open_kibi	Kibi öffnen

@@ -1,0 +1,602 @@
+sp.cat	Chat
+sp.rabbit	Lapin
+sp.dog	Chien
+sp.bear	Ours
+sp.chick	Poussin
+sp.fox	Renard
+sp.penguin	Manchot
+sp.unicorn	Licorne
+st.egg	Œuf
+st.baby	Bébé
+st.child	Enfant
+st.teen	Ado
+st.adult	Adulte
+st.senior	Senior
+gen	GEN.%d
+day	JOUR %d
+days	%d jours
+day1	1 jour
+hours	%d heures
+care	Soins
+hunger	Faim
+happy	Joie
+energy	Énergie
+clean	Propreté
+health	Santé
+health_sick	Santé · malade
+discipline	Discipline
+weight	Poids
+mistakes	Oublis de soin
+age	Jours de vie
+steps	Pas aujourd'hui
+coins	Pièces
+ok	Ça va
+hungry	Faim
+sad	S'ennuie
+sleepy	Fatigué
+asleep	Endormi
+dirty	Sale
+sick	Malade
+lonely	Seul
+tantrum	Coquin
+weak	Faible
+egg_status	Au chaud
+feed	Manger
+play	Jouer
+wash	Nettoyer
+light	Lumière
+medicine	Remède
+scold	Éduquer
+teach	Éduquer
+walk	Balade
+shop	Boutique
+pet	Animal
+meal	Repas
+snack	Friandise
+meal_line	Calme la faim. +1 g
+snack_line	Remonte le moral. +2 g
+full	Pas faim !
+yum	Miam !
+sparkly	Tout propre !
+no_need	Rien à nettoyer
+better	Ça va mieux
+not_sick	Pas malade : beurk !
+lights_on	Lumière allumée
+lights_off	Lumière éteinte
+sleeping_now	Chut, il dort
+pet_happy	Ronron
+hatched	C'est un %@ !
+evolved	Maintenant : %@ !
+name_title	Donne-lui un nom
+name_ok	C'est parti
+died_title	%@ est parti dans les étoiles
+died_line	A vécu %@ · Gén. %d
+new_egg	Un nouvel œuf
+cause.hunger	de faim
+cause.sick	de maladie
+cause.sad	de tristesse
+cause.age	de vieillesse, paisiblement
+cause.dirty	par manque de soins
+level_up	Il a évolué !
+best	Record : %@
+journey	Le carnet de %@
+j.day	JOUR %d
+j.hatched	Sorti de l'œuf : un %@ !
+j.named	S'appelle %@
+j.evolved	A grandi : %@
+j.sick	A attrapé un rhume
+j.cured	Va mieux
+j.visit	%@ est venu jouer
+j.walk	Une balade de 10 000 pas ensemble
+form_star	Si bien soigné qu'il est devenu une étoile !
+form_scruffy	Un peu négligé… plus de soins la prochaine fois
+tab_visit	Rendez-vous
+tab_together	Ensemble
+my_code	Le code de ton animal. Un ami le scanne dans Kibi et vos animaux se retrouvent pour jouer.
+scan_code	Scanner le code d'un ami
+scan_line	Vise le code de l'animal de ton ami avec l'appareil photo.
+no_camera	L'appareil photo ne peut pas scanner de codes sur cet appareil. Colle plutôt son lien.
+together_start	Partager %@ avec un ami
+together_send	Envoyer l'invitation
+together_text	Aide-moi à m'occuper de %@ dans Kibi !
+together_setup	Le partage s'active une fois l'espace iCloud de l'animal prêt.
+save	Enregistrer
+you_appear_as	Tes amis te voient comme
+edit_name	Changer ton nom
+syncing	Synchronisation…
+stop_sharing	Arrêter le partage
+leave_shared	Ne plus m'en occuper
+join_title	S'occuper de %@ ensemble ?
+cancel	Annuler
+share_failed	Impossible de joindre iCloud. Réessaie dans un instant.
+share_setup	iCloud n'est pas encore prêt pour les animaux partagés. Réessaie plus tard.
+cloud_title	Ton animal dans iCloud
+cloud_body	Ton iCloud a déjà %@ d'un autre appareil, et cet appareil a %@. Kibi garde un seul animal sur tous tes appareils : lequel ?
+cloud_use	Prendre %@
+cloud_keep	Garder %@
+cloud_pet	%@ le %@
+cloud_egg	un œuf de %@
+share_full	Ton stockage iCloud est plein.
+share_off	Le partage d'animaux n'est pas encore activé.
+share_icloud	Connecte-toi à iCloud dans Réglages pour partager un animal.
+share_offline	Hors ligne. Tout se mettra à jour quand tu seras reconnecté.
+share_ended	Le propriétaire de %@ a arrêté de le partager.
+j.joined	A commencé à s'occuper de %@ avec un ami
+rest	Repos
+energy_boxes	Énergie
+e_energy	énergie
+streak_toast	%d jours d'affilée ! +%d pièces, +1 énergie
+charged	Rechargé ! +1 énergie
+steps_paid	+%d pièces pour tes pas !
+entry_cost	Pour jouer
+entry_win	Gain
+play_now	On joue !
+win_short	Gagne %d
+use_one	En utiliser une (×%d)
+no_energy	Plus d'énergie ! Chaque jeu utilise une boîte. Donne des vitamines ou des électrolytes pour rejouer, ou attends : une revient chaque jour.
+no_coins	Pas assez de pièces pour ce jeu.
+arcade_line	Chaque jeu se joue une fois par jour, pour la moitié de son gain en pièces plus une boîte d'énergie. Gagne pour remporter tout le gain.
+walk_capped	Tu as déjà toutes les pièces de pas du jour !
+earn_energy	Énergie : chaque jeu utilise une boîte. Les vitamines et les électrolytes la rechargent.
+earn_charge	Charge ton téléphone et ton animal se recharge aussi : +1 énergie par jour
+powers	Pouvoirs
+power_on	Actif
+shop_line_power	Des porte-bonheur qui divisent un besoin par deux, pour de bon, pour tous tes animaux. Le trèfle sert pour le prochain œuf.
+power.clover	Prochain œuf : une licorne 20× plus probable
+power.p_shield	Tombe malade deux fois moins souvent
+power.p_belly	A faim deux fois moins vite
+power.p_soap	Fait caca deux fois moins souvent et reste propre plus longtemps
+power.p_sun	La joie baisse deux fois moins vite
+item.p_shield	Porte-bonheur santé
+item.p_belly	Ventre plein
+item.p_soap	Porte-bonheur propreté
+item.p_sun	Porte-bonheur soleil
+item.p_mend	Potion de réparation
+power.p_mend	Efface un oubli de soin : une vie plus longue (utilisée tout de suite)
+mend_none	Aucun oubli de soin à effacer.
+mend_yum	Ça va mieux
+mend_toast	Un oubli de soin effacé. Il en reste %d.
+item.p_youth	Fontaine de jouvence
+power.p_youth	Redevient un enfant, avec toute une nouvelle vie (une fois par animal)
+youth_title	Fontaine de jouvence
+youth_body	Ton animal redevient un enfant et a toute une nouvelle vie devant lui. Il garde son nom et tout ce qu'il a. Chaque animal peut en boire une fois.
+youth_yes	La boire · %d pièces
+youth_no	Seul un ado, un adulte ou un senior peut la boire, et une seule fois.
+j.youth	A bu à la fontaine de jouvence
+plus_line	Joue à tous les jeux autant que tu veux et occupe-toi de 4 animaux maximum.
+plus_p4	Jusqu'à 4 animaux : fais éclore plus d'œufs et rejoins les animaux de tes amis dans leurs propres onglets
+plus_on	Tu es membre, merci ! Joue autant que tu veux, avec jusqu'à 4 animaux.
+plus_p1	Chaque jeu de l'arcade autant de fois par jour que tu veux (gratuit : une fois par jour chacun)
+plus_p2	Les jeux coûtent toujours des pièces et une boîte d'énergie
+plus_p3	Nous aide à créer plus de jeux, de chapeaux et d'animaux
+plus_buy	S'abonner · %@ par mois
+plus_renew	Renouvelé chaque mois · résiliable à tout moment
+plus_small	Kibi Plus coûte %@ par mois, facturé sur ton compte Apple. L'abonnement se renouvelle automatiquement sauf résiliation au moins 24 heures avant la fin du mois. Gère-le ou résilie-le dans Réglages › ton nom › Abonnements.
+plus_restore	Restaurer
+terms	Conditions d'utilisation
+privacy	Confidentialité
+plus_manage	Gérer l'abonnement
+plus_none	Aucun abonnement Kibi Plus trouvé pour ce compte Apple.
+played_today	Joué aujourd'hui
+once_a_day	Chaque jeu se joue une fois par jour. Reviens demain, ou joue autant que tu veux avec Kibi Plus.
+your_data	Tes données
+share_stats	Partager des statistiques anonymes
+erase_button	Effacer toutes mes données
+erase_title	Effacer toutes tes données ?
+erase_body	Ton animal, l'album, les pièces, les objets et les réglages sont effacés de cet appareil, les statistiques envoyées depuis celui-ci sont effacées de notre serveur, et un animal dont vous vous occupez ensemble n'est plus partagé. C'est irréversible. Les achats restent sur ton compte Apple : résilie Kibi Plus dans Réglages › ton nom › Abonnements.
+erase_yes	Tout effacer
+erase_done	Tout a été effacé
+erase_offline	Effacé ici. Le serveur était injoignable, mais tes statistiques n'y sont plus liées à cet appareil.
+g.flap	Battements
+g.flap_line	Touche pour battre des ailes entre les haies. 10 pour gagner.
+g.flap.s1	Touche n'importe où pour monter. Relâche et ton animal descend.
+g.flap.s2	Passe par les trous : si tu touches une haie ou le sol, c'est fini.
+g.flap.s3	Des pièces flottent dans certains trous. Ça accélère et les trous se resserrent.
+g.flap.goal	Passe-en 10 pour gagner, puis continue pour un record.
+item.drink	Électrolytes
+item.clover	Trèfle porte-bonheur
+item.drum	Tambour
+item.balloon	Ballon
+item.hat_santa	Bonnet de Noël
+item.hat_pirate	Chapeau de pirate
+item.hat_cowboy	Chapeau de cowboy
+item.hat_halo	Auréole
+item.hat_propeller	Hélice
+item.hat_tophat	Haut-de-forme
+item.hat_viking	Viking
+item.hat_bunny	Oreilles de lapin
+item.hat_sunhat	Chapeau de soleil
+item.hat_wizard	Chapeau de magicien
+item.hat_sprout	Pousse
+item.hat_mushroom	Champignon
+item.hat_beret	Béret
+how_to_play	Comment jouer
+lets_play	On joue !
+g.reward	Jouer coûte %d pièces et 1 énergie. Gagner rapporte %d pièces et rend ton animal joyeux.
+memory_shuffle_hint	2 erreurs et ton animal échange deux cartes
+memory_shuffled	Échangées ! Regarde bien…
+g.guess.s1	Ton animal va sauter à gauche ou à droite.
+g.guess.s2	Touche le côté où tu penses qu'il va sauter.
+g.guess.s3	Cinq manches. Un cœur s'allume à chaque bonne réponse.
+g.guess.goal	Devine 3 fois sur 5 pour gagner.
+g.catcher.s1	Des étoiles et des cœurs tombent du ciel : attrape-les avec ton animal.
+g.catcher.s2	Glisse n'importe où sur l'écran, ou touche les flèches, pour bouger.
+g.catcher.s3	Les têtes de mort enlèvent 3 points, et il y en a beaucoup. Les pièces valent 2. Ça accélère quand le temps file.
+g.catcher.goal	Attrapes-en 12 en 20 secondes.
+g.maze.s1	Il fait tout noir. La lampe de ton animal n'éclaire que devant lui, et la lumière s'arrête aux murs.
+g.maze.s2	Glisse ou utilise les flèches. Ton animal avance jusqu'à un mur ou un virage.
+g.maze.s3	Pousse vers un mur pour éclairer dans ce sens. Les cases parcourues restent un peu visibles.
+g.maze.goal	Trouve l'étoile avant la fin du temps. Chaque partie est un nouveau labyrinthe.
+g.bounce.s1	Ton animal est la balle ! Glisse pour bouger la raquette, relâche pour lancer.
+g.bounce.s2	L'endroit où il touche la raquette donne l'angle : les bords l'envoient de côté.
+g.bounce.s3	Les briques argentées demandent deux coups. Les briques à pièce donnent 2 vraies pièces, que tu gagnes ou non.
+g.bounce.goal	Casse toutes les briques. Tu n'as que 2 vies.
+g.match.s1	Glisse une friandise vers sa voisine pour les échanger, ou touche l'une puis l'autre.
+g.match.s2	Trois ou plus alignées disparaissent et le reste tombe.
+g.match.s3	Une ligne qui en déclenche une autre fait une chaîne : x2, x3 et plus.
+g.match.goal	Marque 600 points en 20 coups.
+g.memory.s1	Retourne deux cartes. Une paire reste visible.
+g.memory.s2	Attention aux sosies : pomme et fraise, cookie et donut, sushi et poisson…
+g.memory.s3	Toutes les deux erreurs, ton animal échange deux cartes cachées. Regarde lesquelles bougent !
+g.memory.goal	Trouve les 12 paires en 2 minutes.
+g.hop.s1	Ton animal court tout seul.
+g.hop.s2	Touche pour sauter par-dessus les cacas et les rochers. Maintiens pour planer plus loin.
+g.hop.s3	Ensuite ils arrivent par deux : maintiens pour ceux-là. Ça va de plus en plus vite, et les pièces en l'air comptent aussi.
+g.hop.goal	Passe-en 15 pour gagner, puis continue pour un record.
+arcade	Arcade
+tap_start	TOUCHE POUR JOUER
+clear	GAGNÉ !
+game_over	PERDU
+new_best	NOUVEAU RECORD !
+close	Fermer
+g.guess	Gauche ou droite
+g.guess_line	Devine de quel côté saute ton animal. 3 sur 5 pour gagner.
+g.catcher	Attrape
+g.catcher_line	Attrape étoiles et cœurs, évite les têtes de mort. 12 en 20 secondes.
+g.maze	Labyrinthe
+g.maze_line	Guide ton animal dans le noir jusqu'à l'étoile.
+g.bounce	Rebond
+g.bounce_line	Ton animal est la balle. Casse les briques, ramasse les pièces.
+g.match	Friandises en ligne
+g.match_line	Aligne les friandises par 3. 600 en 20 coups.
+g.memory	Mémoire
+g.memory_line	12 paires, des sosies, et un animal qui échange les cartes.
+g.hop	Saute
+g.hop_line	Touche pour sauter cacas et rochers. Maintiens pour planer.
+guess	Gauche ou droite ?
+left	Gauche
+right	Droite
+win	Gagné ! +%d pièces
+again	Encore
+done	Terminé
+too_tired	Trop fatigué pour jouer
+walk_title	Balade ensemble
+walk_today_label	pas aujourd'hui, selon Santé d'Apple
+walk_how	Ce que font tes pas
+walk_r1_t	Pièces
+walk_r1_b	10 pièces tous les 5 000 pas, jusqu'à 40 pièces par jour.
+walk_r1_s	%d gagnées aujourd'hui
+walk_r2_t	Un animal joyeux et en forme
+walk_r2_b	Tous les 2 000 pas, c'est une balade ensemble : +15 de joie et 1 gramme en moins.
+walk_r2_s	%d balades aujourd'hui
+walk_r3_t	La grande balade
+walk_r3_b	10 000 pas dans la journée : +25 de santé et +20 d'énergie, une fois par jour.
+walk_done	Fait pour aujourd'hui !
+walk_left	Encore %d pas
+walk_r4_t	Compagnie
+walk_r4_b	Chaque balade compte comme du temps ensemble, ton animal ne se sent pas seul.
+walk_note	Les pas repartent de zéro à minuit. Les récompenses arrivent quand tu ouvres Kibi.
+walk_allow	Compter mes pas
+walk_none	Le comptage des pas est désactivé. Active Mouvements et forme pour Kibi dans l'app Réglages.
+walk_next	10 pièces de plus à %d pas
+shop_title	Boutique
+owned	Possédé : %d
+wear	Porter
+take_off	Enlever
+not_enough	Pas assez de pièces
+toy_box	Coffre à jouets
+toy_box_tap	Touche un jouet pour jouer
+toy_box_fun	Trop drôle !
+toy_box_none	Pas encore de jouets
+toy_box_shop	Des jouets dans la Boutique
+shop_line_toy	Les jouets sont à toi pour de bon : ils vivent dans le coffre à jouets, en haut de Jouer.
+food	Nourriture
+toys	Jouets
+hats	Chapeaux
+get_coins	Obtenir des pièces
+have_it	À toi
+e_food	faim
+e_fun	joie
+e_health	santé
+shop_line_food	Des gourmandises de la boutique. Les repas et friandises du bouton Manger sont toujours gratuits.
+shop_line_hat	Les chapeaux sont à toi pour de bon. Touche-en un que tu as pour le mettre.
+coins_line	Gagne des pièces en jouant, ou prends un sac sur l'App Store. Chaque pack est un achat unique, jamais un abonnement.
+pack_small	Sac de pièces
+pack_medium	Coffre de pièces
+pack_large	Montagne de pièces
+pack_line	%d pièces
+earn_title	Comment gagner des pièces
+earn_games	Gagne un jeu : 10 à 30 pièces (jouer coûte la moitié, et 1 énergie)
+earn_walk	Marche : 10 pièces tous les 5 000 pas (40 par jour)
+earn_grow	Ton animal grandit : 25 pièces
+earn_friends	Un ami te rend visite : 5 pièces par jour
+earn_daily	Ouvre Kibi chaque jour : 5 pièces, jusqu'à 15 après une semaine d'affilée, et 1 énergie récupérée
+store_down	L'App Store ne répond pas pour l'instant. Réessaie dans un instant.
+store_pending	Ton achat attend une autorisation.
+album	Album
+album_empty	Les animaux partis dans les étoiles resteront dans les mémoires ici.
+collection	Collection
+secret	Secret
+friends	Amis
+friends_line	Rendez-vous : montre la carte de ton animal à un ami (ou envoie-la). Quand il la scanne, vos animaux se retrouvent sur les deux téléphones et sont tous les deux plus joyeux.
+invite	Inviter un ami
+invite_text	🐾 %@ le %@ veut jouer avec toi ! Ouvre-le dans Kibi : %@
+invite_title	Rendez-vous avec %@
+enter_code	Coller la carte d'un ami
+visit	Rendez-vous !
+visited_line	%2$@ est allé jouer avec %1$@
+visit_bonus	Les deux animaux sont plus joyeux, sur les deux téléphones. +5 pièces (une fois par jour par ami).
+own_code	C'est la carte de ton propre animal !
+j.visited	Est allé jouer avec %@
+j.calmed	S'est calmé après une colère
+visit_line	%@ est venu jouer avec %@
+met	Amis rencontrés
+bad_code	Impossible de lire cette carte
+settings	Réglages
+language	Langue
+lang.system	Automatique
+sounds	Sons
+haptics	Vibrations
+notifications	Appels quand il a besoin de toi
+tutorial_again	Comment jouer
+tour_hi_t	Voici ton Kibi
+tour_hi_b	Un petit animal en pixels qui vit dans ton téléphone, en temps réel : même app fermée, il a faim, sommeil et fait des bêtises. Petit tour rapide.
+tour_pet_t	Ton animal
+tour_pet_b_egg	Cet œuf éclot dans quelques minutes. Touche ton animal pour le caresser. Quand il a besoin de toi, une bulle montre ce qui ne va pas : réponds en 15 minutes, sinon c'est un oubli de soin.
+tour_pet_b	Touche ton animal pour le caresser. Quand il a besoin de toi, une bulle montre ce qui ne va pas : réponds en 15 minutes, sinon c'est un oubli de soin.
+tour_care_t	S'en occuper
+tour_care_b	Nourris-le, nettoie les cacas, donne un remède quand un thermomètre apparaît, et éteins la lumière la nuit pour qu'il dorme bien. Balade compte tes pas pour gagner des pièces.
+tour_teach_t	Éduquer
+tour_teach_b	Calme une colère ou donne une petite leçon : jusqu'à 3 par jour. Les bonnes manières l'aident à devenir un adulte étoile et à vivre plus longtemps. Pas de gourmandise pendant une colère !
+tour_play_t	Jouer
+tour_play_b	Huit mini-jeux avec ton animal en vedette. Gagne des pièces à dépenser dans la Boutique en nourriture, chapeaux, pouvoirs et potion de réparation.
+tour_friends_t	Amis
+tour_friends_b	Ensemble : partage cet animal avec jusqu'à 5 amis et occupez-vous-en en équipe. Rendez-vous : scanne le code d'un ami et vos deux animaux sont plus joyeux.
+tour_pets_t	Tes animaux
+tour_pets_b	Avec Kibi Plus, tu peux t'occuper de 4 animaux : fais éclore un autre œuf ou rejoins l'animal d'un ami. Ils s'alignent ici ; glisse sur l'animal pour changer.
+tour_bars_t	Comment il va
+tour_bars_b	Faim, joie, repos, propreté, santé et discipline. Un Kibi bien aimé vit jusqu'à 24 jours ; chaque oubli de soin lui enlève plus d'un jour, et un animal affamé peut mourir en quelques heures.
+tour_top_t	Pièces et plus
+tour_top_b	Tes pièces et ton énergie pour les jeux, l'album avec le carnet de chaque animal, et les Réglages (avec Revoir la visite, si besoin).
+tour_ready_t	Prêt ?
+tour_ready_b	Ton nom, pour que tes amis sachent qui aide, et laisse ton animal t'appeler quand il a besoin de quelque chose.
+tour_go	C'est parti
+ob_bell	Qu'il m'appelle
+ob_bell_on	Il peut t'appeler
+ob_bell_off	Pas d'appels (à changer dans Réglages)
+tut1_t	Bienvenue dans Kibi
+tut1_b	Un œuf t'attend. Touche-le pour le garder au chaud et découvre qui va éclore : un chat, un lapin, un chien, un ours, un poussin, un renard ou un manchot… et on dit qu'il y en a un secret.
+tut2_t	Nourris-le
+tut2_b	Les barres du bas montrent comment il va. Donne des repas quand la Faim est basse ; les friandises le rendent joyeux mais font grossir. La nourriture de la boutique donne plus.
+tut3_t	Nettoyer et soigner
+tut3_b	Nettoie les cacas avant qu'il soit sale et malade. S'il est malade (un thermomètre apparaît), donne-lui un remède jusqu'à ce qu'il aille mieux. Touche ton animal pour le caresser.
+tut4_t	Le jour et la nuit
+tut4_b	Il dort la nuit : éteins la lumière pour qu'il se repose bien. La barre Repos montre s'il a sommeil. Faim pendant la nuit ? Il se réveille pour manger, puis se rendort.
+tut5_t	Quand il appelle
+tut5_b	Quand il a besoin de toi, il bipe et montre ce qui ne va pas. Réponds en 15 minutes, sinon c'est un oubli de soin. Il fait des bêtises sans raison ? Touche Éduquer pour le calmer : sa Discipline monte. Pas de gourmandise, c'est le gâter !
+tut6_t	Grandir
+tut6_b	Bébé, enfant, ado, adulte, senior. Avec peu d'oublis et une Discipline de 50 ou plus, il devient un adulte étoile dorée ; le manque de soins le rend négligé. Chaque animal élevé entre dans le carnet.
+tut7_t	Balade ensemble
+tut7_b	Garde ton téléphone sur toi : tous les 5 000 pas, 10 pièces ; tous les 2 000, il est plus joyeux et plus mince ; et 10 000 dans la journée, c'est un gros bonus de santé.
+tut8_t	L'arcade
+tut8_b	Jouer ouvre huit jeux avec ton animal, chacun une fois par jour (autant que tu veux avec Kibi Plus). Un jeu coûte la moitié de son gain plus une boîte d'énergie ; les vitamines et les électrolytes rechargent l'énergie, et une boîte revient chaque jour.
+tut9_t	La boutique
+tut9_b	Dépense tes pièces en nourriture, jouets, chapeaux et pouvoirs : des porte-bonheur qui divisent un besoin par deux pour de bon. Les chapeaux se voient sur ton animal. Rien n'est donné, alors économise !
+tut10_t	Amis
+tut10_b	Scanne le QR code d'un ami pour un rendez-vous : vos deux animaux sont plus joyeux, sur les deux téléphones. Ou partage ton animal avec jusqu'à 5 amis et occupez-vous-en ensemble.
+start	Commencer
+next	Suivant
+skip	Passer
+teach_calm	Calmé !
+teach_calm_toast	Calmé · Discipline +%d
+teach_sit	Assis !
+teach_wait	Attends…
+teach_please	Dis s'il te plaît !
+teach_share	Partage gentiment !
+teach_learn_toast	Une leçon · Discipline +%d (encore %d aujourd'hui)
+teach_enough	Assez pour aujourd'hui
+teach_enough_toast	Trois leçons aujourd'hui : c'est bien assez. Éduque-le à nouveau quand il fait des bêtises.
+spoiled_toast	Gâté ! Une gourmandise arrête la colère, mais Discipline −%d
+teach_title	Éduquer
+teach_body	Éduquer aide ton animal à bien se tenir. Ça ne le rend jamais triste.\n\nQuand il fait des bêtises (une bulle gribouillée, le bouton devient lilas), Éduquer le calme : Discipline +%d.\n\nQuand il est sage, Éduquer donne une petite leçon (assis, attends, dis s'il te plaît) : Discipline +%d, %d par jour.\n\nPas de gourmandise pendant une colère : c'est le gâter, −%d.\n\nDiscipline actuelle : %d/100. Maintiens le bouton pour revoir ceci.
+teach_now	Éduquer maintenant
+got_it	Compris
+on_screen	à l'écran
+pane_back	Touche pour revenir à ton animal
+join_tab	Ajouter %@ comme nouvel animal
+join_replace	Remplacer %@
+join_body2	%1$@ vivra sur ton téléphone et celui de ton ami. Ajoute-le à côté de %2$@ (tu passeras de l'un à l'autre en haut), ou remplace %2$@ (%2$@ dit au revoir).
+join_body_full	Tu t'occupes déjà de 4 animaux, le maximum. %1$@ peut seulement remplacer %2$@ (%2$@ dit au revoir).
+join_body_plus	%1$@ vivra sur ton téléphone et celui de ton ami, à la place de %2$@ (%2$@ dit au revoir). Avec Kibi Plus, il pourrait avoir son propre onglet à côté de %2$@ : vois Tes animaux (+ en haut).
+together_line2	Partage %@ avec jusqu'à %d amis : tout le monde voit le même animal, et ce que fait chacun apparaît sur tous les téléphones. Sans inscription, ça passe par iCloud.
+together_join_line	Tu as le code d'un ami ? Scanne-le pour l'aider à s'occuper de son animal : il peut remplacer le tien ou avoir son propre onglet (jusqu'à %d animaux).
+together_join_plus	Tu as le code d'un ami ? Scanne-le pour l'aider à s'occuper de son animal. Il prend la place de %1$@, ou avec Kibi Plus a son propre onglet (jusqu'à %2$d animaux).
+join_friend_title	Rejoindre l'animal d'un ami
+sync_now	À jour
+your_pets	Tes animaux
+share_state_mine	Partagé avec %@
+share_state_waiting	Partagé · personne n'a encore rejoint
+share_state_friend	L'animal de %@ · tu aides à s'en occuper
+share_state_none	Rien qu'à toi pour l'instant
+together_code2	Tes amis scannent ceci pour s'occuper du même animal
+together_full	Partagé avec %d amis : c'est le maximum. Retire quelqu'un pour en inviter un autre.
+your_name	Ton nom (tes amis le voient)
+your_name_hint	ex. Sam
+looking_after	S'en occupent
+friends_count	%d amis sur %d
+you	Toi
+role_owner	Propriétaire
+last_here	Vu %@
+ago_now	à l'instant
+ago_min	il y a %d min
+ago_h	il y a %d h
+ago_d	il y a %d jours
+remove	Retirer
+remove_q	Retirer %@ ?
+remove_body	%1$@ ne s'occupe plus de %2$@ et ne peut pas revenir avec l'ancien code.
+stop_sharing_q	Arrêter de partager %@ ?
+stop_sharing_body	Tu gardes l'animal. Tous ceux avec qui tu le partageais le perdent.
+leave_q	Ne plus t'occuper de %@ ?
+leave_body	%@ retourne chez son propriétaire et son onglet se ferme.
+friend_anon	Un ami
+owner_anon	Le propriétaire
+share_yours	C'est le code de ton propre animal.
+share_already	Tu t'occupes déjà de cet animal.
+share_blocked	Le propriétaire de %@ t'a retiré, tu ne peux donc pas revenir.
+share_full5	%@ est déjà partagé avec %d amis : demande au propriétaire de faire de la place.
+share_removed	Le propriétaire de %@ a arrêté de le partager avec toi.
+away_title	Pendant ton absence
+away_line	Tes amis se sont occupés de %@ :
+away_ok	Merci, les amis !
+away_toast	%@ s'est occupé de %@
+deed_toast	%1$@ %2$@ %3$@
+did.fed	repas
+did.snack	friandise
+did.cleaned	nettoyage
+did.medicine	remède
+did.calmed	colère calmée
+did.taught	leçon
+did.played	jeu
+did.light	lumière éteinte
+deed.fed	a nourri
+deed.snack	a donné une friandise à
+deed.cleaned	a nettoyé
+deed.medicine	a soigné
+deed.calmed	a calmé
+deed.taught	a éduqué
+deed.played	a joué avec
+deed.light	a éteint la lumière pour
+sync_note	Les changements arrivent sur les téléphones de tes amis en quelques secondes.
+shared_with	Avec %@
+shared_badge	Partagé
+shared_waiting	Partagé · invite des amis
+new_pet	Commencer un autre animal
+new_pet_toast	Un nouvel œuf, dans son propre onglet. Glisse pour revenir.
+pets_full	Ça fait %d animaux, le maximum. Dis au revoir à l'un d'eux pour faire de la place.
+pets_title	Tes animaux
+pets_add	Animal
+pets_line	Jusqu'à 4 animaux, les tiens et ceux de tes amis. Touche-en un pour l'afficher, ou glisse sur l'écran d'accueil.
+pets_free	Place libre
+pets_locked	Kibi Plus
+pets_plus	Plus d'animaux avec Kibi Plus.
+pets_plus_title	Plus d'animaux avec Kibi Plus
+pets_plus_line	Les membres s'occupent de %d animaux à la fois : fais éclore plus d'œufs et rejoins les animaux de tes amis sans abandonner le tien.
+pets_add_q	Ajouter un animal
+hatch_egg	Faire éclore un nouvel œuf
+join_friend_pet	Rejoindre l'animal d'un ami
+join_friend_line	Scanne le code de la page Ensemble d'un ami : vous vous occuperez tous les deux du même animal.
+pet_yours	Rien qu'à toi
+pet_shared	Partagé par toi
+pet_friends	L'animal d'un ami
+let_go	Dire au revoir
+let_go_q	Dire au revoir à %@ ?
+let_go_body	%@ part vivre dans une famille gentille, et sa place se libère. Il reste dans ton carnet.
+released	%@ est parti dans un nouveau foyer.
+cause.away	est parti dans un nouveau foyer
+mistakes_stat	Oublis
+set_general	Général
+set_test	Test
+tour_again	Revoir la visite
+gc_rankings	Classements
+avatar_title	Ton avatar
+avatar_make	Crée ton avatar
+avatar_edit	Changer ton avatar
+avatar_shuffle	Au hasard
+avatar_face	Visage
+avatar_skin	Peau
+avatar_eyes	Yeux
+avatar_mouth	Bouche
+avatar_hair	Cheveux
+avatar_hairColor	Couleur des cheveux
+avatar_hat	Chapeau
+avatar_shirt	Haut
+avatar_back	Fond
+avatar_plus_note	Les éléments avec un cadenas viennent avec Kibi Plus. Essaie-les autant que tu veux.
+alb_journey	Carnet
+alb_story	Histoire
+alb_helpers	Aides
+alb_pets	Animaux
+alb_collection	Collection
+journey_empty	Son histoire commence quand l'œuf éclot.
+helpers_title	Qui s'est occupé de %@
+helpers_none	Partage %@ avec des amis (Amis › Ensemble) et tu verras ici qui a fait quoi.
+helpers_soon	À mesure que tes amis et toi vous occupez de %@, tout s'additionne ici.
+helpers_times	%d fois
+album_pets	Animaux que tu as élevés
+sage	Sage Ancien
+sage_title	%@ est un Sage Ancien !
+sage_body	Toute une vie sans un seul oubli de soin : presque personne n'y arrive. %1$@ reste avec toi %2$d jours de plus.
+sage_share	%@ est devenu un Sage Ancien dans Kibi !
+sage_share_button	Partager le badge
+sage_ok	Merveilleux
+sage_badge_line	Sage Ancien · %@, sans oubli de soin
+j.sage	Est devenu un Sage Ancien
+to_stars	Envoyer dans les étoiles
+to_stars_named	Envoyer %@ dans les étoiles
+to_stars_body_shared	%@ n'est plus partagé avec tes amis, part vivre parmi les étoiles, et un nouvel œuf prend sa place. Il reste dans ton album.
+to_stars_body_friend	%@ appartient à un ami : tu arrêtes de t'en occuper et il reste avec lui.
+to_stars_hint	Dis au revoir et recommence avec un nouvel œuf
+to_stars_q	Envoyer %@ dans les étoiles ?
+to_stars_body	%@ part vivre parmi les étoiles. C'est ton seul animal : veux-tu faire éclore un nouvel œuf à sa place ? Il reste dans ton album.
+to_stars_toast	Parti dans les étoiles. Voici un nouvel œuf !
+to_stars_toast_more	Parti dans les étoiles. Il reste dans ton album.
+to_stars_egg	L'envoyer et faire éclore un œuf
+to_stars_body_more	%@ part vivre parmi les étoiles. Il reste dans ton album, et tes autres animaux continuent.
+to_stars_body_shared_more	%@ n'est plus partagé avec tes amis et part vivre parmi les étoiles. Il reste dans ton album.
+to_stars_hint_more	Dis au revoir. Il reste dans ton album
+cause.stars	envoyé dans les étoiles
+joining	Connexion à %@…
+joined_toast	%@ est là ! Glisse pour changer d'animal.
+joined_toast_one	%@ est là ! Vous vous en occupez ensemble maintenant.
+n.hungry	%@ a faim !
+woke_hungry	%@ s'est réveillé affamé ! Nourris-le et il se rendormira
+n.dirty	%@ a fait des saletés
+n.sick	%@ ne se sent pas bien
+n.bored	%@ veut jouer
+n.sleep	%@ a sommeil : on éteint ?
+n.hatch	Ton œuf est en train d'éclore !
+n.body	Touche pour t'en occuper
+item.apple	Pomme
+item.fish	Poisson
+item.parfait	Parfait
+item.vitamin	Vitamines
+item.ball	Balle
+item.musicbox	Boîte à musique
+item.hat_bow	Nœud
+item.hat_flower	Fleur
+item.hat_cap	Casquette
+item.hat_party	Chapeau de fête
+item.hat_crown	Couronne
+item.milk	Lait
+item.cookie	Cookie
+item.strawberry	Fraise
+item.candy	Bonbon
+item.donut	Donut
+item.fries	Frites
+item.taiyaki	Taiyaki
+item.icecream	Glace
+item.cupcake	Cupcake
+item.sushi	Sushi
+item.burger	Burger
+item.pizza	Pizza
+item.ramen	Ramen
+item.yarn	Pelote
+item.kite	Cerf-volant
+item.robot	Robot
+item.plush	Nounours
+item.hat_beanie	Bonnet
+item.hat_witch	Chapeau de sorcière
+item.hat_chef	Toque
+item.hat_tiara	Diadème
+your_pet	Ton animal
+open_kibi	Ouvre Kibi

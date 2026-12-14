@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Kibi使用相机扫描朋友的宠物码。";
+"NSHealthShareUsageDescription" = "Kibi从“健康”读取今日步数（包括Apple Watch），让你的散步喂饱、逗乐宠物并帮它保持身材。不读取其他任何数据，步数只保存在你的iPhone上。";
+"NSHealthUpdateUsageDescription" = "Kibi从不向“健康”写入任何内容，只读取今日步数。";
+"NSMotionUsageDescription" = "Kibi读取你的步数，让散步喂饱、逗乐宠物并帮它保持身材。步数只保存在你的iPhone上。";
+"NSFaceIDUsageDescription" = "Kibi在TestFlight中的测试购买会确认是你本人。不会扣费。";

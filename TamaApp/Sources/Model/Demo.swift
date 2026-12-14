@@ -9,7 +9,7 @@ extension Game {
         // adult@ja: any scene in Japanese.
         if let at = scene.firstIndex(of: "@") {
             demo(String(scene[..<at]))
-            if scene[scene.index(after: at)...] == "ja" { Prefs.shared.language = .ja }
+            Prefs.shared.language = Prefs.Language(rawValue: String(scene[scene.index(after: at)...])) ?? .en
             return
         }
         // split_play: the "play" scene, laid out as on a foldable opened sideways.
@@ -214,8 +214,9 @@ struct WidgetGallery: View {
     @Bindable var game: Game
 
     var body: some View {
-        let e = PetEntry(date: Date(), pet: game.pet, simNow: game.simNow, japanese: Prefs.shared.isJapanese,
+        var e = PetEntry(date: Date(), pet: game.pet, simNow: game.simNow, japanese: Prefs.shared.isJapanese,
                          coins: game.coins, boxes: game.boxes, wander: 1, beat: 1)
+        e.langCode = Prefs.shared.code
         var r = e
         r.reaction = "meal"
         r.wander = -2

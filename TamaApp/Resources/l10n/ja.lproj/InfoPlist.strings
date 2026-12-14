@@ -1,0 +1,5 @@
+"NSCameraUsageDescription" = "Kibiはお友だちのペットコードを読みとるためにカメラを使います。";
+"NSHealthShareUsageDescription" = "Kibiはヘルスケアから今日の歩数（Apple Watchをふくむ）を読みとり、おさんぽでペットにごはんをあげたり、元気にしたり、スリムにしたりします。ほかのデータは読みません。歩数はiPhoneの中にだけ残ります。";
+"NSHealthUpdateUsageDescription" = "Kibiはヘルスケアに何も書きこみません。今日の歩数を読むだけです。";
+"NSMotionUsageDescription" = "Kibiはおさんぽでペットを元気にするために歩数を読みとります。歩数はiPhoneの中にだけ残ります。";
+"NSFaceIDUsageDescription" = "TestFlightのテスト購入で、本人かどうかを確認します。お金はかかりません。";

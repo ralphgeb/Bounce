@@ -1,0 +1,660 @@
+sp.cat	Cat
+sp.rabbit	Rabbit
+sp.dog	Dog
+sp.bear	Bear
+sp.chick	Chick
+sp.fox	Fox
+sp.penguin	Penguin
+sp.unicorn	Unicorn
+st.egg	Egg
+st.baby	Baby
+st.child	Child
+st.teen	Teen
+st.adult	Adult
+st.senior	Senior
+gen	GEN.%d
+day	DAY %d
+days	%d days
+day1	1 day
+hours	%d hours
+care	Care
+hunger	Hunger
+happy	Happy
+energy	Energy
+clean	Clean
+health	Health
+health_sick	Health · sick
+discipline	Discipline
+weight	Weight
+mistakes	Care mistakes
+age	Days alive
+steps	Steps today
+coins	Coins
+ok	Ok
+hungry	Hungry
+sad	Bored
+sleepy	Sleepy
+asleep	Asleep
+dirty	Dirty
+sick	Sick
+lonely	Lonely
+tantrum	Naughty
+weak	Weak
+egg_status	Warming
+feed	Feed
+play	Play
+wash	Clean
+light	Light
+medicine	Medicine
+scold	Teach
+teach	Teach
+walk	Walk
+shop	Shop
+pet	Pet
+meal	Meal
+snack	Snack
+meal_line	Fills hunger. +1g
+snack_line	Cheers up. +2g
+full	Not hungry!
+yum	Yum!
+sparkly	Sparkly clean!
+no_need	Nothing to clean
+better	Feeling better
+not_sick	Not sick: yuck!
+good_tama	Good now!
+why	Why? :(
+zzz	Zzz…
+awake	Morning!
+lights_on	Lights on
+lights_off	Lights off
+sleeping_now	Shh, asleep
+pet_happy	Purr
+hatched	It's a %@!
+evolved	Now: %@!
+name_title	Name your pet
+name_ok	That's it
+died_title	%@ has gone to the stars
+died_line	Lived %@ · Gen. %d
+new_egg	A new egg
+cause.hunger	from hunger
+cause.sick	from illness
+cause.sad	from sadness
+cause.age	of old age, peacefully
+cause.dirty	from neglect
+level_up	Evolved!
+best	Best: %@
+journey	%@'s journey
+j.day	DAY %d
+j.hatched	Hatched from the egg: a %@!
+j.named	Named %@
+j.evolved	Grew up: %@
+j.sick	Caught a cold
+j.cured	Better again
+j.visit	%@ came to play
+j.walk	A 10,000-step walk together
+form_star	Great care made it a star!
+form_scruffy	A bit scruffy… more care next time
+tab_visit	Play dates
+tab_together	Together
+my_code	Your pet's code. A friend scans it in Kibi and your pets meet for a play date.
+scan_code	Scan a friend's code
+scan_line	Point the camera at a friend's pet code.
+no_camera	The camera can't scan codes on this device. Paste their link instead.
+together_line	Look after %@ together with a friend: you both see the same pet, and whatever either of you does shows on both phones. No sign-in, it goes through iCloud.
+together_start	Share %@ with a friend
+together_code	Your friend scans this to look after the same pet.
+together_joined	You're looking after this pet together.
+together_send	Send the invite
+together_text	Help me look after %@ in Kibi!
+together_setup	Sharing a pet is switched on once its iCloud space is set up.
+synced	Up to date
+save	Save
+you_appear_as	Friends see you as
+edit_name	Change your name
+syncing	Syncing…
+stop_sharing	Stop sharing
+leave_shared	Stop looking after it
+join_title	Look after %@ together?
+join_body	%@ will live on both phones. %@ waits safely aside and comes back when you stop.
+join_yes	Look after together
+cancel	Cancel
+share_failed	Couldn't reach iCloud. Try again in a moment.
+share_setup	iCloud isn't ready for shared pets yet. Try again later.
+cloud_title	Your pet in iCloud
+cloud_body	Your iCloud already has %@ from another device, and this device has %@. Kibi keeps one pet on all your devices: which one?
+cloud_use	Use %@
+cloud_keep	Keep %@ instead
+cloud_pet	%@ the %@
+cloud_egg	a %@ egg
+cloud_sync	Same pet on all my devices
+cloud_sync_line	Your pet is kept in your iCloud, so your iPhone and iPad show the same one.
+share_full	Your iCloud storage is full.
+share_off	Sharing pets isn't on yet.
+share_icloud	Sign in to iCloud in Settings to share a pet.
+share_offline	Offline. It'll catch up when you're back online.
+share_ended	%@'s owner stopped sharing it.
+j.joined	Started looking after %@ with a friend
+rest	Rest
+energy_boxes	Energy
+e_energy	energy
+streak_toast	Day %d in a row! +%d coins, +1 energy
+charged	Charged up! +1 energy
+steps_paid	+%d coins for your steps!
+entry_cost	To play
+entry_win	Win
+play_now	Play!
+win_short	Win %d
+use_one	Use one (×%d)
+no_energy	Out of energy! Each game uses one box. Give vitamins or electrolytes to play again, or wait: one comes back each day.
+no_coins	Not enough coins to play this one.
+arcade_line	Each game can be played once a day, for half its prize in coins plus one energy box. Win to get the full prize.
+walk_capped	All of today's step coins are in!
+earn_energy	Energy: each game uses a box. Vitamins and electrolytes refill it.
+earn_charge	Charge your phone and your pet charges too: +1 energy a day
+refill_energy	Fill energy
+drain_energy	Empty energy
+powers	Powers
+power_on	Active
+shop_line_power	Charms that halve a need for good, for every pet from now on. The clover is used up by the next egg.
+power.clover	Next egg: a unicorn is 20× likelier
+power.p_shield	Gets sick half as often
+power.p_belly	Gets hungry half as fast
+power.p_soap	Poops half as often and stays clean longer
+power.p_sun	Happiness drops half as fast
+item.p_shield	Health charm
+item.p_belly	Full tummy
+item.p_soap	Tidy charm
+item.p_sun	Sunny charm
+item.p_mend	Mending potion
+power.p_mend	Takes back one care mistake: a longer life (used at once)
+mend_none	No care mistakes to take back.
+mend_yum	Feeling better
+mend_toast	One care mistake taken back. %d left.
+item.p_youth	Fountain of youth
+power.p_youth	Back to a child, with a whole new life (once per pet)
+youth_title	Fountain of youth
+youth_body	Your pet becomes a child again and gets a whole new life to live. It keeps its name and everything it has. Each pet can drink it once.
+youth_yes	Drink it · %d coins
+youth_no	Only a teen, adult or senior can drink it, and only once.
+j.youth	Drank from the fountain of youth
+plus_line	Play every game as often as you like, and look after up to 4 pets.
+plus_p4	Up to 4 pets: hatch more eggs, and join friends' pets in their own tabs
+plus_on	You're a member, thank you! Play as much as you like, with up to 4 pets.
+plus_p1	Every arcade game as many times a day as you like (free: once a day each)
+plus_p2	Games still use coins and an energy box each
+plus_p3	Helps us make more games, hats and pets
+plus_buy	Subscribe · %@ a month
+plus_renew	Renews monthly · cancel any time
+plus_small	Kibi Plus is %@ a month, charged to your Apple Account. It renews automatically unless cancelled at least 24 hours before the end of the month. Manage or cancel it in Settings › your name › Subscriptions.
+plus_restore	Restore
+terms	Terms of Use
+privacy	Privacy
+plus_manage	Manage subscription
+plus_none	No Kibi Plus subscription was found for this Apple Account.
+plus_month	1 month · renews monthly
+played_today	Played today
+once_a_day	Each game can be played once a day. Come back tomorrow, or play as much as you like with Kibi Plus.
+your_data	Your data
+share_stats	Share anonymous stats
+share_stats_line	How long you play, which buttons you tap (feed, games, shop…) and how your pets are doing, with a random number instead of your name, so we can make Kibi better. Never your name, email or Apple Account.
+erase_button	Delete all my data
+erase_title	Delete all your data?
+erase_body	Your pet, album, coins, items and settings are deleted from this device, the stats sent from it are deleted from our server, and a pet you look after together stops being shared. This can't be undone. Purchases stay with your Apple Account: cancel Kibi Plus in Settings › your name › Subscriptions.
+erase_yes	Delete everything
+erase_done	Everything was deleted
+erase_offline	Deleted here. The server couldn't be reached, but your stats there are no longer linked to this device.
+plus_test_end	End the Kibi Plus test month
+collection_line	Raise each animal through all five stages to fill its row.
+g.flap	Flutter
+g.flap_line	Tap to flap through the gaps in the hedges. 10 to win.
+g.flap.s1	Tap anywhere to flap up. Let go and your pet drops.
+g.flap.s2	Fly through the gaps: touch a hedge or the ground and it's over.
+g.flap.s3	Coins float in some gaps. It speeds up and the gaps get tighter.
+g.flap.goal	Get through 10 to win, then keep going for a high score.
+item.drink	Electrolytes
+item.clover	Lucky clover
+item.drum	Drum
+item.balloon	Balloon
+item.hat_santa	Santa hat
+item.hat_pirate	Pirate hat
+item.hat_cowboy	Cowboy hat
+item.hat_halo	Halo
+item.hat_propeller	Propeller
+item.hat_tophat	Top hat
+item.hat_viking	Viking
+item.hat_bunny	Bunny ears
+item.hat_sunhat	Sun hat
+item.hat_wizard	Wizard hat
+item.hat_sprout	Sprout
+item.hat_mushroom	Mushroom
+item.hat_beret	Beret
+how_to_play	How to play
+lets_play	Let's play!
+g.reward	Costs %d coins and 1 energy to play. A win pays %d coins and cheers your pet up.
+memory_shuffle_hint	2 misses and your pet swaps two cards
+memory_shuffled	Swapped! Watch them…
+g.guess.s1	Your pet is about to hop to the left or to the right.
+g.guess.s2	Tap the side you think it'll jump to.
+g.guess.s3	Five rounds. A heart lights up for every right guess.
+g.guess.goal	Guess 3 out of 5 to win.
+g.catcher.s1	Stars and hearts fall from the sky: catch them with your pet.
+g.catcher.s2	Drag anywhere on the screen, or tap the arrows, to move.
+g.catcher.s3	Skulls take 3 points away, and there are lots. Coins are worth 2. It speeds up as time runs out.
+g.catcher.goal	Catch 12 in 20 seconds.
+g.maze.s1	It's pitch dark. Your pet's torch only lights the way ahead, and the light stops at walls.
+g.maze.s2	Swipe or use the arrows. Your pet slides until a wall or a turning.
+g.maze.s3	Push towards a wall to shine the torch that way. Squares you've walked stay faintly on the map.
+g.maze.goal	Find the star before time runs out. Every game is a new maze.
+g.bounce.s1	Your pet is the ball! Drag to move the paddle, let go to launch.
+g.bounce.s2	Where it lands on the paddle sets the angle: the edges send it sideways.
+g.bounce.s3	Silver bricks take two hits. Coin bricks drop 2 real coins into your purse, win or lose.
+g.bounce.goal	Break every brick. You only have 2 lives.
+g.match.s1	Swipe a snack onto its neighbour to swap them, or tap one and then the other.
+g.match.s2	Three or more in a line clear, and the rest drop down.
+g.match.s3	A clear that sets off another is a chain: x2, x3 and up.
+g.match.goal	Score 600 in 20 moves.
+g.memory.s1	Turn over two cards. A matching pair stays face up.
+g.memory.s2	Watch out for look-alikes: apple and strawberry, cookie and donut, sushi and fish…
+g.memory.s3	Every second miss, your pet swaps two hidden cards. Watch which two move!
+g.memory.goal	Find all 12 pairs in 2 minutes.
+g.hop.s1	Your pet runs along on its own.
+g.hop.s2	Tap to jump high over the poops and rocks. Hold to float further.
+g.hop.s3	Later they come in pairs: hold for those. It keeps getting faster, and coins in the air count too.
+g.hop.goal	Clear 15 to win, then keep going for a high score.
+arcade	Arcade
+tap_start	TAP TO START
+clear	CLEAR!
+game_over	GAME OVER
+new_best	NEW BEST!
+close	Close
+g.guess	Left or Right
+g.guess_line	Guess which way your pet hops. 3 of 5 wins.
+g.catcher	Catch
+g.catcher_line	Catch stars and hearts, dodge the skulls. 12 in 20 seconds.
+g.maze	Maze
+g.maze_line	Lead your pet through the dark to the star.
+g.bounce	Bounce
+g.bounce_line	Your pet is the ball. Break the bricks, grab the coins.
+g.match	Snack Match
+g.match_line	Swipe snacks into rows of 3. 600 in 20 moves.
+g.memory	Memory
+g.memory_line	12 pairs, look-alikes, and a pet who swaps cards.
+g.hop	Hop
+g.hop_line	Tap to jump the poops and rocks. Hold to float further.
+catch_title	Catch!
+catch_line	Catch stars and hearts, dodge the skulls. 8 to win.
+guess	Left or right?
+score	SCORE %d
+time	TIME %d
+game_title	Left or right?
+game_line	Guess which way %@ will look. 3 of 5 wins.
+left	Left
+right	Right
+win	You win! +%d coins
+lose	So close…
+round	ROUND %d/5
+again	Again
+done	Done
+too_tired	Too tired to play
+walk_title	Walk together
+walk_today_label	steps today, as in Apple Health
+walk_how	What your steps do
+walk_r1_t	Coins
+walk_r1_b	10 coins for every 5,000 steps, up to 40 coins a day.
+walk_r1_s	%d earned today
+walk_r2_t	A happy, trim pet
+walk_r2_b	Every 2,000 steps is a walk together: +15 happiness and 1 gram lighter.
+walk_r2_s	%d walks today
+walk_r3_t	The big walk
+walk_r3_b	10,000 steps in a day: +25 health and +20 energy, once a day.
+walk_done	Done today!
+walk_left	%d steps to go
+walk_r4_t	Company
+walk_r4_b	Each walk counts as time together, so your pet won't get lonely.
+walk_note	Steps start again at midnight. Rewards arrive when you open Kibi.
+walk_line	Your real steps help %@: every 2,000 steps cheer them up and burn a gram, 10,000 in a day is a health boost, and every 5,000 earn 10 coins.
+walk_allow	Count my steps
+walk_none	Step counting is off. Turn on Motion & Fitness for Kibi in the Settings app.
+walk_today	%d steps today
+walk_next	Next 10 coins at %d steps
+shop_title	Shop
+owned	Owned: %d
+buy	Buy
+wear	Wear
+worn	Wearing
+take_off	Take off
+not_enough	Not enough coins
+toy_box	Toy box
+toy_box_tap	Tap a toy to play
+toy_box_fun	Having fun!
+toy_box_none	No toys yet
+toy_box_shop	Get toys in the Shop
+shop_line_toy	Toys are yours for good: they live in the toy box at the top of Play.
+food	Food
+toys	Toys
+hats	Hats
+get_coins	Get coins
+have_it	Yours
+e_food	food
+e_fun	fun
+e_health	health
+shop_line_food	Treats from the shop. Meals and snacks on the Feed button are always free.
+shop_line_hat	Hats are yours for good. Tap one you own to put it on.
+coins_line	Earn coins by playing, or get a bag from the App Store. Every pack is a one-off purchase, never a subscription.
+pack_small	Bag of coins
+pack_medium	Chest of coins
+pack_large	Mountain of coins
+pack_line	%d coins
+earn_title	Ways to earn coins
+earn_games	Win a game: 10 to 30 coins (playing costs half, and 1 energy)
+earn_walk	Walk: 10 coins every 5,000 steps (40 a day)
+earn_grow	Your pet grows up: 25 coins
+earn_friends	A friend visits: 5 coins a day
+earn_daily	Open Kibi each day: 5 coins, up to 15 for a week in a row, and 1 energy back
+store_down	The App Store isn't answering right now. Please try again in a moment.
+store_pending	Your purchase is waiting for approval.
+plus_kind	In-App Purchase
+album	Album
+album_empty	Pets that have gone to the stars will be remembered here.
+collection	Collection
+secret	Secret
+friends	Friends
+friends_line	Play dates: show your pet's card to a friend (or send it). When they scan it, your pets meet on both phones and both cheer up.
+invite	Invite a friend
+invite_text	🐾 %@ the %@ wants a play date! Open it in Kibi: %@
+invite_title	A play date with %@
+enter_code	Paste a friend's card
+visit	Play date!
+visited_line	%2$@ went over to play with %1$@
+visit_bonus	Both pets are happier, on both phones. +5 coins (once a day per friend).
+own_code	That's your own pet's card!
+j.visited	Went to play with %@
+j.calmed	Calmed down from a tantrum
+visit_line	%@ came to play with %@
+met	Friends met
+bad_code	That card can't be read
+settings	Settings
+language	Language
+lang.system	Automatic
+lang.en	English
+lang.ja	日本語
+sounds	Sounds
+haptics	Vibration
+notifications	Calls when it needs you
+tutorial_again	How to play
+about	About
+tf_tools	TestFlight tools
+speed	Game speed
+next_egg	Next egg
+random	Random
+grow	Grow to the next stage
+make_hungry	Make hungry
+make_dirty	Make a mess
+make_sick	Make sick
+make_tantrum	Start a tantrum
+make_sleepy	Make sleepy
+make_lonely	Make lonely
+give_coins	Give 500 coins
+add_steps	Add 2,000 steps
+kill	Send to the stars
+fresh	Start over (new player)
+unicorn_chance	Unicorn: 1 in %d eggs
+tour_hi_t	Meet your Kibi
+tour_hi_b	A tiny pixel pet that lives on your phone, in real time: even with the app closed it gets hungry, sleepy and messy. Here's a quick look around.
+tour_pet_t	Your pet
+tour_pet_b_egg	This egg hatches in a couple of minutes. Tap your pet to stroke it. When it needs you, a bubble shows what's wrong: answer within 15 minutes or it's a care mistake.
+tour_pet_b	Tap your pet to stroke it. When it needs you, a bubble shows what's wrong: answer within 15 minutes or it's a care mistake.
+tour_care_t	Looking after it
+tour_care_b	Feed it, clean up the poops, give medicine when a thermometer shows, and turn the light off at night so it sleeps well. Walk counts your steps for coins.
+tour_teach_t	Teach
+tour_teach_b	Calms a tantrum, or gives a short lesson: up to 3 a day. Good manners help it grow into a star adult and live longer. Don't give treats during a tantrum!
+tour_play_t	Play
+tour_play_b	Eight mini games starring your pet. Win coins to spend in the Shop on food, hats, powers and the mending potion.
+tour_friends_t	Friends
+tour_friends_b	Together: share this pet with up to 5 friends and look after it as a team. Play dates: scan a friend's code and both pets cheer up.
+tour_pets_t	Your pets
+tour_pets_b	With Kibi Plus you can look after up to 4 pets: hatch another egg or join a friend's pet. They line up here; swipe on the pet to switch.
+tour_bars_t	How it's doing
+tour_bars_b	Hunger, happiness, rest, cleanliness, health and discipline. A well-loved Kibi lives up to 24 days; every care mistake takes more than a day off, and a pet left starving can die within hours.
+tour_top_t	Coins and more
+tour_top_b	Your coins and energy for the games, the album with each pet's journal, and Settings (with Show the tour, if you need a reminder).
+tour_ready_t	Ready?
+tour_ready_b	Your name, so friends know who's helping, and let your pet call you when it needs something.
+tour_go	Let's go
+ob_bell	Let it call me
+ob_bell_on	It can call you
+ob_bell_off	No calls (change in Settings)
+tut1_t	Welcome to Kibi
+tut1_b	An egg is waiting for you. Tap it to keep it warm and see who hatches: a cat, a rabbit, a dog, a bear, a chick, a fox or a penguin… and people say there's a secret one.
+tut2_t	Feed it
+tut2_b	The bars at the bottom show how it's doing. Feed meals when Hunger is low; snacks cheer it up but add weight. Shop food gives more.
+tut3_t	Clean and care
+tut3_b	Wash away the poops before it gets dirty and ill. If it's sick (a thermometer shows), give medicine until it's better. Tap your pet to stroke it.
+tut4_t	Day and night
+tut4_b	It sleeps at night: turn the light off so it rests well. The Rest bar shows how sleepy it is. Hungry in the night? It wakes up for food, then goes back to sleep.
+tut5_t	When it calls
+tut5_b	When it needs you it beeps and shows what's wrong. Answer within 15 minutes, or it's a care mistake. Being naughty for no reason? Tap Teach to calm it down: its Discipline goes up. Don't give it a treat, that's spoiling!
+tut6_t	Growing up
+tut6_b	Baby, child, teen, adult, senior. Few care mistakes and Discipline 50 or more, and it grows into a gold star adult; neglect makes it scruffy. Every animal you raise goes in the journal.
+tut7_t	Walk together
+tut7_b	Carry your phone: every 5,000 steps is 10 coins, every 2,000 cheers it up and trims it, and 10,000 in a day is a big health boost.
+tut8_t	The arcade
+tut8_b	Play opens eight games starring your pet, each once a day (as often as you like with Kibi Plus). A game costs half its prize plus one energy box; vitamins and electrolytes refill energy, and one box comes back each day.
+tut9_t	The shop
+tut9_b	Spend coins on food, toys, hats and powers: charms that halve a need for good. Hats show on your pet. Things aren't cheap, so save up!
+tut10_t	Friends
+tut10_b	Scan a friend's QR code for a play date: both pets cheer up, on both phones. Or share your pet with up to 5 friends and look after it together.
+start	Start
+next	Next
+skip	Skip
+teach_calm	Calm again!
+teach_calm_toast	Calmed down · Discipline +%d
+teach_sit	Sit!
+teach_wait	Wait…
+teach_please	Say please!
+teach_share	Share nicely!
+teach_learn_toast	A lesson · Discipline +%d (%d more today)
+teach_enough	Enough for today
+teach_enough_toast	Three lessons today: that's plenty. Teach again when it's naughty.
+spoiled_toast	Spoiled! A treat stops the tantrum, but Discipline −%d
+teach_title	Teach
+teach_body	Teach helps your pet behave. It never makes it sad.\n\nWhen it's being naughty (a scribble bubble, the button turns lilac), Teach calms it down: Discipline +%d.\n\nWhen it's good, Teach gives a short lesson (sit, wait, say please): Discipline +%d, %d a day.\n\nDon't give a treat during a tantrum: that's spoiling, −%d.\n\nDiscipline now: %d/100. Hold the button to see this again.
+teach_now	Teach now
+got_it	Got it
+discipline_what	What Discipline does
+discipline_title	Discipline %d/100
+discipline_body	How well-behaved your pet is.\n\nRaise it with Teach: when it's naughty (the scribble bubble) Teach calms it, +20. When it's good, Teach gives a short lesson, +6, %d a day (%d left today). It never makes it sad.\n\nIt goes down if you give a treat during a tantrum (spoiling, −5) or ignore a tantrum for 15 minutes (−5).\n\nWhy it matters: fewer tantrums, a gold star adult needs 50 or more, and a well-behaved pet lives longer as a senior.
+on_screen	on screen
+pane_back	Tap to go back to your pet
+join_tab	Add %@ as a new pet
+join_replace	Replace %@
+join_body2	%1$@ will live on your phone and your friend's. Add it next to %2$@ (you'll switch between them at the top), or replace %2$@ with it (%2$@ says goodbye).
+join_body_full	You already look after 4 pets, the most. %1$@ can only replace %2$@ (%2$@ says goodbye).
+join_body_plus	%1$@ will live on your phone and your friend's, in place of %2$@ (%2$@ says goodbye). With Kibi Plus it could have a tab of its own next to %2$@ instead: see Your pets (+ at the top).
+together_line2	Share %@ with up to %d friends: everyone sees the same pet, and whatever anyone does shows on every phone. No sign-in, it goes through iCloud.
+together_join_line	Got a friend's code? Scan it to help look after their pet: it can replace yours or get its own tab (up to %d pets).
+together_join_plus	Got a friend's code? Scan it to help look after their pet. It takes the place of %1$@, or with Kibi Plus gets a tab of its own (up to %2$d pets).
+join_friend_title	Join a friend's pet
+sync_now	Up to date
+your_pets	Your pets
+share_state_mine	Shared with %@
+share_state_waiting	Shared · no one has joined yet
+share_state_friend	%@'s pet · you help look after it
+share_state_none	Just yours for now
+together_code2	Friends scan this to look after the same pet
+together_full	Shared with %d friends: that's the most. Remove someone to invite another.
+together_joined2	%@'s pet: you're helping look after it.
+your_name	Your name (friends see it)
+your_name_hint	e.g. Sam
+looking_after	Looking after it
+friends_count	%d of %d friends
+you	You
+role_owner	Owner
+last_here	Last here %@
+ago_now	just now
+ago_min	%d min ago
+ago_h	%d h ago
+ago_d	%d days ago
+remove	Remove
+remove_q	Remove %@?
+remove_body	%1$@ stops looking after %2$@ and can't join again with the old code.
+stop_sharing_q	Stop sharing %@?
+stop_sharing_body	You keep the pet. Everyone you shared it with loses it.
+leave_q	Stop looking after %@?
+leave_body	%@ goes back to its owner and its tab closes.
+friend_anon	A friend
+owner_anon	The owner
+share_yours	That's your own pet's code.
+share_already	You already look after this pet.
+share_blocked	%@'s owner removed you, so you can't join again.
+share_full5	%@ is already shared with %d friends: ask the owner to make room.
+share_removed	%@'s owner stopped sharing with you.
+away_title	While you were away
+away_line	Your friends looked after %@:
+away_ok	Thanks, friends!
+away_toast	%@ looked after %@
+deed_toast	%1$@ %2$@ %3$@
+did.fed	fed
+did.snack	snack
+did.cleaned	cleaned
+did.medicine	medicine
+did.calmed	calmed a tantrum
+did.taught	lesson
+did.played	played
+did.light	lights off
+deed.fed	fed
+deed.snack	gave a snack to
+deed.cleaned	cleaned up after
+deed.medicine	gave medicine to
+deed.calmed	calmed
+deed.taught	taught
+deed.played	played with
+deed.light	turned the light off for
+sync_note	Changes reach your friends' phones in a few seconds.
+shared_with	With %@
+shared_badge	Shared
+shared_waiting	Shared · invite friends
+more_pets	More pets
+more_pets_line	Look after a friend's pet too (scan their code), or start another pet of your own. Each gets its own tab: swipe between them. %d of %d pets.
+new_pet	Start another pet
+new_pet_toast	A new egg, in a tab of its own. Swipe to go back.
+pets_full	That's %d pets, the most you can have. Let one go to make room.
+pets_title	Your pets
+pets_add	Pet
+pets_line	Up to 4 pets, your own and friends'. Tap one to show it, or swipe on the home screen.
+pets_free	Free place
+pets_locked	Kibi Plus
+pets_plus	More pets come with Kibi Plus.
+pets_plus_title	More pets with Kibi Plus
+pets_plus_line	Members look after up to %d pets at once: hatch more eggs, and join friends' pets without giving up your own.
+pets_add_q	Add a pet
+hatch_egg	Hatch a new egg
+join_friend_pet	Join a friend's pet
+join_friend_line	Scan the code from a friend's Together page: you'll both look after the same pet.
+pet_yours	Just yours
+pet_shared	Shared by you
+pet_friends	A friend's pet
+let_go	Let go
+let_go_q	Let %@ go?
+let_go_body	%@ goes to live with a kind family, and its place is free again. It stays in your journal.
+released	%@ went to a kind new home.
+cause.away	went to a kind new home
+mistakes_short	%d mistakes
+mistakes_stat	Mistakes
+set_general	General
+set_test	Test
+tour_again	Show the tour
+gc_rankings	Rankings
+sage_preview	Preview the Wise Elder page
+avatar_title	Your avatar
+avatar_make	Make your avatar
+avatar_edit	Change your avatar
+avatar_shuffle	Shuffle
+avatar_face	Face
+avatar_skin	Skin
+avatar_eyes	Eyes
+avatar_mouth	Mouth
+avatar_hair	Hair
+avatar_hairColor	Hair colour
+avatar_hat	Hat
+avatar_shirt	Top
+avatar_back	Background
+avatar_plus_note	The parts with a lock come with Kibi Plus. Try them on as much as you like.
+alb_journey	Journal
+alb_story	Story
+alb_helpers	Helpers
+alb_pets	Pets
+alb_collection	Collection
+journey_empty	Its story starts when the egg hatches.
+helpers_title	Who looked after %@
+helpers_none	Share %@ with friends (Friends › Together) and you'll see here who did what.
+helpers_soon	As you and your friends look after %@, it all adds up here.
+helpers_times	%d times
+album_pets	Pets you've raised
+sage	Wise Elder
+sage_title	%@ is a Wise Elder!
+sage_body	A whole life without a single care mistake: almost nobody gets here. %1$@ stays with you %2$d days longer.
+sage_share	%@ became a Wise Elder in Kibi!
+sage_share_button	Share the badge
+sage_ok	Wonderful
+sage_badge_line	Wise Elder · %@, no care mistakes
+j.sage	Became a Wise Elder
+to_stars	Send to the stars
+to_stars_named	Send %@ to the stars
+to_stars_body_shared	%@ stops being shared with your friends, goes to live among the stars, and a new egg takes its place. It stays in your album.
+to_stars_body_friend	%@ belongs to a friend: you'll stop looking after it, and it stays with them.
+to_stars_hint	Say goodbye and start again with a new egg
+to_stars_q	Send %@ to the stars?
+to_stars_body	%@ goes to live among the stars. It's your only pet: would you like to hatch a new egg in its place? It stays in your album.
+to_stars_toast	Off to the stars. A new egg is here!
+to_stars_toast_more	Off to the stars. It stays in your album.
+to_stars_egg	Send it and hatch a new egg
+to_stars_body_more	%@ goes to live among the stars. It stays in your album, and your other pets carry on.
+to_stars_body_shared_more	%@ stops being shared with your friends and goes to live among the stars. It stays in your album.
+to_stars_hint_more	Say goodbye. It stays in your album
+cause.stars	sent to the stars
+joining	Joining %@…
+joined_toast	%@ is here! Swipe to switch pets.
+joined_toast_one	%@ is here! You're looking after it together now.
+n.hungry	%@ is hungry!
+woke_hungry	%@ woke up hungry! Feed it and it goes back to sleep
+n.dirty	%@ made a mess
+n.sick	%@ doesn't feel well
+n.bored	%@ wants to play
+n.sleep	%@ is sleepy: lights off?
+n.hatch	Your egg is hatching!
+n.body	Tap to look after them
+item.apple	Apple
+item.fish	Fish
+item.parfait	Parfait
+item.vitamin	Vitamins
+item.ball	Ball
+item.musicbox	Music box
+item.hat_bow	Bow
+item.hat_flower	Flower
+item.hat_cap	Cap
+item.hat_party	Party hat
+item.hat_crown	Crown
+item.milk	Milk
+item.cookie	Cookie
+item.strawberry	Strawberry
+item.candy	Candy
+item.donut	Donut
+item.fries	Fries
+item.taiyaki	Taiyaki
+item.icecream	Ice cream
+item.cupcake	Cupcake
+item.sushi	Sushi
+item.burger	Burger
+item.pizza	Pizza
+item.ramen	Ramen
+item.yarn	Yarn
+item.kite	Kite
+item.robot	Robot
+item.plush	Teddy
+item.hat_beanie	Beanie
+item.hat_witch	Witch hat
+item.hat_chef	Chef hat
+item.hat_tiara	Tiara
+your_pet	Your pet
+open_kibi	Open Kibi

@@ -1,0 +1,65 @@
+{
+  "ja": {
+    "NSCameraUsageDescription": "Kibiはお友だちのペットコードを読みとるためにカメラを使います。",
+    "NSHealthShareUsageDescription": "Kibiはヘルスケアから今日の歩数（Apple Watchをふくむ）を読みとり、おさんぽでペットにごはんをあげたり、元気にしたり、スリムにしたりします。ほかのデータは読みません。歩数はiPhoneの中にだけ残ります。",
+    "NSHealthUpdateUsageDescription": "Kibiはヘルスケアに何も書きこみません。今日の歩数を読むだけです。",
+    "NSMotionUsageDescription": "Kibiはおさんぽでペットを元気にするために歩数を読みとります。歩数はiPhoneの中にだけ残ります。",
+    "NSFaceIDUsageDescription": "TestFlightのテスト購入で、本人かどうかを確認します。お金はかかりません。"
+  },
+  "es": {
+    "NSCameraUsageDescription": "Kibi usa la cámara para escanear el código de la mascota de un amigo.",
+    "NSHealthShareUsageDescription": "Kibi lee los pasos de hoy en Salud (incluido tu Apple Watch) para que tus paseos alimenten, animen y pongan en forma a tu mascota. No lee nada más y tus pasos se quedan en tu iPhone.",
+    "NSHealthUpdateUsageDescription": "Kibi nunca escribe nada en Salud. Solo lee los pasos de hoy.",
+    "NSMotionUsageDescription": "Kibi lee tus pasos para que tus paseos alimenten, animen y pongan en forma a tu mascota. Tus pasos se quedan en tu iPhone.",
+    "NSFaceIDUsageDescription": "La compra de prueba de Kibi en TestFlight confirma que eres tú. No se cobra nada."
+  },
+  "fr": {
+    "NSCameraUsageDescription": "Kibi utilise l'appareil photo pour scanner le code de l'animal d'un ami.",
+    "NSHealthShareUsageDescription": "Kibi lit le nombre de pas du jour dans Santé (y compris ton Apple Watch) pour que tes balades nourrissent, réjouissent et affinent ton animal. Rien d'autre n'est lu, et tes pas restent sur ton iPhone.",
+    "NSHealthUpdateUsageDescription": "Kibi n'écrit jamais rien dans Santé. Il lit seulement le nombre de pas du jour.",
+    "NSMotionUsageDescription": "Kibi lit ton nombre de pas pour que tes balades nourrissent, réjouissent et affinent ton animal. Tes pas restent sur ton iPhone.",
+    "NSFaceIDUsageDescription": "L'achat test de Kibi dans TestFlight vérifie que c'est bien toi. Rien n'est facturé."
+  },
+  "de": {
+    "NSCameraUsageDescription": "Kibi nutzt die Kamera, um den Tier-Code eines Freundes zu scannen.",
+    "NSHealthShareUsageDescription": "Kibi liest die heutigen Schritte aus Health (auch von deiner Apple Watch), damit deine Spaziergänge dein Tier füttern, aufmuntern und schlank halten. Sonst wird nichts gelesen, und deine Schritte bleiben auf deinem iPhone.",
+    "NSHealthUpdateUsageDescription": "Kibi schreibt nie etwas in Health. Es liest nur die heutigen Schritte.",
+    "NSMotionUsageDescription": "Kibi liest deine Schritte, damit deine Spaziergänge dein Tier füttern, aufmuntern und schlank halten. Deine Schritte bleiben auf deinem iPhone.",
+    "NSFaceIDUsageDescription": "Der Testkauf von Kibi in TestFlight prüft, dass du es bist. Es wird nichts berechnet."
+  },
+  "pt": {
+    "NSCameraUsageDescription": "O Kibi usa a câmera para escanear o código do bichinho de um amigo.",
+    "NSHealthShareUsageDescription": "O Kibi lê os passos de hoje no app Saúde (incluindo o Apple Watch) para que suas caminhadas alimentem, animem e deixem seu bichinho em forma. Nada mais é lido, e seus passos ficam no seu iPhone.",
+    "NSHealthUpdateUsageDescription": "O Kibi nunca grava nada no app Saúde. Ele só lê os passos de hoje.",
+    "NSMotionUsageDescription": "O Kibi lê seus passos para que suas caminhadas alimentem, animem e deixem seu bichinho em forma. Seus passos ficam no seu iPhone.",
+    "NSFaceIDUsageDescription": "A compra de teste do Kibi no TestFlight confirma que é você. Nada é cobrado."
+  },
+  "ko": {
+    "NSCameraUsageDescription": "Kibi는 친구 펫 코드를 스캔하기 위해 카메라를 사용해요.",
+    "NSHealthShareUsageDescription": "Kibi는 건강 앱에서 오늘 걸음 수(Apple Watch 포함)를 읽어 산책으로 펫에게 밥을 주고, 기분을 좋게 하고, 날씬하게 만들어요. 다른 데이터는 읽지 않으며 걸음 수는 iPhone에만 남아요.",
+    "NSHealthUpdateUsageDescription": "Kibi는 건강 앱에 아무것도 기록하지 않아요. 오늘 걸음 수만 읽어요.",
+    "NSMotionUsageDescription": "Kibi는 산책으로 펫을 돌볼 수 있도록 걸음 수를 읽어요. 걸음 수는 iPhone에만 남아요.",
+    "NSFaceIDUsageDescription": "TestFlight의 테스트 결제에서 본인인지 확인해요. 요금은 청구되지 않아요."
+  },
+  "zh-Hans": {
+    "NSCameraUsageDescription": "Kibi使用相机扫描朋友的宠物码。",
+    "NSHealthShareUsageDescription": "Kibi从“健康”读取今日步数（包括Apple Watch），让你的散步喂饱、逗乐宠物并帮它保持身材。不读取其他任何数据，步数只保存在你的iPhone上。",
+    "NSHealthUpdateUsageDescription": "Kibi从不向“健康”写入任何内容，只读取今日步数。",
+    "NSMotionUsageDescription": "Kibi读取你的步数，让散步喂饱、逗乐宠物并帮它保持身材。步数只保存在你的iPhone上。",
+    "NSFaceIDUsageDescription": "Kibi在TestFlight中的测试购买会确认是你本人。不会扣费。"
+  },
+  "zh-Hant": {
+    "NSCameraUsageDescription": "Kibi使用相機掃描朋友的寵物碼。",
+    "NSHealthShareUsageDescription": "Kibi從「健康」讀取今日步數（包括Apple Watch），讓你的散步餵飽、逗樂寵物並幫牠保持身材。不讀取其他任何資料，步數只保存在你的iPhone上。",
+    "NSHealthUpdateUsageDescription": "Kibi從不向「健康」寫入任何內容，只讀取今日步數。",
+    "NSMotionUsageDescription": "Kibi讀取你的步數，讓散步餵飽、逗樂寵物並幫牠保持身材。步數只保存在你的iPhone上。",
+    "NSFaceIDUsageDescription": "Kibi在TestFlight中的測試購買會確認是你本人。不會扣款。"
+  },
+  "ar": {
+    "NSCameraUsageDescription": "يستخدم Kibi الكاميرا لمسح رمز حيوان صديقك.",
+    "NSHealthShareUsageDescription": "يقرأ Kibi عدد خطوات اليوم من تطبيق الصحة (بما في ذلك Apple Watch) لكي تُطعم نزهاتك حيوانك وتُسعده وتحافظ على رشاقته. لا يُقرأ أي شيء آخر، وتبقى خطواتك على iPhone.",
+    "NSHealthUpdateUsageDescription": "لا يكتب Kibi أي شيء في تطبيق الصحة. يقرأ خطوات اليوم فقط.",
+    "NSMotionUsageDescription": "يقرأ Kibi عدد خطواتك لكي تُطعم نزهاتك حيوانك وتُسعده وتحافظ على رشاقته. تبقى خطواتك على iPhone.",
+    "NSFaceIDUsageDescription": "يتأكد شراء Kibi التجريبي في TestFlight من أنك أنت. لا يُخصم أي مبلغ."
+  }
+}

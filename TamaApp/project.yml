@@ -17,6 +17,7 @@ targets:
     sources:
       - Sources
       - TamaWidget/TamaWidgetViews.swift
+      - Resources/l10n
     # The home-screen widget (TamaWidget, below) shares the pet with the app through a keychain
     # group (TEAMID.com.ralphgeb.bounce.shared). Signing covers the team's keychain groups on its
     # own, so unlike an App Group nothing needs registering by hand.
@@ -47,7 +48,7 @@ targets:
         CFBundleDisplayName: Kibi
         LSApplicationCategoryType: public.app-category.simulation-games
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, ja]
+        CFBundleLocalizations: [en, ja, ko, zh-Hans, zh-Hant, es, pt-BR, fr, de, ar]
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations~iphone:
@@ -104,6 +105,7 @@ targets:
       - Sources/Model/Sim.swift
       - Sources/Art/Sprite.swift
       - Sources/Art/Sprites.swift
+      - Resources/l10n
     info:
       path: TamaWidget/Info.plist
       properties:

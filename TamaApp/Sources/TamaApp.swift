@@ -45,6 +45,7 @@ struct TamaApp: App {
                 HomeView(game: game)
                 if let o = game.overlay {
                     OverlayView(game: game, overlay: o)
+                        .readingDirection()
                         .transition(.opacity)
                         .id(o.id)
                 }
