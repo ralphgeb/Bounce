@@ -499,6 +499,7 @@ final class Game {
         if Prefs.shared.notifications && UserDefaults.standard.string(forKey: "demo") == nil {
             Task { _ = await Notify.ask() }
         }
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -511,6 +512,7 @@ final class Game {
         let now = data.simNow
         if now.timeIntervalSince(pet.stageStart) >= Sim.duration(.egg) {
             handle(Sim.step(&data.pet, now: now))
+            CoParent.shared.changed()   // on the friends' and your other devices at once
             save()
         }
     }
@@ -554,6 +556,7 @@ final class Game {
         CoParent.shared.note("fed")
         Sound.shared.play("eat")
         Haptics.tap(.light)
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -577,6 +580,7 @@ final class Game {
         CoParent.shared.note("snack")
         Sound.shared.play("eat")
         Haptics.tap(.light)
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -599,6 +603,7 @@ final class Game {
         CoParent.shared.note("fed")
         Sound.shared.play("eat")
         Haptics.tap(.light)
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -616,6 +621,7 @@ final class Game {
         CoParent.shared.note("cleaned")
         Sound.shared.play("clean")
         Haptics.tap(.medium)
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -639,6 +645,7 @@ final class Game {
         CoParent.shared.note("medicine")
         Sound.shared.play("medicine")
         Haptics.tap(.light)
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -701,6 +708,7 @@ final class Game {
         react(.happy, "heart", "pet_happy", seconds: 1.2)
         Sound.shared.play("pat", volume: 0.7, gap: 0.3)
         Haptics.tap(.soft)
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -716,6 +724,7 @@ final class Game {
         react(.happy, id == "musicbox" ? "note" : id, "pet_happy")
         CoParent.shared.note("played")
         Sound.shared.play(id == "musicbox" ? "music" : "win")
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -730,6 +739,7 @@ final class Game {
         data.pet.weight = max(pet.idealWeight - 5, pet.weight - 1)
         if won { data.gamesWon += 1 }
         touched()
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -814,6 +824,7 @@ final class Game {
         say(L.t("mend_toast", pet.careMistakes))
         Sound.shared.play("medicine")
         Haptics.notify(.success)
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 
@@ -851,6 +862,7 @@ final class Game {
         }
         if score > 0 { GameCenter.shared.reportGame(id, score: score) }
         touched()
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
         return (coins, isBest)
     }
@@ -887,6 +899,7 @@ final class Game {
         Stats.shared.tap("wear:" + (hat ?? "none"))
         data.pet.hat = hat
         Sound.shared.play("tap")
+        CoParent.shared.changed()   // on the friends' and your other devices at once
         save()
     }
 

@@ -62,6 +62,15 @@ final class CloudSave {
         }
         kv.synchronize()
         pull()
+        // iCloud doesn't always say when the other device saved: while the app is open, ask now
+        // and then as well, so a hat put on over there shows up here without doing anything.
+        Task { @MainActor [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(15))
+                guard let self else { return }
+                if UIApplication.shared.applicationState == .active { self.refresh() }
+            }
+        }
     }
 
     /// Back in the app: ask iCloud for anything new.
@@ -121,14 +130,14 @@ final class CloudSave {
 
     // MARK: To iCloud
 
-    /// After every save. Changes are gathered for a few seconds (the clock saves every minute, so
-    /// iCloud isn't asked for more than it likes), except when the app goes to the background.
+    /// After every save. Changes are gathered for a couple of seconds (so a burst of taps is one
+    /// send and iCloud isn't asked for more than it likes), except when the app goes to the background.
     func saved(_ raw: Data, now: Bool = false) {
         guard active, linked, !applying, choice == nil, raw != lastPushed else { return }
         if now { push(now: true); return }
         guard pushTask == nil else { return }
         pushTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(4))
+            try? await Task.sleep(for: .seconds(2))
             self?.pushTask = nil
             self?.push(now: true)
         }
