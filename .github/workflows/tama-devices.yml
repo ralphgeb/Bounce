@@ -72,7 +72,7 @@ jobs:
           types=[t for t in j['devicetypes'] if re.search(pat,t['name'])]
           rts=[r for r in j['runtimes'] if r['platform']=='iOS' and r['isAvailable']]
           if not types or not rts: print(''); sys.exit()
-          t=types[-1]; rt=sorted(rts,key=lambda r:[int(x) for x in r['version'].split('.')])[-1]
+          t=types[0]; rt=sorted(rts,key=lambda r:[int(x) for x in r['version'].split('.')])[-1]
           for devs in j['devices'].values():
               for d in devs:
                   if d.get('deviceTypeIdentifier')==t['identifier'] and d['isAvailable']: print(d['udid']); sys.exit()
@@ -84,21 +84,26 @@ jobs:
             if [ -z "$udid" ]; then echo "No $label simulator"; continue; fi
             if [[ $udid == new:* ]]; then
               t=$(echo "$udid" | cut -d: -f2); rt=$(echo "$udid" | cut -d: -f3)
-              udid=$(lim 120 xcrun simctl create "kibi-$label" "$t" "$rt") || { echo "create failed: $label"; continue; }
+              udid=$(lim 120 xcrun simctl create "kibi-$label" "$t" "$rt") || { echo "create failed: $label $t $rt"; continue; }
             fi
             echo "== $label $udid"
+            # The screens this device has (a Duo has an outer and an inner one).
+            lim 30 xcrun simctl io "$udid" enumerate 2>&1 | head -40 || true
             lim 240 xcrun simctl boot "$udid" || { echo "boot failed: $label"; continue; }
             lim 240 xcrun simctl bootstatus "$udid" >/dev/null 2>&1 || echo "bootstatus timed out: $label"
             lim 30 xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
             lim 180 xcrun simctl install "$udid" "$app" || { echo "install failed: $label"; lim 60 xcrun simctl shutdown "$udid"; continue; }
             for scene in ${{ inputs.scenes }}; do
               lim 30 xcrun simctl terminate "$udid" com.ralphgeb.bounce 2>/dev/null || true
-              lim 60 xcrun simctl launch "$udid" com.ralphgeb.bounce -demo "$scene" >/dev/null || echo "launch failed: $label $scene"
+              lim 60 xcrun simctl launch "$udid" com.ralphgeb.bounce -demo "$scene" 2>&1 | tail -1 || echo "launch failed: $label $scene"
               sleep 7
-              lim 30 xcrun simctl io "$udid" screenshot "shots/${label}_${scene}.png" >/dev/null 2>&1 || echo "shot failed: $label $scene"
-              # A Duo has a second (inner) display: shoot it too when there is one.
               if [ "$label" = duo ]; then
-                lim 30 xcrun simctl io "$udid" screenshot --display=external "shots/${label}_inner_${scene}.png" >/dev/null 2>&1 || true
+                # Each of a Duo's screens, by the names it gives them.
+                for disp in internal external LCD LCD-1 0 1; do
+                  lim 30 xcrun simctl io "$udid" screenshot --display="$disp" "shots/${label}_${disp}_${scene}.png" 2>&1 | tail -1 || true
+                done
+              else
+                lim 30 xcrun simctl io "$udid" screenshot "shots/${label}_${scene}.png" 2>&1 | tail -1 || echo "shot failed: $label $scene"
               fi
               echo "shot $label $scene"
             done
