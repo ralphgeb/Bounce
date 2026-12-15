@@ -78,7 +78,7 @@ struct ShopSheet: View {
     private func grid(_ kind: Item.Kind) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(L.t("shop_line_" + kind.rawValue)).font(Theme.body(13)).foregroundStyle(Theme.muted)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 98), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 108), spacing: 12)], spacing: 12) {
                 ForEach(Item.all.filter { $0.kind == kind }) { cell($0) }
             }
         }
@@ -130,7 +130,8 @@ struct ShopSheet: View {
                         .multilineTextAlignment(.center)
                 }
                 if item.kind == .food {
-                    Text(effect(item)).font(Theme.body(10)).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(effect(item)).font(Theme.body(10)).foregroundStyle(Theme.muted).lineLimit(2).minimumScaleFactor(0.85)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     if game.count(item.id) > 0 {
                         Text(L.t("owned", game.count(item.id))).font(Theme.label(10)).foregroundStyle(Theme.ink)
                     }
