@@ -113,14 +113,25 @@ struct PlaySheet: View {
             }
             if inPane {
                 // In the right-hand pane (an iPad on its side) every game fits, no scrolling:
-                // the cards share the height that is left.
+                // the cards share the height that is left. When that's too little to read them
+                // (an open iPhone Duo on its side), they keep their full size and scroll.
                 GeometryReader { geo in
                     let rows = CGFloat((ArcadeGame.allCases.count + 1) / 2)
                     let h = ((geo.size.height - 12 - 14 * (rows - 1)) / rows).rounded(.down)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
-                        ForEach(ArcadeGame.allCases) { g in card(g, height: min(h, 190)) }
+                    if h >= 150 {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+                            ForEach(ArcadeGame.allCases) { g in card(g, height: min(h, 190)) }
+                        }
+                        .padding(.horizontal, 2).padding(.vertical, 6)
+                    } else {
+                        ScrollView(showsIndicators: false) {
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 16) {
+                                ForEach(ArcadeGame.allCases) { g in card(g) }
+                            }
+                            .padding(.horizontal, 2).padding(.vertical, 6)
+                            if !Plus.shared.active { PlusCard(compact: true).padding(.top, 10).padding(.horizontal, 2) }
+                        }
                     }
-                    .padding(.horizontal, 2).padding(.vertical, 6)
                 }
             } else {
                 ScrollView(showsIndicators: false) {

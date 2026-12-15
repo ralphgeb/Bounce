@@ -235,6 +235,7 @@ struct AppColumn: ViewModifier {
             }
             .ignoresSafeArea()
         }
+        .onReceive(NotificationCenter.default.publisher(for: Layout.reshaped)) { _ in turns += 1 }
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
             // Once now, and once more after the turn has settled.
             turns += 1
@@ -292,10 +293,16 @@ enum Layout {
     }
 
     /// The app's window is upright (portrait), as iOS says, not as a size might suggest.
+    @MainActor static var activeScene: UIWindowScene? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+    }
+
+    /// Posted when the window changes shape without the device turning (a Duo folding or unfolding).
+    static let reshaped = Notification.Name("kibi.layout.reshaped")
+
     @MainActor static var upright: Bool {
-        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive } ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
-        guard let scene else { return false }
+        guard let scene = activeScene else { return false }
         // The window's own shape decides (an unfolded iPhone Duo can be wide while iOS still calls
         // it portrait); only a square window falls back on what iOS says.
         let b = scene.coordinateSpace.bounds.size
@@ -321,8 +328,11 @@ enum Layout {
     /// only there so a turn of the device works this out again.
     @MainActor static func windowSize(_ fallback: CGSize, _ turns: Int) -> CGSize {
         _ = turns
+        // The scene's own bounds: a window can still hold its old shape for a moment after an
+        // iPhone Duo folds, unfolds or turns, and a column centred in that ran off to the right.
         let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
-        guard let b = window?.bounds.size, b.width > 0, b.height > 0 else { return fallback }
+        let sceneSize = activeScene?.coordinateSpace.bounds.size
+        guard let b = sceneSize ?? window?.bounds.size, b.width > 0, b.height > 0 else { return fallback }
         // Still the old shape, turned on its side: the window is the truth.
         let wasSideways = abs(fallback.width - b.height) < 2 && abs(fallback.height - b.width) < 2 && abs(b.width - b.height) > 2
         if wasSideways { return b }

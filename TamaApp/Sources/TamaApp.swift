@@ -32,8 +32,19 @@ final class SceneDelegate: NSObject, UIWindowSceneDelegate {
     func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: UICoordinateSpace,
                      interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
                      traitCollection previousTraitCollection: UITraitCollection) {
-        if previousCoordinateSpace.bounds.size != windowScene.coordinateSpace.bounds.size {
-            windowScene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        guard previousCoordinateSpace.bounds.size != windowScene.coordinateSpace.bounds.size else { return }
+        windowScene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        NotificationCenter.default.post(name: Layout.reshaped, object: nil)
+        // Folded onto the cover screen while sideways: back upright (it only works upright).
+        let b = windowScene.screen.bounds.size
+        if UIDevice.current.userInterfaceIdiom != .pad, min(b.width, b.height) < 560,
+           !windowScene.effectiveGeometry.interfaceOrientation.isPortrait {
+            windowScene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
+        }
+        // Once more after the change has settled.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            NotificationCenter.default.post(name: Layout.reshaped, object: nil)
         }
     }
 
