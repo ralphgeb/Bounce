@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """App Store screenshots for Kibi: 8 pages per language (en, ja, ko, zh-Hans, es, pt-BR,
 fr, de, ar), for the
-6.9" (1320 x 2868) and 6.5" (1284 x 2778) iPhone sizes.
+6.9" (1320 x 2868), 6.5" (1284 x 2778) and 6.3" (1206 x 2622, required by App Store Connect) iPhone sizes.
 
   python3 tools/appstore/make.py OUT_DIR [langs]
 
@@ -13,7 +13,7 @@ import json, os, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.path.join(HERE, "shots")
-SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778)}
+SIZES = {"6.9": (1320, 2868), "6.5": (1284, 2778), "6.3": (1206, 2622)}
 IPAD = (2752, 2064)          # 13" iPad, landscape
 IPAD_SHOTS = os.path.join(HERE, "ipad_shots")
 INK = "#1E2A47"
