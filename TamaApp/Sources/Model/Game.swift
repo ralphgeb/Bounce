@@ -204,6 +204,17 @@ final class Game {
         // A clock that drifted (TestFlight's fast speed turned back down, a save from another
         // device) is put back on the real time.
         if data.speed == 1 && abs(target.timeIntervalSince(real)) > 120 && UserDefaults.standard.string(forKey: "demo") == nil {
+            // Ahead: everything that happened on the fast clock moves back with it, so the pets
+            // keep their ages and stages. Behind: the missing time is simply caught up below.
+            let ahead = target.timeIntervalSince(real)
+            if ahead > 0 {
+                data.pet.shift(by: -ahead)
+                data.stepped = data.stepped.addingTimeInterval(-ahead)
+                if var o = data.others {
+                    for i in o.indices { o[i].pet.shift(by: -ahead); o[i].stepped = o[i].stepped.addingTimeInterval(-ahead) }
+                    data.others = o
+                }
+            }
             target = real
         }
         data.simNow = target
@@ -1162,10 +1173,25 @@ final class Game {
 
     /// The other phone's pet, with the clock run on from when they saved it.
     func adoptShared(_ p: Pet, simNow: Date, stepped: Date, real: Date) {
+        guard data.speed == 1 else {
+            // TestFlight's fast clock: run on from theirs, as before.
+            data.pet = p
+            data.simNow = simNow
+            data.stepped = min(stepped, simNow)
+            data.lastReal = min(real, Date())
+            tick()
+            save()
+            return
+        }
+        // Their game clock, run on to now, can differ from ours (a phone that once ran fast): the
+        // pet comes over onto our clock, keeping its age and needs. Our clock never jumps for it.
+        tick()
+        let theirs = simNow.addingTimeInterval(max(0, Date().timeIntervalSince(min(real, Date()))))
+        let off = data.simNow.timeIntervalSince(theirs)
+        var p = p
+        p.shift(by: off)
         data.pet = p
-        data.simNow = simNow
-        data.stepped = min(stepped, simNow)
-        data.lastReal = min(real, Date())
+        data.stepped = min(stepped.addingTimeInterval(off), data.simNow)
         tick()
         save()
     }

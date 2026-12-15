@@ -92,6 +92,17 @@ struct Pet: Codable, Equatable {
     // MARK: Reading the pet
 
     /// Six hours with nobody around makes it lonely.
+    /// Every moment in its life moved by `d` (the game clock put back on the real time: the pet
+    /// keeps its age, stage and needs, only the clock changes).
+    mutating func shift(by d: TimeInterval) {
+        laid += d
+        hatched = hatched.map { $0 + d }
+        stageStart += d
+        lastTouched += d
+        calls = calls.mapValues { $0 + d }
+        died = died.map { $0 + d }
+    }
+
     func isLonely(_ now: Date) -> Bool {
         stage != .egg && !asleep && now.timeIntervalSince(lastTouched) > 6 * 3600
     }

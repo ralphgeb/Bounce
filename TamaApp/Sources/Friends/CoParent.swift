@@ -506,7 +506,9 @@ final class CoParent {
                 _ = try await db.modifyRecords(saving: [rec], deleting: [], savePolicy: .ifServerRecordUnchanged)
                 if game.data.share?.record == s.record {
                     if snap.pet != game.pet && snap.pet != local.pet {
-                        game.adoptShared(snap.pet, simNow: max(snap.simNow, game.simNow), stepped: max(snap.stepped, game.data.stepped), real: Date())
+                        // The merge keeps our own clock (never the later of the two: one phone that
+                        // once ran fast would pull everyone's nights out of line).
+                        game.adoptShared(snap.pet, simNow: game.simNow, stepped: game.data.stepped, real: Date())
                     }
                     base = snap.pet
                     lastSeen = rec["updated"] as? Date
