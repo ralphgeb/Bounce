@@ -17,7 +17,7 @@ permissions:
 jobs:
   devices:
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 100
     defaults:
       run:
         working-directory: TamaApp
@@ -60,6 +60,7 @@ jobs:
 
       - name: Shoot on each device
         run: |
+          set +e
           app=$(ls -d build/Build/Products/Debug-iphonesimulator/Tama.app)
           mkdir -p shots
           # Each simulator command gets a time limit: one stuck device mustn't hold up the rest.
@@ -78,21 +79,21 @@ jobs:
                   if d.get('deviceTypeIdentifier')==t['identifier'] and d['isAvailable']: print(d['udid']); sys.exit()
           print('new:'+t['identifier']+':'+rt['identifier'])" "$1"
           }
-          for spec in "phone:^iPhone \d+ Pro$" "phonemax:^iPhone \d+ Pro Max$" "ipad:^iPad Pro 13" "duo:Duo|Fold"; do
+          for spec in "duo:Duo|Fold" "ipad:^iPad Pro 13" "phone:^iPhone \d+ Pro$"; do
             label=${spec%%:*}; pat=${spec#*:}
             udid=$(pick "$pat")
             if [ -z "$udid" ]; then echo "No $label simulator"; continue; fi
             if [[ $udid == new:* ]]; then
               t=$(echo "$udid" | cut -d: -f2); rt=$(echo "$udid" | cut -d: -f3)
-              udid=$(lim 120 xcrun simctl create "kibi-$label" "$t" "$rt") || { echo "create failed: $label $t $rt"; continue; }
+              udid=$(lim 300 xcrun simctl create "kibi-$label" "$t" "$rt") || { echo "create failed: $label $t $rt"; continue; }
             fi
             echo "== $label $udid"
             # The screens this device has (a Duo has an outer and an inner one).
-            lim 30 xcrun simctl io "$udid" enumerate 2>&1 | head -40 || true
-            lim 240 xcrun simctl boot "$udid" || { echo "boot failed: $label"; continue; }
-            lim 240 xcrun simctl bootstatus "$udid" >/dev/null 2>&1 || echo "bootstatus timed out: $label"
+            lim 60 xcrun simctl io "$udid" enumerate 2>&1 | grep -E "Name:|Screen ID|Default width|Default height" | head -20
+            lim 600 xcrun simctl boot "$udid" || { echo "boot failed: $label"; continue; }
+            lim 900 xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || echo "bootstatus timed out: $label"
             lim 30 xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
-            lim 180 xcrun simctl install "$udid" "$app" || { echo "install failed: $label"; lim 60 xcrun simctl shutdown "$udid"; continue; }
+            lim 600 xcrun simctl install "$udid" "$app" || { echo "install failed: $label"; lim 60 xcrun simctl shutdown "$udid"; continue; }
             for scene in ${{ inputs.scenes }}; do
               lim 30 xcrun simctl terminate "$udid" com.ralphgeb.bounce 2>/dev/null || true
               lim 60 xcrun simctl launch "$udid" com.ralphgeb.bounce -demo "$scene" 2>&1 | tail -1 || echo "launch failed: $label $scene"

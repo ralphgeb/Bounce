@@ -9,12 +9,31 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         c.delegateClass = SceneDelegate.self
         return c
     }
+
+    /// Which ways round the app turns. An iPad, or an unfolded iPhone Duo, any way: sideways is the
+    /// two-pane layout. A phone-sized screen (an iPhone, a Duo's cover screen) stays upright: on
+    /// its side it's too short for either layout.
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        if UIDevice.current.userInterfaceIdiom == .pad { return .all }
+        let b = window?.windowScene?.screen.bounds.size ?? window?.bounds.size ?? .zero
+        guard b.width > 0 else { return .portrait }
+        return min(b.width, b.height) < 560 ? .portrait : .allButUpsideDown
+    }
 }
 
 final class SceneDelegate: NSObject, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         if let meta = options.cloudKitShareMetadata {
             Task { @MainActor in CoParent.shared.offer(meta) }
+        }
+    }
+
+    /// Folded or unfolded (a Duo moving between its screens): ask again which ways round it may turn.
+    func windowScene(_ windowScene: UIWindowScene, didUpdate previousCoordinateSpace: UICoordinateSpace,
+                     interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
+                     traitCollection previousTraitCollection: UITraitCollection) {
+        if previousCoordinateSpace.bounds.size != windowScene.coordinateSpace.bounds.size {
+            windowScene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
         }
     }
 
