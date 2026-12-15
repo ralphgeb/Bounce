@@ -353,8 +353,11 @@ enum Layout {
     /// The safe area as the geometry gave it, or from the window when it came back empty.
     @MainActor static func insets(_ e: EdgeInsets) -> EdgeInsets {
         if e.top + e.bottom + e.leading + e.trailing > 0 { return e }
-        if Self.local { return e }
-        let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        // Always asked of the window when the geometry says nothing (the column ignores the safe
+        // area, so it usually does): without this an iPhone's page ran under the clock and off the
+        // bottom. Only the window's size is left to the geometry.
+        let window = activeScene?.keyWindow
+            ?? UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
         guard let i = window?.safeAreaInsets else { return e }
         return EdgeInsets(top: i.top, leading: i.left, bottom: i.bottom, trailing: i.right)
     }
