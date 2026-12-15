@@ -496,8 +496,9 @@ final class CoParent {
                 if let r = remote, let updated = rec["updated"] as? Date, let seen = lastSeen, updated > seen, let b = base {
                     // Changed on another phone since we last looked: merge first.
                     snap.pet = Self.merge(base: b, local: local.pet, remote: r.pet)
-                    snap.simNow = max(r.simNow, local.simNow)
-                    snap.stepped = max(r.stepped, local.stepped)
+                    // Both are on our clock now (see read): ours carries on.
+                    snap.simNow = local.simNow
+                    snap.stepped = local.stepped
                 }
                 snap.members = Self.mergeMembers(local.members ?? [], remote?.members ?? [])
                 snap.removed = Array(Set(local.removed ?? []).union(remote?.removed ?? []))
@@ -569,8 +570,23 @@ final class CoParent {
     }
 
     private func read(_ rec: CKRecord) -> Snapshot? {
-        guard let raw = rec["snapshot"] as? Data else { return nil }
-        return try? JSONDecoder().decode(Snapshot.self, from: raw)
+        guard let raw = rec["snapshot"] as? Data,
+              var snap = try? JSONDecoder().decode(Snapshot.self, from: raw) else { return nil }
+        // Brought onto this phone's game clock as it's read: the other phone's clock can be
+        // somewhere else (it once ran fast, or it's an older version that took the later of two
+        // clocks). Every moment in the pet's life moves by the difference, so it keeps its age and
+        // needs, and nothing here ever moves our own clock.
+        guard game.speed == 1 else { return snap }
+        let now = Date()
+        let theirs = snap.simNow.addingTimeInterval(max(0, now.timeIntervalSince(min(snap.real, now))))
+        let off = game.simNow.addingTimeInterval(max(0, now.timeIntervalSince(game.data.lastReal))).timeIntervalSince(theirs)
+        if abs(off) > 1 {
+            snap.pet.shift(by: off)
+            snap.stepped = snap.stepped.addingTimeInterval(off)
+        }
+        snap.simNow = theirs.addingTimeInterval(off)
+        snap.real = now
+        return snap
     }
 
     /// A three-way merge: what changed here since we last synced is added on top of what the
