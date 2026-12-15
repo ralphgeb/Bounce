@@ -302,6 +302,8 @@ enum Layout {
     static let reshaped = Notification.Name("kibi.layout.reshaped")
 
     @MainActor static var upright: Bool {
+        // An iPhone goes by the size it is given (split() already wants it wider than tall).
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return false }
         guard let scene = activeScene else { return false }
         // The window's own shape decides (an unfolded iPhone Duo can be wide while iOS still calls
         // it portrait); only a square window falls back on what iOS says.
@@ -328,6 +330,10 @@ enum Layout {
     /// only there so a turn of the device works this out again.
     @MainActor static func windowSize(_ fallback: CGSize, _ turns: Int) -> CGSize {
         _ = turns
+        // An iPhone (an iPhone Duo's screens included) trusts its own geometry, as Jeroboam does: the
+        // app-wide window and scene sizes didn't match the screen the app was on after a fold, and
+        // the home column was laid out too wide and pushed to the right.
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return fallback }
         // The scene's own bounds: a window can still hold its old shape for a moment after an
         // iPhone Duo folds, unfolds or turns, and a column centred in that ran off to the right.
         let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
@@ -341,8 +347,9 @@ enum Layout {
     }
 
     /// The safe area as the geometry gave it, or from the window when it came back empty.
-    static func insets(_ e: EdgeInsets) -> EdgeInsets {
+    @MainActor static func insets(_ e: EdgeInsets) -> EdgeInsets {
         if e.top + e.bottom + e.leading + e.trailing > 0 { return e }
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return e }
         let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
         guard let i = window?.safeAreaInsets else { return e }
         return EdgeInsets(top: i.top, leading: i.left, bottom: i.bottom, trailing: i.right)
