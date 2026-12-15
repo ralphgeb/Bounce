@@ -23,6 +23,20 @@ extension Game {
             }
             return
         }
+        // turn_shop: any scene turned on its side and then back upright (an iPad's portrait layout
+        // after a turn, where the old sideways size once lingered).
+        if scene.hasPrefix("turn") {
+            let rest = String(scene.dropFirst(4)).trimmingCharacters(in: CharacterSet(charactersIn: "_"))
+            demo(rest.isEmpty ? "adult" : rest)
+            for (delay, way) in [(0.4, UIInterfaceOrientationMask.landscapeRight), (2.4, .portrait)] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    for case let s as UIWindowScene in UIApplication.shared.connectedScenes {
+                        s.requestGeometryUpdate(.iOS(interfaceOrientations: way)) { _ in }
+                    }
+                }
+            }
+            return
+        }
         // split_play: the "play" scene, laid out as on a foldable opened sideways.
         if scene.hasPrefix("split") {
             Layout.forced = true

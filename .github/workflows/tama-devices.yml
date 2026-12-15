@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       scenes:
-        description: "Scenes to shoot on each device (land_ prefix turns it sideways)"
+        description: "Scenes to shoot on each device (land_ turns it sideways, turn_ sideways and back upright)"
         required: false
-        default: "adult shop play settings land_adult land_shop land_play land_settings"
+        default: "adult shop play settings land_adult land_shop land_play land_settings turn_adult turn_shop"
 
 permissions:
   contents: write
@@ -73,7 +73,10 @@ jobs:
           types=[t for t in j['devicetypes'] if re.search(pat,t['name'])]
           rts=[r for r in j['runtimes'] if r['platform']=='iOS' and r['isAvailable']]
           if not types or not rts: print(''); sys.exit()
-          t=types[0]; rt=sorted(rts,key=lambda r:[int(x) for x in r['version'].split('.')])[-1]
+          t=types[0]
+          # A runtime made for this device type (a Duo has its own; an iPad can't use it).
+          ok=[r for r in rts if any(d.get('identifier')==t['identifier'] for d in r.get('supportedDeviceTypes',[]))] or rts
+          rt=sorted(ok,key=lambda r:[int(x) for x in r['version'].split('.')])[-1]
           for devs in j['devices'].values():
               for d in devs:
                   if d.get('deviceTypeIdentifier')==t['identifier'] and d['isAvailable']: print(d['udid']); sys.exit()
