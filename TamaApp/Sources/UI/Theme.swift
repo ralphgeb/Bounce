@@ -179,8 +179,9 @@ struct SheetHeader: View {
 /// everything else on the right). When a screen is too short (a phone on its side) they scroll.
 struct AppColumn: ViewModifier {
     static let maxWidth: CGFloat = 460
-    static let portraitWidth: CGFloat = 600
-    static let maxHeight: CGFloat = 960
+    /// An upright iPad: the phone layout, as big as the screen allows.
+    static let portraitWidth: CGFloat = 760
+    static let maxHeight: CGFloat = 1240
     static let minHeight: CGFloat = 640
     @Environment(\.inPane) private var inPane
     /// Bumped when the device turns, so the layout is worked out again from the window.
@@ -206,7 +207,7 @@ struct AppColumn: ViewModifier {
             let scroll = h < Self.minHeight && !split
             // One view tree whatever the size: switching trees (the keyboard shrinking the screen
             // used to do it) rebuilt the home screen and closed the sheet that was open.
-            ScrollView(showsIndicators: false) {
+            let page = ScrollView(showsIndicators: false) {
                 content
                     // Turning the device starts the screen afresh in its new shape (nothing left
                     // half-swiped or sized for the old way round).
@@ -218,6 +219,12 @@ struct AppColumn: ViewModifier {
             .scrollDisabled(!scroll)
             .scrollBounceBehavior(.basedOnSize)
             .padding(split ? EdgeInsets() : safe)
+            // Exactly the window's size, from its top-left corner: after a turn the space we're
+            // given can still be the old sideways shape for a while, and centring in that pushed
+            // everything off to the right of an upright iPad.
+            page
+                .frame(width: size.width, height: size.height)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .ignoresSafeArea(.container)
         .ignoresSafeArea(.keyboard)
@@ -233,6 +240,8 @@ struct AppColumn: ViewModifier {
             turns += 1
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(400))
+                turns += 1
+                try? await Task.sleep(for: .milliseconds(800))
                 turns += 1
             }
         }
@@ -309,7 +318,10 @@ enum Layout {
         _ = turns
         let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
         guard let b = window?.bounds.size, b.width > 0, b.height > 0 else { return fallback }
-        // Never bigger than the window (a sheet is smaller, and keeps its own size).
+        // Still the old shape, turned on its side: the window is the truth.
+        let wasSideways = abs(fallback.width - b.height) < 2 && abs(fallback.height - b.width) < 2 && abs(b.width - b.height) > 2
+        if wasSideways { return b }
+        // Otherwise never bigger than the window (a sheet is smaller, and keeps its own size).
         return CGSize(width: min(fallback.width, b.width), height: min(fallback.height, b.height))
     }
 

@@ -25,7 +25,7 @@ struct HomeView: View {
                                    height: geo.size.height - screenInsets.top - screenInsets.bottom)) {
                 split(geo.size)
             } else {
-                let width = min(geo.size.width - 32, 520)   // the margins every row lines up with
+                let width = min(geo.size.width - 32, 720)   // the margins every row lines up with (the column above sets the size)
                 let tight = geo.size.height < 640
                 VStack(spacing: tight ? 8 : 12) {
                     topBar
