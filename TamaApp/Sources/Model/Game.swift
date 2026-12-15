@@ -199,7 +199,13 @@ final class Game {
         let pendingOthers: [(at: Date, action: CareAction, pet: String)] = elsewhere.map { (when($0), $0.action, $0.pet ?? "") }
         let dt = max(0, real.timeIntervalSince(data.lastReal))
         data.lastReal = real
-        let target = data.simNow.addingTimeInterval(dt * data.speed)
+        var target = data.simNow.addingTimeInterval(dt * data.speed)
+        // At normal speed the pet lives on your clock, in your time zone: night is your night.
+        // A clock that drifted (TestFlight's fast speed turned back down, a save from another
+        // device) is put back on the real time.
+        if data.speed == 1 && abs(target.timeIntervalSince(real)) > 120 && UserDefaults.standard.string(forKey: "demo") == nil {
+            target = real
+        }
         data.simNow = target
         // A clock that ran ahead (a synced or shared save) would stop the rules: bring it back.
         if data.stepped > target { data.stepped = target }

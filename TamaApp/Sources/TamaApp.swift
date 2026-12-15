@@ -85,9 +85,18 @@ struct TamaApp: App {
             } message: {
                 Text(L.t("cloud_body", Self.petLabel(cloud.choice?.cloud.pet), Self.petLabel(game.pet)))
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                // A new time zone (or the clocks went forward or back): bedtime moves with it.
+                NSTimeZone.resetSystemTimeZone()
+                game.tick()
+                WidgetLink.write(pet: game.pet, simNow: game.simNow, speed: game.speed, coins: game.coins, boxes: game.boxes, reload: true,
+                                 others: game.others.map { ($0.pet, $0.share != nil) }, shared: game.data.share != nil)
+            }
             .onChange(of: phase) { _, now in
                 switch now {
                 case .active:
+                    // Travelled, or the time zone changed while away: night follows the clock here.
+                    NSTimeZone.resetSystemTimeZone()
                     cloud.refresh()
                     Notify.clear()
                     Stats.shared.began()
