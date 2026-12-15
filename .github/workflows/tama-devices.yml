@@ -103,9 +103,10 @@ jobs:
           done
           ls shots
 
-      - name: Save them to the tama-devices branch (smaller copies)
+      - name: Save them and the Appetize zip to the tama-devices branch
         run: |
           for f in shots/*.png; do sips -Z 1200 "$f" >/dev/null; done
+          cp out/Kibi-simulator.zip shots/
           cd shots
           git init -q -b tama-devices
           git -c user.name="screens" -c user.email="screens@users.noreply.github.com" add .
