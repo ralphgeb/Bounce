@@ -1,0 +1,113 @@
+name: Tama – devices check + Appetize build
+
+# Runs the app on an iPhone, an iPad and an iPhone Duo (when this Xcode has one) in a few scenes,
+# upright and on its side (a real turn, from the `land_` demo scenes), and saves screenshots to the
+# tama-devices branch. Also builds a simulator copy of the app, zipped for Appetize. Run by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: "Scenes to shoot on each device (land_ prefix turns it sideways)"
+        required: false
+        default: "adult shop play settings land_adult land_shop land_play land_settings"
+
+permissions:
+  contents: write
+
+jobs:
+  devices:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: TamaApp
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest Xcode
+        run: |
+          best=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -viE "beta|preview" | sort -V | tail -1)
+          if [ -n "$best" ]; then sudo xcode-select -s "$best/Contents/Developer"; fi
+          xcodebuild -version
+          xcrun simctl list devicetypes | grep -iE "iphone|ipad" || true
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build for Appetize (Release, simulator)
+        run: |
+          set -o pipefail
+          xcodebuild build -project Tama.xcodeproj -scheme Tama -configuration Release \
+            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build-rel CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5
+          mkdir -p out
+          (cd build-rel/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/TamaApp/out/Kibi-simulator.zip" Tama.app)
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kibi-appetize
+          path: TamaApp/out/Kibi-simulator.zip
+
+      - name: Build for the screenshots (Debug, simulator)
+        run: |
+          set -o pipefail
+          xcodebuild build -project Tama.xcodeproj -scheme Tama -configuration Debug \
+            -sdk iphonesimulator -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tail -5
+
+      - name: Shoot on each device
+        run: |
+          app=$(ls -d build/Build/Products/Debug-iphonesimulator/Tama.app)
+          mkdir -p shots
+          # name pattern -> a device of that type (made if there isn't one)
+          pick() {
+            xcrun simctl list -j | python3 -c "
+          import json,sys,re
+          pat=sys.argv[1]; j=json.load(sys.stdin)
+          types=[t for t in j['devicetypes'] if re.search(pat,t['name'])]
+          rts=[r for r in j['runtimes'] if r['platform']=='iOS' and r['isAvailable']]
+          if not types or not rts: print(''); sys.exit()
+          t=types[-1]; rt=sorted(rts,key=lambda r:[int(x) for x in r['version'].split('.')])[-1]
+          for devs in j['devices'].values():
+              for d in devs:
+                  if d.get('deviceTypeIdentifier')==t['identifier'] and d['isAvailable']: print(d['udid']); sys.exit()
+          print('new:'+t['identifier']+':'+rt['identifier'])" "$1"
+          }
+          for spec in "phone:^iPhone \d+ Pro$" "phonemax:^iPhone \d+ Pro Max$" "ipad:^iPad Pro 13" "duo:Duo|Fold"; do
+            label=${spec%%:*}; pat=${spec#*:}
+            udid=$(pick "$pat")
+            if [ -z "$udid" ]; then echo "No $label simulator"; continue; fi
+            if [[ $udid == new:* ]]; then
+              t=$(echo "$udid" | cut -d: -f2); rt=$(echo "$udid" | cut -d: -f3)
+              udid=$(xcrun simctl create "kibi-$label" "$t" "$rt")
+            fi
+            echo "== $label $udid"
+            xcrun simctl boot "$udid" || true
+            xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1 || true
+            xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$udid" "$app"
+            for scene in ${{ inputs.scenes }}; do
+              xcrun simctl terminate "$udid" com.ralphgeb.bounce 2>/dev/null || true
+              xcrun simctl launch "$udid" com.ralphgeb.bounce -demo "$scene" >/dev/null
+              sleep 7
+              xcrun simctl io "$udid" screenshot "shots/${label}_${scene}.png" >/dev/null 2>&1
+              # A Duo has a second (inner) display: shoot it too when there is one.
+              if [ "$label" = duo ]; then
+                xcrun simctl io "$udid" screenshot --display=external "shots/${label}_inner_${scene}.png" >/dev/null 2>&1 || true
+              fi
+            done
+            xcrun simctl shutdown "$udid" || true
+          done
+          ls shots
+
+      - name: Save them to the tama-devices branch (smaller copies)
+        run: |
+          for f in shots/*.png; do sips -Z 1200 "$f" >/dev/null; done
+          cd shots
+          git init -q -b tama-devices
+          git -c user.name="screens" -c user.email="screens@users.noreply.github.com" add .
+          git -c user.name="screens" -c user.email="screens@users.noreply.github.com" commit -qm "Device screenshots of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tama-devices

@@ -91,6 +91,7 @@ final class CoParent {
         get { UserDefaults.standard.string(forKey: "co.name") ?? "" }
         set {
             UserDefaults.standard.set(String(newValue.prefix(20)), forKey: "co.name")
+            CloudSave.shared.profileChanged()
             if let i = members.firstIndex(where: { $0.id == me }) { members[i].name = shownName; changed() }
         }
     }

@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "Resources", "l10n")
 # tsv name -> lproj folder (Apple's language codes)
 LANGS = {"es": "es", "fr": "fr", "de": "de", "pt": "pt-BR", "ko": "ko",
-         "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant", "ar": "ar"}
+         "zh-Hans": "zh-Hans", "ar": "ar"}
 PLIST = json.load(open(os.path.join(HERE, "infoplist.json")))
 
 def esc(s):

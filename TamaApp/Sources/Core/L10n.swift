@@ -336,7 +336,7 @@ enum L {
         // Settings
         "settings": ("Settings", "せってい"), "language": ("Language", "ことば"),
         "lang.system": ("Automatic", "じどう"), "lang.en": ("English", "English"), "lang.ja": ("日本語", "日本語"),
-        "lang.ko": ("한국어", "한국어"), "lang.zh-Hans": ("简体中文", "简体中文"), "lang.zh-Hant": ("繁體中文", "繁體中文"),
+        "lang.ko": ("한국어", "한국어"), "lang.zh-Hans": ("中文", "中文"),
         "lang.es": ("Español", "Español"), "lang.pt-BR": ("Português (Brasil)", "Português (Brasil)"),
         "lang.fr": ("Français", "Français"), "lang.de": ("Deutsch", "Deutsch"), "lang.ar": ("العربية", "العربية"),
         "sounds": ("Sounds", "おと"), "haptics": ("Vibration", "しんどう"), "notifications": ("Calls when it needs you", "よびだしのおしらせ"),

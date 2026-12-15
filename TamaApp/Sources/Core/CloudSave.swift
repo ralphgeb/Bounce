@@ -58,9 +58,10 @@ final class CloudSave {
         started = true
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
                                                object: kv, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.pull() }
+            MainActor.assumeIsolated { self?.pullProfile(); self?.pull() }
         }
         kv.synchronize()
+        pullProfile()
         pull()
         // iCloud doesn't always say when the other device saved: while the app is open, ask now
         // and then as well, so a hat put on over there shows up here without doing anything.
@@ -77,7 +78,64 @@ final class CloudSave {
     func refresh() {
         guard active else { return }
         kv.synchronize()
+        pullProfile()
         pull()
+    }
+
+    // MARK: You (one name and one face for your Apple Account)
+
+    /// Your name, your avatar and that you've had the tour: the same on every device signed in to
+    /// the same iCloud. A new iPad picks them up instead of asking again; a change on one shows on
+    /// the others. The newest change wins.
+    private static let nameKey = "me.name", faceKey = "me.avatar", toldKey = "me.onboarded", meAtKey = "me.at"
+    @ObservationIgnored private var applyingProfile = false
+
+    private var profileSeenAt: Double {
+        get { d.double(forKey: "cloud.meSeenAt") }
+        set { d.set(newValue, forKey: "cloud.meSeenAt") }
+    }
+
+    /// From iCloud: take the name and face (and skip the tour) when they're newer than ours.
+    func pullProfile() {
+        guard active else { return }
+        let at = kv.double(forKey: Self.meAtKey)
+        guard at > 0 else {
+            // Nothing there yet: this device's name and face go up (if it has any).
+            if !CoParent.shared.myName.isEmpty || Avatar.mine != nil || Prefs.shared.onboarded { pushProfile() }
+            return
+        }
+        guard at > profileSeenAt else { return }
+        profileSeenAt = at
+        applyingProfile = true
+        defer { applyingProfile = false }
+        if let n = kv.string(forKey: Self.nameKey), n != CoParent.shared.myName { CoParent.shared.myName = n }
+        if let code = kv.string(forKey: Self.faceKey), let face = Avatar(code: code), face.code != Avatar.mine?.code {
+            Avatar.mine = face
+            CoParent.shared.changed()
+        }
+        if kv.bool(forKey: Self.toldKey) && !Prefs.shared.onboarded {
+            Prefs.shared.tutorialSeen = true
+            Prefs.shared.onboarded = true
+        }
+    }
+
+    /// The name, the face or the tour changed on this device: up to iCloud.
+    func profileChanged() {
+        guard active, !applyingProfile else { return }
+        // Not linked up yet and iCloud already has you (from another device): that wins.
+        if profileSeenAt == 0 && kv.double(forKey: Self.meAtKey) > 0 { pullProfile(); return }
+        pushProfile()
+    }
+
+    private func pushProfile() {
+        let at = Date().timeIntervalSince1970
+        let name = CoParent.shared.myName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !name.isEmpty { kv.set(name, forKey: Self.nameKey) }
+        if let code = Avatar.mine?.code { kv.set(code, forKey: Self.faceKey) }
+        kv.set(Prefs.shared.onboarded, forKey: Self.toldKey)
+        kv.set(at, forKey: Self.meAtKey)
+        profileSeenAt = at
+        kv.synchronize()
     }
 
     // MARK: From iCloud
@@ -160,9 +218,9 @@ final class CloudSave {
 
     /// Settings › Delete all my data: the pet in iCloud goes too.
     func erase() {
-        for k in [Self.saveKey, Self.atKey, Self.byKey] { kv.removeObject(forKey: k) }
+        for k in [Self.saveKey, Self.atKey, Self.byKey, Self.nameKey, Self.faceKey, Self.toldKey, Self.meAtKey] { kv.removeObject(forKey: k) }
         kv.synchronize()
-        for k in ["cloud.linked", "cloud.seenAt", "cloud.device"] { d.removeObject(forKey: k) }
+        for k in ["cloud.linked", "cloud.seenAt", "cloud.device", "cloud.meSeenAt"] { d.removeObject(forKey: k) }
         lastPushed = nil
         choice = nil
     }

@@ -202,6 +202,7 @@ struct AvatarEditor: View {
                     Button {
                         if needsPlus { showPlus = true; return }
                         Avatar.mine = a
+                        CloudSave.shared.profileChanged()
                         saved(a)
                         Sound.shared.play("win", volume: 0.6)
                         dismiss()

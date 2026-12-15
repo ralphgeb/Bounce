@@ -12,6 +12,17 @@ extension Game {
             Prefs.shared.language = Prefs.Language(rawValue: String(scene[scene.index(after: at)...])) ?? .en
             return
         }
+        // land_shop: any scene, with the device turned on its side (a real turn, not a pretend one).
+        if scene.hasPrefix("land") {
+            let rest = String(scene.dropFirst(4)).trimmingCharacters(in: CharacterSet(charactersIn: "_"))
+            demo(rest.isEmpty ? "adult" : rest)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                for case let s as UIWindowScene in UIApplication.shared.connectedScenes {
+                    s.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
+                }
+            }
+            return
+        }
         // split_play: the "play" scene, laid out as on a foldable opened sideways.
         if scene.hasPrefix("split") {
             Layout.forced = true

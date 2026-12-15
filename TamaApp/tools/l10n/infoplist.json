@@ -48,13 +48,6 @@
     "NSMotionUsageDescription": "Kibi读取你的步数，让散步喂饱、逗乐宠物并帮它保持身材。步数只保存在你的iPhone上。",
     "NSFaceIDUsageDescription": "Kibi在TestFlight中的测试购买会确认是你本人。不会扣费。"
   },
-  "zh-Hant": {
-    "NSCameraUsageDescription": "Kibi使用相機掃描朋友的寵物碼。",
-    "NSHealthShareUsageDescription": "Kibi從「健康」讀取今日步數（包括Apple Watch），讓你的散步餵飽、逗樂寵物並幫牠保持身材。不讀取其他任何資料，步數只保存在你的iPhone上。",
-    "NSHealthUpdateUsageDescription": "Kibi從不向「健康」寫入任何內容，只讀取今日步數。",
-    "NSMotionUsageDescription": "Kibi讀取你的步數，讓散步餵飽、逗樂寵物並幫牠保持身材。步數只保存在你的iPhone上。",
-    "NSFaceIDUsageDescription": "Kibi在TestFlight中的測試購買會確認是你本人。不會扣款。"
-  },
   "ar": {
     "NSCameraUsageDescription": "يستخدم Kibi الكاميرا لمسح رمز حيوان صديقك.",
     "NSHealthShareUsageDescription": "يقرأ Kibi عدد خطوات اليوم من تطبيق الصحة (بما في ذلك Apple Watch) لكي تُطعم نزهاتك حيوانك وتُسعده وتحافظ على رشاقته. لا يُقرأ أي شيء آخر، وتبقى خطواتك على iPhone.",

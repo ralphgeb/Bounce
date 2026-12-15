@@ -281,8 +281,10 @@ enum Layout {
     /// Read from the launch arguments, so it holds from the very first layout.
     static var forced = UserDefaults.standard.string(forKey: "demo")?.hasPrefix("split") ?? false
 
-    /// Wide enough, and sideways: the pet on the left, everything else on the right. Upright
-    /// (an iPad held portrait) is never split, whatever size comes in: it gets the phone column.
+    /// Wide enough, and sideways: the pet on the left, everything else on the right (an iPad or an
+    /// unfolded iPhone Duo on its side). Upright (an iPad or an open Duo held portrait) is never
+    /// split, whatever size comes in: it gets the phone column, as big as fits. A Duo's cover
+    /// screen is a phone.
     @MainActor static func split(_ size: CGSize) -> Bool {
         if forced { return size.width >= 700 }
         if upright { return false }
@@ -294,8 +296,11 @@ enum Layout {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive } ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         guard let scene else { return false }
+        // The window's own shape decides (an unfolded iPhone Duo can be wide while iOS still calls
+        // it portrait); only a square window falls back on what iOS says.
         let b = scene.coordinateSpace.bounds.size
-        return scene.effectiveGeometry.interfaceOrientation.isPortrait || b.height > b.width
+        if abs(b.width - b.height) > 2 { return b.height > b.width }
+        return scene.effectiveGeometry.interfaceOrientation.isPortrait
     }
 
     /// The gap between the panes and the edge of the glass.

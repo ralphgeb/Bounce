@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""App Store screenshots for Kibi: 8 pages per language (en, ja, ko, zh-Hans, zh-Hant, es, pt-BR,
+"""App Store screenshots for Kibi: 8 pages per language (en, ja, ko, zh-Hans, es, pt-BR,
 fr, de, ar), for the
 6.9" (1320 x 2868) and 6.5" (1284 x 2778) iPhone sizes.
 
@@ -178,8 +178,8 @@ FONTS = {
            "family=Noto+Sans+TC:wght@700;900&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
     "ko": ("'Do Hyeon', sans-serif", "'Jua', sans-serif",
            "family=Do+Hyeon&family=Jua&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
-    "ar": ("'Reem Kufi', sans-serif", "'Cairo', sans-serif",
-           "family=Reem+Kufi:wght@700&family=Cairo:wght@800&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
+    "ar": ("'Readex Pro', sans-serif", "'Readex Pro', sans-serif",
+           "family=Readex+Pro:wght@600;700&family=Pixelify+Sans:wght@700&family=Inter:wght@500..700"),
     "es": ("'Pixelify Sans', sans-serif", "'Nunito', sans-serif", "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
     "pt-BR": ("'Pixelify Sans', sans-serif", "'Nunito', sans-serif", "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
     "fr": ("'Pixelify Sans', sans-serif", "'Nunito', sans-serif", "family=Pixelify+Sans:wght@700&family=Nunito:wght@800;900&family=Inter:wght@500..700"),
@@ -278,7 +278,7 @@ def page_html(i, lang, size, sprites, out_w=None):
     if not latin and lang != "ar" and longest > 7:
         hsize = 120
     # and never wider than the page: roughly how wide a letter is in each script, in ems
-    em = 0.64 if latin else 0.55 if lang == "ar" else 1.05
+    em = 0.64 if latin else 0.62 if lang == "ar" else 1.05
     hsize = min(hsize, int((D - 200) / (em * max(len(x) for x in lines))))
 
     deco = "".join(

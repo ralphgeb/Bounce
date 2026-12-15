@@ -48,7 +48,7 @@ targets:
         CFBundleDisplayName: Kibi
         LSApplicationCategoryType: public.app-category.simulation-games
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, ja, ko, zh-Hans, zh-Hant, es, pt-BR, fr, de, ar]
+        CFBundleLocalizations: [en, ja, ko, zh-Hans, es, pt-BR, fr, de, ar]
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations~iphone:

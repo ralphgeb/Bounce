@@ -9,7 +9,7 @@ final class Prefs {
     private let d = UserDefaults.standard
 
     enum Language: String, CaseIterable, Identifiable {
-        case system, en, ja, ko, zhHans = "zh-Hans", zhHant = "zh-Hant", es, pt = "pt-BR", fr, de, ar
+        case system, en, ja, ko, zhHans = "zh-Hans", es, pt = "pt-BR", fr, de, ar
         var id: String { rawValue }
     }
 
@@ -19,7 +19,7 @@ final class Prefs {
     var notifications: Bool { didSet { d.set(notifications, forKey: "notify") } }
     var tutorialSeen: Bool { didSet { d.set(tutorialSeen, forKey: "tutorial") } }
     /// The welcome pages, once (players from before them count as welcomed).
-    var onboarded: Bool { didSet { d.set(onboarded, forKey: "onboarded") } }
+    var onboarded: Bool { didSet { d.set(onboarded, forKey: "onboarded"); if onboarded && !oldValue { CloudSave.shared.profileChanged() } } }
     var stepsAsked: Bool { didSet { d.set(stepsAsked, forKey: "stepsAsked") } }
 
     private init() {
@@ -59,11 +59,7 @@ final class Prefs {
         switch lang {
         case "en", "ja", "ko", "es", "fr", "de", "ar": return lang
         case "pt": return "pt-BR"
-        case "zh":
-            let script = l.language.script?.identifier
-            let region = l.language.region?.identifier ?? ""
-            if script == "Hant" || (script == nil && ["TW", "HK", "MO"].contains(region)) { return "zh-Hant" }
-            return "zh-Hans"
+        case "zh": return "zh-Hans"   // one Chinese: Simplified, for every Chinese reader
         default: return nil
         }
     }
