@@ -214,6 +214,14 @@ final class Game {
         var n = 0
         var events: [SimEvent] = []
         syncPowers()
+        // Pets that are yours live on your clock; a friend's pet keeps the zone its owner gave it.
+        let zoneHere = TimeZone.current.identifier
+        if (data.share?.mine ?? true) && data.pet.zone != zoneHere { data.pet.zone = zoneHere }
+        if var o = data.others {
+            var moved = false
+            for i in o.indices where (o[i].share?.mine ?? true) && o[i].pet.zone != zoneHere { o[i].pet.zone = zoneHere; moved = true }
+            if moved { data.others = o }
+        }
         while data.stepped.addingTimeInterval(60) <= target && n < limit {
             let t = data.stepped.addingTimeInterval(60)
             while let first = pending.first, first.at <= t {
@@ -310,7 +318,7 @@ final class Game {
                 GameCenter.shared.reportSage()
                 Sound.shared.play("evolve")
                 overlay = .sage
-            case .wokeUp where pet.hunger <= Sim.hungryWake && Sim.isNight(pet.stage, data.simNow):
+            case .wokeUp where pet.hunger <= Sim.hungryWake && Sim.isNight(pet.stage, data.simNow, zone: pet.zone):
                 say(L.t("woke_hungry", pet.name.isEmpty ? L.t("st.egg") : pet.name))
             case .fellAsleep, .wokeUp, .tantrum, .mistake:
                 break
@@ -663,7 +671,7 @@ final class Game {
         data.pet.lightsOff.toggle()
         if pet.lightsOff && !pet.asleep && pet.energy < 60 && pet.hunger > Sim.hungryWake {
             data.pet.asleep = true      // a nap
-        } else if !pet.lightsOff && pet.asleep && !Sim.isNight(pet.stage, data.simNow) && pet.energy > 70 {
+        } else if !pet.lightsOff && pet.asleep && !Sim.isNight(pet.stage, data.simNow, zone: pet.zone) && pet.energy > 70 {
             data.pet.asleep = false
         }
         Sim.settle(&data.pet, now: data.simNow)

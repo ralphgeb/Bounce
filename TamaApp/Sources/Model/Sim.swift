@@ -13,8 +13,8 @@ enum Sim {
     static func duration(_ stage: Stage) -> TimeInterval {
         switch stage {
         case .egg: return 2 * 60
-        case .baby: return 60 * 60
-        case .child: return 24 * 3600
+        case .baby: return 3 * 3600
+        case .child: return 2 * 86400
         case .teen: return 2 * 86400
         case .adult: return 6 * 86400
         case .senior: return .infinity
@@ -68,8 +68,16 @@ enum Sim {
         }
     }
 
-    static func isNight(_ s: Stage, _ date: Date) -> Bool {
-        let h = Calendar.current.component(.hour, from: date)
+    /// The clock a pet lives by: its owner's time zone (so a shared pet sleeps on the night of
+    /// whoever shared it, whatever the time where the friend is), or this device's.
+    static func calendar(_ zone: String?) -> Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = zone.flatMap { TimeZone(identifier: $0) } ?? .current
+        return c
+    }
+
+    static func isNight(_ s: Stage, _ date: Date, zone: String? = nil) -> Bool {
+        let h = calendar(zone).component(.hour, from: date)
         return h >= bedtime(s) || h < wakeTime(s)
     }
 
@@ -108,8 +116,8 @@ enum Sim {
         }
 
         // Sleep: at night by the clock, or a nap when worn out. Wakes in the morning, or when rested.
-        let night = isNight(p.stage, now)
-        let cal = Calendar.current.dateComponents([.hour, .minute], from: now)
+        let night = isNight(p.stage, now, zone: p.zone)
+        let cal = calendar(p.zone).dateComponents([.hour, .minute], from: now)
         let morning = cal.hour == wakeTime(p.stage) && cal.minute == 0
         // Too hungry to sleep: at 15 or less it wakes up (even in the night) and calls to be fed,
         // and it only drops off again once it has eaten. A pet that went to bed hungry can't
@@ -258,7 +266,7 @@ enum Sim {
         case .bored: return p.happy <= 15 && !p.asleep
         case .dirty: return p.poops >= 2
         case .sick: return p.sick
-        case .sleepyLight: return p.asleep && !p.lightsOff && isNight(p.stage, now)
+        case .sleepyLight: return p.asleep && !p.lightsOff && isNight(p.stage, now, zone: p.zone)
         case .tantrum: return p.tantrum
         }
     }

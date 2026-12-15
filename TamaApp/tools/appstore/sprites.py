@@ -49,7 +49,9 @@ def main(out):
     # The secret one, as a shadow.
     rows = ms.sprite("unicorn", "adult", "idle")
     save(rows, lambda ch: (96, 112, 160) if ch != "." else None, f"{out}/secret.png")
-    for name in ["egg", "egg_crack", "heart", "star", "coin", "sparkle", "friends", "onigiri", "ball", "hat_sage", "moon", "cake"]:
+    for name in ["egg", "egg_crack", "heart", "star", "coin", "sparkle", "friends", "onigiri", "ball", "hat_sage", "moon", "cake",
+                 "parfait", "sushi", "kite", "plush", "pizza", "robot",
+                 "p_shield", "p_belly", "p_soap", "p_sun", "p_youth", "p_mend", "clover"]:
         rows = ms.ICONS[name]
         save(rows, lambda ch: ICON_PAL.get(ch), f"{out}/i_{name}.png")
 

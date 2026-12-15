@@ -384,7 +384,7 @@ struct HomeView: View {
 
     /// The pet's window without the motion: its sky, ground, mess and the pet standing in the middle.
     private func stillWindow(_ p: Pet, pixel: CGFloat) -> some View {
-        let night = Sim.isNight(p.stage == .egg ? .child : p.stage, game.simNow)
+        let night = Sim.isNight(p.stage == .egg ? .child : p.stage, game.simNow, zone: p.zone)
         let mood: Mood = !p.alive ? .dead : p.asleep ? .sleep : p.sick ? .sick : .idle
         return ZStack(alignment: .bottom) {
             GridSky(night: night, cell: pixel * 2)

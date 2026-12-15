@@ -481,7 +481,7 @@ struct TamaWidgetView: View {
 
     private var isNight: Bool {
         guard let p = entry.pet else { return false }
-        return Sim.isNight(p.stage == .egg ? .child : p.stage, entry.simNow)
+        return Sim.isNight(p.stage == .egg ? .child : p.stage, entry.simNow, zone: p.zone)
     }
 
     /// The pet's little world: sky (or night) with the grid, the ground, its poops, the pet

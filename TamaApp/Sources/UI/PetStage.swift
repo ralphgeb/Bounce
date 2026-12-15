@@ -66,7 +66,7 @@ struct PetStage: View {
 
     var body: some View {
         let p = game.pet
-        let night = Sim.isNight(p.stage == .egg ? .child : p.stage, game.simNow)
+        let night = Sim.isNight(p.stage == .egg ? .child : p.stage, game.simNow, zone: p.zone)
         let dark = p.lightsOff
         GeometryReader { geo in
             ZStack(alignment: .bottom) {

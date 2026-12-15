@@ -36,11 +36,31 @@ IPAD_PAGES = [
     {"kind": "animals", "bg": "#FFE3B8", "bg2": "#F7D3A6"},
     {"kind": "tablet", "shots": ["friends"], "bg": "#D6E6FA", "bg2": "#BFD5F3", "pets": ["dog_adult", "bear_adult"]},
     {"kind": "fan", "shots": ["bounce", "arcade"], "bg": "#E9DDFB", "bg2": "#D9C8F7"},
-    {"kind": "tablet", "shots": ["hats"], "bg": "#FFD6CC", "bg2": "#FFC2B3", "pets": ["chick_hat", "penguin_hat"]},
+    {"kind": "shop", "bg": "#FFD6CC", "bg2": "#FFC2B3"},
     {"kind": "tablet", "shots": ["teach"], "bg": "#CDEFE8", "bg2": "#B5E5DA", "pets": ["rabbit_hat", "fox_adult"]},
     {"kind": "tablet", "shots": ["pets"], "bg": "#FFF0B8", "bg2": "#FFE58A", "pets": ["fox_hat", "unicorn_adult"]},
-    {"kind": "tablet", "shots": ["powers"], "bg": "#22304F", "bg2": "#2C3B5F", "dark": True},
+    {"kind": "charms", "bg": "#22304F", "bg2": "#2C3B5F", "dark": True},
 ]
+
+# The iPad shop page: hats on pets and treats and toys, each with its price in coins.
+SHOP_TILES = [("cat_hat", 2500), ("parfait", 110), ("penguin_hat", 850), ("kite", 450),
+              ("sushi", 70), ("fox_hat", 900), ("plush", 1000), ("rabbit_hat", 250)]
+# The iPad charms page: the charms, by name.
+CHARM_TILES = ["p_shield", "p_belly", "p_soap", "p_sun", "p_youth", "clover"]
+_L10N = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "l10n")
+
+
+def item_name(key, lang):
+    """An item's name in the app's own words (tools/l10n)."""
+    import json
+    if lang in ("en", "ja"):
+        return json.load(open(os.path.join(_L10N, "source.json")))["item." + key][0 if lang == "en" else 1]
+    f = {"pt-BR": "pt"}.get(lang, lang)
+    for line in open(os.path.join(_L10N, f + ".tsv"), encoding="utf-8"):
+        k, _, v = line.rstrip("\n").partition("\t")
+        if k == "item." + key:
+            return v
+    return item_name(key, "en")
 IPAD_WORDS = {
     "en": {5: ("Teach it good manners", "Discipline grows a little every day"),
            7: ("Magic charms", "Powers that help every pet, for good")},
@@ -310,6 +330,19 @@ def page_html(i, lang, size, sprites, out_w=None):
               <div class="nm"{rtl}>{NAMES[lang][j]}</div></div>'''
         body = f'<div class="grid">{cards}</div>'
         deco += f'''<div class="foot"><img class="px" src="{sp("i_egg")}"><img class="px" src="{sp("i_egg_crack")}"><img class="px" src="{sp("i_egg")}"></div>'''
+    elif p["kind"] == "shop":
+        cards = ""
+        for name, price in SHOP_TILES:
+            pet = "_" in name and not name.startswith("p_")
+            cards += f'''<div class="card"><div class="sky{"" if pet else " plain"}"><img class="px {"pet" if pet else "thing"}" src="{sp(name if pet else "i_" + name)}"></div>
+              <div class="nm price"><img class="px" src="{sp("i_coin")}">{price:,}</div></div>'''
+        body = f'<div class="grid shop">{cards}</div>'
+    elif p["kind"] == "charms":
+        cards = ""
+        for name in CHARM_TILES:
+            cards += f'''<div class="card charm"><div class="sky plain"><img class="px thing" src="{sp("i_" + name)}"></div>
+              <div class="nm"{rtl}>{item_name(name, lang)}</div></div>'''
+        body = f'<div class="grid charms">{cards}</div>'
     elif ipad and p["kind"] == "fan":
         a, b = p["shots"]
         body = f'''<div class="fan">
@@ -404,6 +437,18 @@ IPAD_CSS = """
   .card .sky { height: 300px; }
   .card .pet { width: 230px; }
   .card .nm { font-size: 66px; }
+  .card .sky.plain { background: #FFF4D6; background-image: radial-gradient(#F3E6C0 5px, transparent 5.5px); background-size: 34px 34px; }
+  .card .sky.plain::after { display: none; }
+  .card .thing { position: absolute; left: 50%; top: 50%; width: 250px; transform: translate(-50%, -50%); }
+  .grid.shop { margin-top: 150px; }
+  .grid.shop .card .sky { height: 420px; }
+  .grid.shop .card .pet { width: 300px; }
+  .card .nm.price { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .card .nm.price img { position: static; width: 60px; height: auto; }
+  .grid.charms { width: 2200px; grid-template-columns: repeat(3, 1fr); gap: 60px 80px; margin-top: 150px; }
+  .card.charm .sky { height: 400px; background: #EDE6FF; background-image: radial-gradient(#DDD2FB 5px, transparent 5.5px); background-size: 34px 34px; }
+  .card.charm .thing { width: 270px; }
+  .card.charm .nm { font-size: 58px; line-height: 1.15; min-height: 140px; display: flex; align-items: center; justify-content: center; }
   .foot { height: 210px; }
   .foot .px { width: 150px; top: -134px; }
   .fan { width: 2752px; margin-top: 120px; height: 1500px; }

@@ -55,6 +55,9 @@ struct Pet: Codable, Equatable {
     var form: Int?
     /// A Wise Elder: reached the end of its life without a single care mistake (super rare).
     var sage: Bool?
+    /// The time zone of whoever owns it (set on the owner's device): its nights are the owner's
+    /// nights, on every device that looks after it. Nil: this device's own time zone.
+    var zone: String?
 
     /// Lessons given today (Teach when it's behaving: three a day), and which game day that is.
     var lessons: Int?
