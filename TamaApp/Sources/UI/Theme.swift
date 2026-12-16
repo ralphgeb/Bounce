@@ -298,9 +298,10 @@ enum Layout {
         return scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
     }
 
-    /// Every device, iPad included, lays out from its own geometry (as Jeroboam does). The app-wide
-    /// window checks below stay only as a fallback to switch back on.
-    static let local = true
+    /// An iPhone (a Duo's screens included) lays out from its own geometry, as Jeroboam does. An iPad
+    /// goes by its window: after a turn its geometry kept the old upright size, and the sideways
+    /// iPad got one long column running off the bottom instead of the two panes.
+    static let local = UIDevice.current.userInterfaceIdiom != .pad
 
     /// Posted when the window changes shape without the device turning (a Duo folding or unfolding).
     static let reshaped = Notification.Name("kibi.layout.reshaped")
