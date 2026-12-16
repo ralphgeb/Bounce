@@ -2367,6 +2367,10 @@
 "%d times",
 "%dかい"
 ],
+"helpers_once": [
+"once",
+"1かい"
+],
 "album_pets": [
 "Pets you've raised",
 "そだてたペット"

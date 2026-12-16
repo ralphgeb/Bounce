@@ -389,9 +389,11 @@ final class CoParent {
 
     /// Something done for the shared pet on screen, for the friends' summary.
     func note(_ what: String) {
-        guard active, let me else { return }
-        log.append(Deed(who: me, name: shownName, what: what, at: Date()))
+        guard active else { return }
+        // Counted here at once, even before iCloud has said who we are (friends see it once it has).
         game.tally("@me", what)
+        guard let me else { return }
+        log.append(Deed(who: me, name: shownName, what: what, at: Date()))
         trimLog()
     }
 

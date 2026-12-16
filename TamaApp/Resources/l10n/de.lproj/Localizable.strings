@@ -532,6 +532,7 @@
 "helpers_none" = "Teile %@ mit Freunden (Freunde › Gemeinsam), dann siehst du hier, wer was getan hat.";
 "helpers_soon" = "Während du und deine Freunde euch um %@ kümmert, kommt hier alles zusammen.";
 "helpers_times" = "%d-mal";
+"helpers_once" = "einmal";
 "album_pets" = "Tiere, die du großgezogen hast";
 "sage" = "Alter Weiser";
 "sage_title" = "%@ ist ein Alter Weiser!";

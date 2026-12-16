@@ -590,6 +590,7 @@ helpers_title	Who looked after %@
 helpers_none	Share %@ with friends (Friends › Together) and you'll see here who did what.
 helpers_soon	As you and your friends look after %@, it all adds up here.
 helpers_times	%d times
+helpers_once	once
 album_pets	Pets you've raised
 sage	Wise Elder
 sage_title	%@ is a Wise Elder!

@@ -536,7 +536,7 @@ enum L {
         "helpers_title": ("Who looked after %@", "%@をおせわしたひと"),
         "helpers_none": ("Share %@ with friends (Friends › Together) and you'll see here who did what.", "%@をともだちとシェアすると（ともだち › いっしょに）、だれがなにをしたかここにでるよ。"),
         "helpers_soon": ("As you and your friends look after %@, it all adds up here.", "みんなが%@をおせわすると、ここにたまっていくよ。"),
-        "helpers_times": ("%d times", "%dかい"),
+        "helpers_times": ("%d times", "%dかい"), "helpers_once": ("once", "1かい"),
         "album_pets": ("Pets you've raised", "そだてたペット"),
         // The Wise Elder
         "sage": ("Wise Elder", "ちょうろう"),

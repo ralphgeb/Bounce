@@ -532,6 +532,7 @@ helpers_title	谁照顾了%@
 helpers_none	和朋友共享%@（朋友 › 一起养），就能在这里看到谁做了什么。
 helpers_soon	你和朋友照顾%@的点点滴滴都会记在这里。
 helpers_times	%d次
+helpers_once	1次
 album_pets	你养过的宠物
 sage	长寿贤者
 sage_title	%@成为了长寿贤者！

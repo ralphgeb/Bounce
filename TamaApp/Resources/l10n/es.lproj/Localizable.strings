@@ -532,6 +532,7 @@
 "helpers_none" = "Comparte a %@ con amigos (Amigos › Juntos) y aquí verás quién hizo qué.";
 "helpers_soon" = "Según tú y tus amigos cuidéis a %@, todo se irá sumando aquí.";
 "helpers_times" = "%d veces";
+"helpers_once" = "1 vez";
 "album_pets" = "Mascotas que has criado";
 "sage" = "Sabio Anciano";
 "sage_title" = "¡%@ es un Sabio Anciano!";

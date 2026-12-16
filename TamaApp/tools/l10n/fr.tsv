@@ -532,6 +532,7 @@ helpers_title	Qui s'est occupé de %@
 helpers_none	Partage %@ avec des amis (Amis › Ensemble) et tu verras ici qui a fait quoi.
 helpers_soon	À mesure que tes amis et toi vous occupez de %@, tout s'additionne ici.
 helpers_times	%d fois
+helpers_once	1 fois
 album_pets	Animaux que tu as élevés
 sage	Sage Ancien
 sage_title	%@ est un Sage Ancien !

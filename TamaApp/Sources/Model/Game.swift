@@ -236,7 +236,7 @@ final class Game {
         while data.stepped.addingTimeInterval(60) <= target && n < limit {
             let t = data.stepped.addingTimeInterval(60)
             while let first = pending.first, first.at <= t {
-                data.pet.care(first.action, now: first.at)
+                if data.pet.care(first.action, now: first.at) { widgetDeed(first.action) }
                 pending.removeFirst()
             }
             data.stepped = t
@@ -244,7 +244,7 @@ final class Game {
             n += 1
         }
         if n >= limit { data.stepped = target }
-        for p in pending { data.pet.care(p.action, now: min(p.at, target)) }
+        for p in pending where data.pet.care(p.action, now: min(p.at, target)) { widgetDeed(p.action) }
         // Your pets in the other tabs live on too (quietly: you hear from the one on screen).
         if var list = data.others, list.contains(where: { $0.stepped.addingTimeInterval(60) <= target || $0.stepped > target }) {
             for i in list.indices {
@@ -1283,6 +1283,19 @@ final class Game {
         CoParent.shared.switched()
         WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: false)
         say(L.t("new_pet_toast"))
+    }
+
+    /// Care given from the widget counts for the helpers list too (most care happens there).
+    private func widgetDeed(_ a: CareAction) {
+        switch a {
+        case .meal: CoParent.shared.note("fed")
+        case .snack: CoParent.shared.note("snack")
+        case .clean: CoParent.shared.note("cleaned")
+        case .medicine: CoParent.shared.note("medicine")
+        case .light: if pet.lightsOff { CoParent.shared.note("light") }
+        case .scold: CoParent.shared.note("taught")
+        case .pat: break
+        }
     }
 
     /// Counts a deed for the album's helpers list (a pet looked after together).

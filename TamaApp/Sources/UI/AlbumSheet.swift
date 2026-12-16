@@ -193,7 +193,7 @@ struct AlbumSheet: View {
                         Text(me ? L.t("you") : h.name).font(Theme.label(16)).lineLimit(1)
                         if i == 0 && list.count > 1 { Icon("hat_crown", dot: 2) }
                         Spacer()
-                        Text(L.t("helpers_times", total)).font(Theme.label(13)).foregroundStyle(Theme.muted)
+                        Text(total == 1 ? L.t("helpers_once") : L.t("helpers_times", total)).font(Theme.label(13)).foregroundStyle(Theme.muted)
                     }
                     GeometryReader { g in
                         Capsule().fill(Theme.paper)

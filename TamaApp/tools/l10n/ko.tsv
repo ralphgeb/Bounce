@@ -532,6 +532,7 @@ helpers_title	%@ 돌봐 준 사람
 helpers_none	친구와 %@ 공유하면 (친구 › 함께 키우기) 누가 무엇을 했는지 여기서 볼 수 있어요.
 helpers_soon	친구들과 %@ 돌볼수록 여기에 모두 쌓여요.
 helpers_times	%d번
+helpers_once	1번
 album_pets	키운 펫들
 sage	현자
 sage_title	%@ 현자가 되었어요!
