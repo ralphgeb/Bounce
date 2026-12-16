@@ -194,11 +194,17 @@ struct AppColumn: ViewModifier {
             let size = inPane ? geo.size : Layout.windowSize(geo.size, turns)
             let full = (size: size, safeAreaInsets: geo.safeAreaInsets)
             // Measured edge to edge, so the two panes can sit an even gap from the glass.
-            let safe = inPane ? full.safeAreaInsets : Layout.insets(full.safeAreaInsets)
-            let inner = CGSize(width: max(0, full.size.width - safe.leading - safe.trailing),
-                               height: max(0, full.size.height - safe.top - safe.bottom))
+            let glass = inPane ? full.safeAreaInsets : Layout.insets(full.safeAreaInsets)
+            let room = CGSize(width: max(0, full.size.width - glass.leading - glass.trailing),
+                              height: max(0, full.size.height - glass.top - glass.bottom))
+            let split = Layout.split(room)
+            // The Duo's rounded corners: the phone column keeps a little further in from the glass.
+            let edge = Layout.duo && !split && !inPane ? EdgeInsets(top: 4, leading: 10, bottom: 6, trailing: 10) : EdgeInsets()
+            let safe = EdgeInsets(top: glass.top + edge.top, leading: glass.leading + edge.leading,
+                                  bottom: glass.bottom + edge.bottom, trailing: glass.trailing + edge.trailing)
+            let inner = CGSize(width: max(0, room.width - edge.leading - edge.trailing),
+                               height: max(0, room.height - edge.top - edge.bottom))
             let wide = inner.width > 600
-            let split = Layout.split(inner)
             // Sideways and wide (a foldable opened, an iPad): the whole screen, in two panes.
             // Otherwise a phone-shaped column, a little wider on a big portrait screen.
             let w = split ? full.size.width : wide ? min(inner.width - 48, Self.portraitWidth) : inner.width
@@ -318,7 +324,15 @@ enum Layout {
     }
 
     /// The gap between the panes and the edge of the glass.
-    static let gap: CGFloat = 14
+    static var gap: CGFloat { duo ? 22 : 14 }
+
+    /// An iPhone Duo (either screen): nearly as wide as it is tall, with big rounded corners, so
+    /// everything keeps further from the edges than on a plain iPhone.
+    static let duo: Bool = {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
+        let b = UIScreen.main.bounds.size
+        return max(b.width, b.height) / max(1, min(b.width, b.height)) < 1.7
+    }()
 
     /// The rounding of the screen itself (0 when iOS doesn't say).
     static let screenCorner: CGFloat = {
