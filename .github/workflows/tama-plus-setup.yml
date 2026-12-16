@@ -1,10 +1,18 @@
 name: Tama – set up purchases (coin packs and Kibi Plus)
 
-# Run by hand (Actions tab › this workflow › Run workflow): creates the three coin packs and the
-# Tama Plus monthly subscription in App Store Connect (names in English and Japanese, prices,
-# review screenshots). Safe to run again.
+# Run by hand (Actions tab › this workflow › Run workflow).
+#   names: the names and descriptions of Kibi Plus and the coin packs in every App Store language
+#          (and Tama -> Kibi in their reference names). The default.
+#   all:   also creates anything missing (the coin packs, Kibi Plus, prices, review screenshots).
+# Safe to run again.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "What to do"
+        type: choice
+        options: [names, all]
+        default: names
 
 jobs:
   setup:
@@ -19,5 +27,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet pyjwt cryptography requests
-      - run: python .github/scripts/setup_tama_coins.py
-      - run: python .github/scripts/setup_tama_plus.py
+      # First, so the group is already called Kibi Plus when the setup below looks for it.
+      - run: python .github/scripts/setup_tama_names.py
+      - if: inputs.what == 'all'
+        run: python .github/scripts/setup_tama_coins.py
+      - if: inputs.what == 'all'
+        run: python .github/scripts/setup_tama_plus.py
