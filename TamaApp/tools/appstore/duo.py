@@ -21,11 +21,11 @@ def shot(name):
 
 
 def inner(path, width, tilt=0):
-    """The open Duo, sideways: a slim bezel, the screen's own rounded corners and the hinge."""
+    """The open Duo, sideways: a slim bezel, the screen's own rounded corners."""
     bez = round(width * 0.018)
     r = round(width * 0.052)
     return f'''<div class="duo" style="width:{width}px;padding:{bez}px;border-radius:{r + bez}px;transform:rotate({tilt}deg)">
-  <div class="screen" style="border-radius:{r}px"><img src="file://{path}"><div class="fold"></div></div></div>'''
+  <div class="screen" style="border-radius:{r}px"><img src="file://{path}"></div></div>'''
 
 
 def outer(width, tilt=0):
@@ -33,10 +33,10 @@ def outer(width, tilt=0):
     other) with the camera punched through near the top right."""
     bez = round(width * 0.035)
     small, big = round(width * 0.05), round(width * 0.16)
-    cam = round(width * 0.075)
+    cam = round(width * 0.055)
     return f'''<div class="duo" style="width:{width}px;padding:{bez}px;border-radius:{small + bez}px {big + bez}px {big + bez}px {small + bez}px;transform:rotate({tilt}deg)">
   <div class="screen" style="border-radius:{small}px {big}px {big}px {small}px"><img src="file://{shot("outer")}">
-  <div class="cam" style="width:{cam}px;height:{cam}px;right:{round(width * 0.055)}px;top:{round(width * 0.04)}px"></div></div></div>'''
+  <div class="cam" style="width:{cam}px;height:{cam}px;right:{round(width * 0.075)}px;top:{round(width * 0.065)}px"></div></div></div>'''
 
 
 def px(sprites, name, x, y, w, extra=""):
@@ -96,9 +96,7 @@ def page(i, out, sprites):
   .duo {{ position: relative; background: linear-gradient(160deg, #3a4660, {INK} 40%, #141c30); box-shadow: 0 30px 0 rgba(30,42,71,.22), inset 0 0 0 3px rgba(255,255,255,.12); }}
   .duo .screen {{ position: relative; overflow: hidden; }}
   .duo .screen img {{ display: block; width: 100%; }}
-  .duo .fold {{ position: absolute; top: 0; bottom: 0; left: 50%; width: 26px; transform: translateX(-50%);
-               background: linear-gradient(90deg, rgba(30,42,71,0), rgba(30,42,71,.10) 40%, rgba(255,255,255,.18) 50%, rgba(30,42,71,.10) 60%, rgba(30,42,71,0)); }}
-  .cam {{ position: absolute; border-radius: 50%; background: #05070d; box-shadow: 0 0 0 4px rgba(0,0,0,.35); }}
+  .cam {{ position: absolute; border-radius: 50%; background: #05070d;  }}
   .foot {{ position: absolute; left: 0; right: 0; bottom: 0; height: 120px; background: #5CCAB6; border-top: 10px solid {INK}; z-index: 1; }}
 </style></head><body>
   <div class="dots"></div>
