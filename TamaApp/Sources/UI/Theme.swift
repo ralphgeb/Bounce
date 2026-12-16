@@ -199,7 +199,7 @@ struct AppColumn: ViewModifier {
                               height: max(0, full.size.height - glass.top - glass.bottom))
             let split = Layout.split(room)
             // The Duo's rounded corners: the phone column keeps a little further in from the glass.
-            let edge = Layout.duo && !split && !inPane ? EdgeInsets(top: 4, leading: 10, bottom: 6, trailing: 10) : EdgeInsets()
+            let edge = Layout.duo && !split && !inPane ? EdgeInsets(top: 6, leading: 14, bottom: 8, trailing: 14) : EdgeInsets()
             let safe = EdgeInsets(top: glass.top + edge.top, leading: glass.leading + edge.leading,
                                   bottom: glass.bottom + edge.bottom, trailing: glass.trailing + edge.trailing)
             let inner = CGSize(width: max(0, room.width - edge.leading - edge.trailing),
@@ -323,16 +323,21 @@ enum Layout {
         return scene.effectiveGeometry.interfaceOrientation.isPortrait
     }
 
-    /// The gap between the panes and the edge of the glass.
-    static var gap: CGFloat { duo ? 22 : 14 }
+    /// The gap between the panes and the edge of the glass. Any phone's two panes (an unfolded Duo,
+    /// a big iPhone on its side) keep well in from its rounded corners.
+    @MainActor static var gap: CGFloat {
+        UIDevice.current.userInterfaceIdiom == .phone ? max(24, screenCorner * 0.42) : 14
+    }
 
     /// An iPhone Duo (either screen): nearly as wide as it is tall, with big rounded corners, so
-    /// everything keeps further from the edges than on a plain iPhone.
-    static let duo: Bool = {
+    /// everything keeps further from the edges than on a plain iPhone. Judged by the screen and
+    /// by the window itself (no plain iPhone, upright or sideways, is ever this square).
+    @MainActor static var duo: Bool {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
-        let b = UIScreen.main.bounds.size
-        return max(b.width, b.height) / max(1, min(b.width, b.height)) < 1.7
-    }()
+        func square(_ b: CGSize) -> Bool { b.width > 0 && b.height > 0 && max(b.width, b.height) / min(b.width, b.height) < 1.7 }
+        if square(UIScreen.main.bounds.size) || square(UIScreen.main.nativeBounds.size) { return true }
+        return square(activeScene?.coordinateSpace.bounds.size ?? .zero)
+    }
 
     /// The rounding of the screen itself (0 when iOS doesn't say).
     static let screenCorner: CGFloat = {
@@ -343,7 +348,7 @@ enum Layout {
 
     /// A pane's corners: the screen's own curve, less the gap, so the two run side by side
     /// (the way an iPhone's sheets follow its corners).
-    static var paneRadius: CGFloat { screenCorner > 0 ? max(18, screenCorner - gap) : 26 }
+    @MainActor static var paneRadius: CGFloat { screenCorner > 0 ? max(18, screenCorner - gap) : (duo ? 30 : 26) }
 
     /// The size of the app's window (the geometry's when there is no window yet). `turns` is
     /// only there so a turn of the device works this out again.
