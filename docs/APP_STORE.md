@@ -69,8 +69,7 @@ App Privacy › Privacy Policy URL).
       (docs/tama-plus-review.png, docs/tama-coins-review.png) and attached to the version
       (version page › In-App Purchases and Subscriptions).
 - [ ] **Privacy Policy URL:** https://halopro.xyz/kibi/privacy/ (App Privacy › Privacy Policy URL).
-- [ ] **Support URL:** needs a page anyone can open, ideally with an email address (the policy's
-      "open an issue" link points at this repository, which reviewers may not be able to open).
+- [ ] **Support URL:** https://halopro.xyz/kibi/support/ (contact email, common questions, purchases).
 - [ ] **Age rating:** no violence beyond cartoon, no gambling, no user-generated content (names are shown
       only to friends you share with). Expect 4+.
 - [ ] **App Privacy answers** (below), **screenshots** (docs/appstore), name, subtitle, keywords, description.
