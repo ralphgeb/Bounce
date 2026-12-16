@@ -70,6 +70,9 @@ targets:
         # The usage-stats worker (backend/tama-stats): filled in by the TestFlight workflow from the
         # GitHub secrets TAMA_STATS_URL and TAMA_STATS_KEY; empty means the app sends nothing.
         TamaStatsURL: $(TAMA_STATS_URL)
+        # 1 for a build sent to App Review (the TestFlight workflow's "For App Store review" switch):
+        # no testing tab, no pretend checkout, even with App Review's sandbox receipt.
+        TamaStoreBuild: $(TAMA_STORE_BUILD)
         TamaStatsKey: $(TAMA_STATS_KEY)
         NSHealthShareUsageDescription: Kibi reads today's step count from Health (including your Apple Watch) so your walks can feed, cheer up and slim down your pet. Nothing else is read, and your steps stay on your iPhone.
         NSHealthUpdateUsageDescription: Kibi never writes anything to Health. It only reads today's step count.
@@ -87,6 +90,7 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TAMA_STATS_URL: ""
         TAMA_STATS_KEY: ""
+        TAMA_STORE_BUILD: ""
 
   TamaWidget:
     type: app-extension

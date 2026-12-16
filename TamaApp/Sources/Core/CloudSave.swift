@@ -204,7 +204,11 @@ final class CloudSave {
     private func push(now: Bool) {
         pushTask?.cancel()
         pushTask = nil
-        guard active, linked, let raw = try? JSONEncoder().encode(Game.shared.data) else { return }
+        // Never the step count: it comes from Health, which stays on this iPhone.
+        var copy = Game.shared.data
+        copy.stepsToday = 0
+        copy.stepsBonus = 0
+        guard active, linked, let raw = try? JSONEncoder().encode(copy) else { return }
         guard raw.count < 900_000 else { return }   // iCloud keeps up to 1 MB per app
         guard raw != lastPushed else { return }
         let at = Date().timeIntervalSince1970

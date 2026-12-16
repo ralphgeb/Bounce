@@ -3,6 +3,11 @@ name: Tama – upload to TestFlight
 # Manual only: Actions tab › this workflow › Run workflow (the build is published once it's ready).
 on:
   workflow_dispatch:
+    inputs:
+      for_app_store:
+        description: "For App Store review (no testing tab or pretend checkout, even in TestFlight)"
+        type: boolean
+        default: false
 
 # One run at a time: each run clears the signing certificates CI made, so two at once would clash.
 concurrency:
@@ -24,6 +29,7 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       TAMA_STATS_URL: ${{ secrets.TAMA_STATS_URL }}
       TAMA_STATS_KEY: ${{ secrets.TAMA_STATS_KEY }}
+      TAMA_STORE_BUILD: ${{ inputs.for_app_store && '1' || '' }}
 
     steps:
       - name: Checkout
@@ -94,6 +100,7 @@ jobs:
             CURRENT_PROJECT_VERSION="$((100 + ${{ github.run_number }}))" \
             TAMA_STATS_URL="$TAMA_STATS_URL" \
             TAMA_STATS_KEY="$TAMA_STATS_KEY" \
+            TAMA_STORE_BUILD="$TAMA_STORE_BUILD" \
             2>&1 | tee build/archive.log || {
               # Show the real reasons as red annotations at the top of the run page
               grep -E -A2 "error:|ARCHIVE FAILED|No profiles|requires a provisioning|Provisioning profile|No Accounts|not registered" build/archive.log \

@@ -8,6 +8,7 @@ Kibi is a small pixel pet game. It does not collect personal data, show ads, or 
 - Your pet, coins, items and settings are saved on your device.
 - The avatar and name you pick in Settings stay on your device and are only shown to friends you share a pet with.
 - Steps: with your permission, Kibi reads today's step count from Apple Health (which includes an Apple Watch) and from the phone's motion chip, and uses it to give coins and cheer up your pet. Nothing else is read from Health, nothing is written to it, and your steps never leave your phone: they are not part of the anonymous stats below.
+- The camera is only used to scan a friend's pet code; the picture is read on the device and never kept or sent.
 - Whether the phone is charging is checked to give a daily energy bonus. Nothing is recorded or sent.
 
 **Anonymous usage stats (you can turn them off)**

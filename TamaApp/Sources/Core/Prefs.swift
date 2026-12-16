@@ -69,13 +69,16 @@ final class Prefs {
     var rtl: Bool { code == "ar" }
 }
 
-/// TestFlight builds show a testing tab in Settings (never App Store downloads or App Review).
+/// TestFlight builds show a testing tab in Settings and the pretend checkout. App Review ALSO runs
+/// with a sandbox receipt, so a build meant for the App Store is made with the TestFlight workflow's
+/// "For App Store review" switch (Info.plist `TamaStoreBuild` = 1): it never shows any of that.
 enum Distribution {
+    static let isStoreBuild = (Bundle.main.object(forInfoDictionaryKey: "TamaStoreBuild") as? String) == "1"
     static let isTestFlight: Bool = {
         #if DEBUG || targetEnvironment(simulator)
         return true
         #else
-        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        return !isStoreBuild && Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
         #endif
     }()
 }

@@ -469,7 +469,12 @@ final class Game {
     func save() {
         if let raw = try? JSONEncoder().encode(data) {
             UserDefaults.standard.set(raw, forKey: Self.key)
-            CloudSave.shared.saved(raw)
+            // The iCloud copy never carries the step count (it comes from Health, which Apple
+            // doesn't allow in iCloud, and the permission says steps stay on this iPhone).
+            var cloud = data
+            cloud.stepsToday = 0
+            cloud.stepsBonus = 0
+            if let c = try? JSONEncoder().encode(cloud) { CloudSave.shared.saved(c) }
         }
         WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: false, others: widgetOthers, shared: data.share != nil)
     }
@@ -479,6 +484,8 @@ final class Game {
     func adoptCloud(_ s: SaveData) {
         var s = s
         s.speed = data.speed                    // TestFlight's clock speed stays per device
+        s.stepsToday = data.stepsToday          // steps are this phone's own (never in iCloud)
+        s.stepsBonus = data.stepsBonus
         data = s
         overlay = nil
         tick()
