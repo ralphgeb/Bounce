@@ -14,11 +14,14 @@ def room_base():
     return rh.room_base()
 
 
-def room(t, base, calendar=False):
-    """The room at time t: a normal sunny day in the window, the clock ticking."""
+NIGHT = rh.DAYS[0] + 2.97 / 3 * (rh.DAYS[1] - rh.DAYS[0])     # a moment of the hungry reel's fast days that is night
+
+
+def room(t, base, calendar=False, night=False):
+    """The room at time t: a normal sunny day in the window (or a moonlit night), the clock ticking."""
     small = base.copy()
     d = ImageDraw.Draw(small)
-    rh.window_glass(d, t + 10)          # past the fast-days part of the hungry reel: a plain day
+    rh.window_glass(d, NIGHT if night else t + 10)     # past the fast-days part of the hungry reel: a plain day
     rh.clock_hands(d, t + 10)
     if calendar:
         rh.calendar_marks(d, t + 10)

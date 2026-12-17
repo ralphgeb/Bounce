@@ -15,7 +15,39 @@ buttons (bottom and right).
 
 Hashtags to try: #virtualpet #pixelart #cozygames #cozygaming #pixelpet #iphonegames
 
-## The three main ads (new)
+## Ten social reels in 9 languages (`make10.py`)
+
+Ten short, meme-style reels (13 to 18 s each), every one in English, Japanese, Korean, Simplified
+Chinese, Spanish, Portuguese, French, German and Arabic (right to left). Between them they show all
+8 pets. Each ends on the localized App Store badge.
+
+```bash
+python3 TamaApp/tools/tiktok/make10.py OUTDIR                    # all 90 videos + one zip per language
+python3 TamaApp/tools/tiktok/make10.py OUTDIR --lang en --only r03_bedtime --sheet   # a contact sheet
+```
+
+Output: `OUTDIR/<lang>/kibi_<name>_<lang>.mp4` and `OUTDIR/kibi_reels_<lang>.zip`. A full run takes
+about half an hour on 4 cores.
+
+| # | Reel | Pet | Hook |
+| --- | --- | --- | --- |
+| 1 | `r01_tier.py` | all 8 | "ranking every Kibi pet (no hate)": a tier list; the unicorn gets its own tier |
+| 2 | `r02_chat.py` | all 8 | "POV: the Kibi group chat at 3am": every pet texts in character, then the unicorn joins |
+| 3 | `r03_bedtime.py` | bear | "POV: it's 2am and your pet catches you on your phone": "GO. TO. SLEEP." then a TV switch-off |
+| 4 | `r04_oops.py` | penguin | "your pet's most embarrassing moment": a poop, a record-scratch freeze, the Clean button |
+| 5 | `r05_drama.py` | fox (+ cat) | "my pet when it has a tiny cold": a deathbed speech, then Medicine and "I'M BACK." |
+| 6 | `r06_glowup.py` | bunny | "the Kibi glow up is real": instant photos from egg to Wise Elder, with the game's real stage times |
+| 7 | `r07_teach.py` | cat | "gentle parenting my pixel cat": tantrum, Teach, "Calm again · Discipline +20" |
+| 8 | `r08_custody.py` | chick | "you and your bestie share custody of a pixel chick": two phones in sync, then up to 5 friends |
+| 9 | `r09_widget.py` | dog | "your pet lives on your home screen": it escapes the widget, then gets fed from it |
+| 10 | `r10_elder.py` | unicorn | "the rarest flex in Kibi": a whole life with 0 mistakes becomes a Wise Elder |
+
+Words: each reel keeps its own table of lines in every language; `loc.py` has the pet names and the
+app's own button names (from `Resources/l10n`), so Teach, Clean, Medicine and Wise Elder match the game.
+`fx.py` holds the shared effects (night light, app button with a tapping finger, tantrum scribble, TV
+switch-off, light rays). The home screen in reel 9 is drawn, with no real apps or brands on it.
+
+## The three main ads
 
 All built on `TamaApp/tools/tiktok/kit.py` (sprites, captions, chiptune sound, end card). Each ends on
 Apple's official "Download on the App Store" badge (`appstore_badge*.svg`, unaltered; localized badges

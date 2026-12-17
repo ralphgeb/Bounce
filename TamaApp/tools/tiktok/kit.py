@@ -72,14 +72,18 @@ LANG_FONTS = {
     "ja": ("mplus_rounded_black.ttf", "mplusrounded1c/MPLUSRounded1c-Black.ttf", None),
     "ko": ("jua.ttf", "jua/Jua-Regular.ttf", None),
     "zh": ("noto_sans_sc.ttf", "notosanssc/NotoSansSC%5Bwght%5D.ttf", b"Black"),
+    "ar": ("readex.ttf", "readexpro/ReadexPro%5BHEXP,wght%5D.ttf", b"Bold"),
 }
+LANGS = ["en", "ja", "ko", "zh", "es", "pt", "fr", "de", "ar"]
+RTL = False
 WORD_SPACE = 0.25
 
 
 def set_lang(lang):
-    global LANG, WORD_SPACE
+    global LANG, WORD_SPACE, RTL
     LANG = lang
-    WORD_SPACE = 0.25 if lang in ("en", "ko") else 0.04
+    WORD_SPACE = 0.04 if lang in ("ja", "zh") else 0.25
+    RTL = lang == "ar"
     if lang in LANG_FONTS:
         name, src, _ = LANG_FONTS[lang]
         path = os.path.join(FONTS, name)
@@ -249,13 +253,16 @@ def words(im, t, start, ws, y, size=118, strong=(), gap=0.26, max_w=980):
     for r, row in enumerate(rows):
         total = sum(tw for _, _, tw in row) + space * (len(row) - 1)
         x = W / 2 - total / 2
+        if RTL:
+            x = W / 2 + total / 2          # right to left: the first word sits on the right
         for i, w, tw in row:
             age = t - (start + i * gap)
             if age < 0:
                 return
             s = 1.0 + 0.35 * max(0, 1 - age / 0.12)
-            outlined(im, w, x + tw / 2, y + r * size * 1.15, size, YELLOW if w in strong else WHITE, scale=s, f=f)
-            x += tw + space
+            cx = x - tw / 2 if RTL else x + tw / 2
+            outlined(im, w, cx, y + r * size * 1.15, size, YELLOW if w in strong else WHITE, scale=s, f=f)
+            x += -(tw + space) if RTL else tw + space
 
 
 def parse(items):
