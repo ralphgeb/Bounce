@@ -82,7 +82,7 @@ APP = {
               "ar": "الضوء"},
     "sage": {"en": "Wise Elder", "ja": "長老", "ko": "현자", "zh": "长寿贤者", "es": "Sabio Anciano", "pt": "Sábio Ancião",
              "fr": "Sage Ancien", "de": "Alter Weiser", "ar": "الحكيم المعمّر"},
-    "calm": {"en": "Calm again · Discipline +20", "ja": "おちついた · しつけ +20", "ko": "진정 · 예절 +20", "zh": "安抚了 · 礼貌+20",
+    "calm": {"en": "Calm again · Discipline +20", "ja": "おちついた · しつけ +20", "ko": "진정! 예절 +20", "zh": "安抚了 · 礼貌+20",
              "es": "Se ha calmado · Disciplina +20", "pt": "Acalmou · Disciplina +20", "fr": "Calmé · Discipline +20",
              "de": "Beruhigt · Erziehung +20", "ar": "هدأ · الأدب +20"},
 }
