@@ -10,29 +10,59 @@ Store they go live with the next version that has Game Center switched on.
 """
 from setup_bounce_unlock import BUNDLE_ID, S, API, get, post, rel
 
-GAMES = {
-    "guess": ("Left or Right", "みぎ？ひだり？"),
-    "catcher": ("Catch", "キャッチ"),
-    "maze": ("Maze", "めいろ"),
-    "bounce": ("Bounce", "バウンス"),
-    "match": ("Snack Match", "おやつパズル"),
-    "flap": ("Flutter", "パタパタ"),
-    "memory": ("Memory", "しんけいすいじゃく"),
-    "hop": ("Hop", "ジャンプ"),
-}
+import os
+
+GAMES = ["guess", "catcher", "maze", "bounce", "match", "flap", "memory", "hop"]
+EN = {"guess": "Left or Right", "catcher": "Catch", "maze": "Maze", "bounce": "Bounce", "match": "Snack Match",
+      "flap": "Flutter", "memory": "Memory", "hop": "Hop"}
+JA = {"guess": "みぎ？ひだり？", "catcher": "キャッチ", "maze": "めいろ", "bounce": "バウンス", "match": "おやつパズル",
+      "flap": "パタパタ", "memory": "しんけいすいじゃく", "hop": "ジャンプ"}
+
+# App Store locale: the app's own translation file (TamaApp/tools/l10n/<file>.tsv).
+LOCALES = {"ko": "ko", "zh-Hans": "zh-Hans", "es-ES": "es", "es-MX": "es", "fr-FR": "fr", "fr-CA": "fr",
+           "de-DE": "de", "pt-BR": "pt", "ar-SA": "ar"}
+L10N = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "TamaApp", "tools", "l10n")
+
+
+def game_names(file):
+    """The arcade games' names, as the app shows them in that language."""
+    out = {}
+    with open(os.path.join(L10N, file + ".tsv"), encoding="utf-8") as f:
+        for line in f:
+            k, _, v = line.rstrip("\n").partition("\t")
+            if k.startswith("g.") and k[2:] in GAMES:
+                out[k[2:]] = v
+    return out
+
+
+# (name, suffix, singular suffix) for the two pet leaderboards.
+OLDEST = {"en-US": ("Longest-lived pet", " days", " day"), "en-GB": ("Longest-lived pet", " days", " day"),
+          "ja": ("いちばんながいきしたペット", "にち", "にち"),
+          "ko": ("가장 오래 산 펫", "일", "일"), "zh-Hans": ("最长寿的宠物", "天", "天"),
+          "es-ES": ("Mascota más longeva", " días", " día"), "es-MX": ("Mascota más longeva", " días", " día"),
+          "fr-FR": ("Animal le plus âgé", " jours", " jour"), "fr-CA": ("Animal le plus âgé", " jours", " jour"),
+          "de-DE": ("Langlebigstes Haustier", " Tage", " Tag"), "pt-BR": ("Pet mais longevo", " dias", " dia"),
+          "ar-SA": ("أطول الحيوانات عمرًا", " يوم", " يوم")}
+SAGES = {"en-US": ("Wise Elders raised", None, None), "en-GB": ("Wise Elders raised", None, None),
+         "ja": ("ちょうろうになったペット", "ひき", "ひき"),
+         "ko": ("현자가 된 펫", "마리", "마리"), "zh-Hans": ("长寿贤者", "只", "只"),
+         "es-ES": ("Sabios Ancianos criados", None, None), "es-MX": ("Sabios Ancianos criados", None, None),
+         "fr-FR": ("Sages Anciens élevés", None, None), "fr-CA": ("Sages Anciens élevés", None, None),
+         "de-DE": ("Alte Weise großgezogen", None, None), "pt-BR": ("Sábios Anciões criados", None, None),
+         "ar-SA": ("الحكماء المعمّرون", None, None)}
+
+
+def arcade(gid):
+    names = {"en-US": (EN[gid], None, None), "en-GB": (EN[gid], None, None), "ja": (JA[gid], None, None)}
+    for locale, file in LOCALES.items():
+        names[locale] = (game_names(file).get(gid, EN[gid]), None, None)
+    return names
+
 
 BOARDS = [
-    ("kibi.oldest", "Longest-lived pet", "DECIMAL_POINT_1_PLACE",
-     {"en-US": ("Longest-lived pet", " days", " day"), "en-GB": ("Longest-lived pet", " days", " day"),
-      "ja": ("いちばんながいきしたペット", "にち", "にち")}),
-    ("kibi.sages", "Wise Elders raised", "INTEGER",
-     {"en-US": ("Wise Elders raised", None, None), "en-GB": ("Wise Elders raised", None, None),
-      "ja": ("ちょうろうになったペット", "ひき", "ひき")}),
-] + [
-    (f"kibi.game.{gid}", f"Arcade: {en}", "INTEGER",
-     {"en-US": (en, None, None), "en-GB": (en, None, None), "ja": (ja, None, None)})
-    for gid, (en, ja) in GAMES.items()
-]
+    ("kibi.oldest", "Longest-lived pet", "DECIMAL_POINT_1_PLACE", OLDEST),
+    ("kibi.sages", "Wise Elders raised", "INTEGER", SAGES),
+] + [(f"kibi.game.{gid}", f"Arcade: {EN[gid]}", "INTEGER", arcade(gid)) for gid in GAMES]
 
 
 def main() -> int:
