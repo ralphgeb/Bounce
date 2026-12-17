@@ -4,6 +4,8 @@ import SwiftUI
 struct OverlayView: View {
     @Bindable var game: Game
     let overlay: Overlay
+    /// How much of the screen the keyboard covers: the card moves up above it (naming a pet).
+    @State private var keyboard: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -21,14 +23,35 @@ struct OverlayView: View {
             }
             .padding(20)
             .frame(maxWidth: 460)
+            .padding(.bottom, keyboard)
         }
         .foregroundStyle(Theme.ink)
+        .animation(.easeOut(duration: 0.25), value: keyboard)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+            keyboard = Self.covered(note)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboard = 0
+        }
+    }
+
+    /// The keyboard's height over the bottom of the screen, less the home-bar space the card
+    /// already keeps clear of.
+    @MainActor private static func covered(_ note: Notification) -> CGFloat {
+        guard let end = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return 0 }
+        let screen = UIScreen.main.bounds
+        // A floating or split keyboard on an iPad doesn't sit along the bottom: leave the card be.
+        guard end.maxY >= screen.maxY - 1, end.width >= screen.width - 1 else { return 0 }
+        let over = max(0, screen.maxY - end.minY)
+        let window = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        return max(0, over - (window?.safeAreaInsets.bottom ?? 0))
     }
 }
 
 /// A sky window for the big moments.
 struct SkyWindow<Content: View>: View {
     var night = false
+    var height: CGFloat = 230
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -37,7 +60,7 @@ struct SkyWindow<Content: View>: View {
             Rectangle().fill(Theme.mint).frame(height: 14).overlay(Rectangle().fill(Theme.ink).frame(height: 2), alignment: .top)
             content.padding(.bottom, 14)
         }
-        .frame(height: 230)
+        .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.ink, lineWidth: Theme.border))
     }
@@ -80,12 +103,13 @@ struct HatchCard: View {
 
     var body: some View {
         let p = game.pet
-        VStack(spacing: 16) {
-            SkyWindow {
+        VStack(spacing: typing ? 10 : 16) {
+            // While the keyboard is up the picture shrinks, so the name box and button fit above it.
+            SkyWindow(height: typing ? 120 : 230) {
                 ZStack(alignment: .bottom) {
                     if revealed { Sparkles(beat: beat) }
                     if revealed {
-                        PetSprite(species: p.species, stage: p.stage, mood: .happy, pixel: 11)
+                        PetSprite(species: p.species, stage: p.stage, mood: .happy, pixel: typing ? 5.5 : 11)
                             .offset(y: beat % 2 == 0 ? 0 : -6)
                             .transition(.scale(scale: 0.4).combined(with: .opacity))
                     } else {
@@ -109,8 +133,9 @@ struct HatchCard: View {
                 BigButton(title: L.t("name_ok")) { done() }
             }
         }
-        .padding(20)
+        .padding(typing ? 16 : 20)
         .chunky(Theme.white, radius: 24)
+        .animation(.easeOut(duration: 0.25), value: typing)
         .onReceive(timer) { _ in
             beat += 1
             if beat == 6 {
