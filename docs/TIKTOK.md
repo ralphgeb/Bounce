@@ -27,3 +27,12 @@ Hashtags to try: #virtualpet #pixelart #cozygames #cozygaming #pixelpet #iphoneg
   on the winners.
 - Music: the reels have their own chiptune and voice. If you'd rather add a trending sound, pick it from
   TikTok's **Commercial Music Library** (ads can't use other songs).
+
+## The main ad: "you didn't open Kibi for 3 days" (reel_hungry.py)
+
+`python3 TamaApp/tools/tiktok/reel_hungry.py OUT.mp4` makes one polished 17-second reel, built on TikTok's
+advice for game ads: movement in the first half second (the cat drops in and lands), the hook text from
+the first frame, big word-by-word captions in the middle, the real app on a phone halfway through
+("just tap Feed"), and a clear end card. The cat keeps one face per moment and moves around: lands,
+paces, gets in your face for "HUNGRY.", hops to its bowl, eats, and bounces when it forgives you.
+Caption idea: "he's not mad. just hungry." Hashtags: #virtualpet #pixelart #cozygames #cozygaming
