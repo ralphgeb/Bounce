@@ -258,6 +258,19 @@ def words(im, t, start, ws, y, size=118, strong=(), gap=0.26, max_w=980):
             x += tw + space
 
 
+def parse(items):
+    """["you're", "*forgiven."] -> the words, and the set of starred (yellow) ones."""
+    return [w.lstrip("*") for w in items], {w.lstrip("*") for w in items if w.startswith("*")}
+
+
+def fit(text, size, width=960):
+    """The biggest font size up to `size` at which `text` fits in `width`."""
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    while size > 30 and probe.textlength(text, font=font(size)) > width:
+        size -= 4
+    return size
+
+
 def tiktok_box(im, lines, y=170, size=54):
     """TikTok's own text style: black text on white rounded boxes."""
     d = ImageDraw.Draw(im)

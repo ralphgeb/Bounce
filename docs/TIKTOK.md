@@ -24,8 +24,8 @@ for Japanese, Korean and Simplified Chinese). Add `--sheet SHEET.png` to any scr
 | Reel | Script | Hook |
 | --- | --- | --- |
 | Cosy room | `reel_hungry.py OUT.mp4 [--lang ja\|ko\|zh]` | "POV: you didn't open Kibi for 3 days" |
-| 8 pets | `reel_pets.py OUT.mp4` | "only 1 in 1000 eggs hatches this pet" (the unicorn: true odds) |
-| Arcade | `reel_games.py OUT.mp4` | "POV: your pet has its own arcade": all 8 games, played live |
+| 8 pets | `reel_pets.py OUT.mp4 [--lang ja\|ko\|zh]` | "only 1 in 1000 eggs hatches this pet" (the unicorn: true odds) |
+| Arcade | `reel_games.py OUT.mp4 [--lang ja\|ko\|zh]` | "POV: your pet has its own arcade": all 8 games, played live |
 
 Languages: the first run with `--lang` downloads that language's font from Google Fonts' GitHub into
 `tools/tiktok/fonts/` (not committed). The app itself isn't translated into Japanese yet, so the

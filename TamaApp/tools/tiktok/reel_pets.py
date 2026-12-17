@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TikTok ad for Kibi: "1 in 1000 eggs hatches this" (1080 x 1920, 30 fps, ~17 s, with sound).
 
-  python3 tools/tiktok/reel_pets.py OUT.mp4 [--sheet SHEET.png]
+  python3 tools/tiktok/reel_pets.py OUT.mp4 [--lang en|ja|ko|zh] [--sheet SHEET.png]
 
 The hook is a mystery: a dark silhouette with a "?" and the line "only 1 in 1000 eggs hatches this
 pet" (true: the app hatches a unicorn 1 time in 1000). Then eggs hatch one after another, faster and
@@ -31,6 +31,42 @@ GOLD_AT = FAST_AT + FAST                     # 8.5
 REVEAL = GOLD_AT + GOLD                      # 9.3
 GROW = (REVEAL + 1.6, REVEAL + 3.2)          # 10.9 - 12.5
 LINEUP = GROW[1]
+
+
+TEXT = {
+    "en": dict(hook=["only 1 in 1000 eggs", "hatches this pet"], go=["let's", "*hatch", "some."], egg="egg #{n}",
+               found="{n}/8 found", odds="1 in 1000", grow=["*raise", "it", "up"],
+               stages=["baby", "child", "teen", "adult", "wise elder"], ask1=["which", "one"], ask2=["will", "*YOU", "get?"],
+               names=None, end=("Hatch your own pixel pet.", "8 kinds. One is super rare.", "Free to play")),
+    "ja": dict(hook=["1000個に1個のタマゴからしか", "生まれないペット"], go=["さあ、", "*かえそう！"], egg="タマゴ #{n}",
+               found="{n}/8 みつけた", odds="1000分の1", grow=["*そだてよう"],
+               stages=["あかちゃん", "こども", "ティーン", "おとな", "ちょうろう"], ask1=["きみは"], ask2=["*どれが", "でるかな？"],
+               names=["ねこ", "うさぎ", "いぬ", "くま", "ひよこ", "きつね", "ペンギン", "ユニコーン"],
+               end=("ドットのペットをかえそう。", "8しゅるい。1ぴきは超レア。", "無料であそべる")),
+    "ko": dict(hook=["1000개 중 1개의 알에서만", "나오는 펫"], go=["알을", "*부화시켜", "보자!"], egg="알 #{n}",
+               found="{n}/8 발견", odds="1000분의 1", grow=["*키워", "보자"],
+               stages=["아기", "어린이", "청소년", "어른", "현자"], ask1=["너는"], ask2=["*뭐가", "나올까?"],
+               names=["고양이", "토끼", "강아지", "곰", "병아리", "여우", "펭귄", "유니콘"],
+               end=("나만의 픽셀 펫을 부화시켜요.", "8종류. 하나는 엄청 희귀해요.", "무료로 플레이")),
+    "zh": dict(hook=["只有千分之一的蛋", "能孵出这只宠物"], go=["来", "*孵蛋", "吧！"], egg="第{n}颗蛋",
+               found="已找到 {n}/8", odds="千分之一", grow=["*养大", "它"],
+               stages=["宝宝", "儿童", "少年", "成年", "智慧长者"], ask1=["你会"], ask2=["*抽到", "哪只？"],
+               names=["小猫", "兔子", "小狗", "小熊", "小鸡", "狐狸", "企鹅", "独角兽"],
+               end=("孵一只你自己的像素宠物。", "8种宠物，其中一种超稀有。", "免费畅玩")),
+}
+TX = TEXT["en"]
+
+
+def say(im, key, t, start, y, size, gap):
+    words, strong = kit.parse(TX[key])
+    kit.words(im, t, start, words, y, size, strong, gap)
+
+
+def pet_name(sp):
+    if TX["names"]:
+        return TX["names"][[p[0] for p in kit.PETS].index(sp)]
+    return kit.NAMES[sp]
+
 
 
 def egg_img(gold=False, crack=False, cell=26):
@@ -111,7 +147,7 @@ def collection(im, t, filled):
                        stroke_width=6, stroke_fill=INK)
     # Counter under the row.
     got = len(filled)
-    pill_t = f"{got}/8 found"
+    pill_t = TX["found"].format(n=got)
     kit.pill(im, pill_t, W / 2, y0 + size + 80, 40, fill=YELLOW if got == 8 else WHITE)
 
 
@@ -151,7 +187,7 @@ def name_tag(im, t, t0, sp, extra=None):
     a = back((t - t0) / 0.25)
     if a <= 0:
         return
-    kit.outlined(im, kit.NAMES[sp], W / 2, 760, int(110 * a), WHITE)
+    kit.outlined(im, pet_name(sp), W / 2, 760, int(kit.fit(pet_name(sp), 110) * a), WHITE)
     if extra:
         kit.pill(im, extra, W / 2, 880, int(44 * max(0.3, a)), fill=YELLOW)
 
@@ -159,7 +195,7 @@ def name_tag(im, t, t0, sp, extra=None):
 def frame(i):
     t = i / FPS
     if t >= END_AT:
-        return kit.end_card(t - END_AT, "Hatch your own pixel pet.", "8 kinds. One is super rare.",
+        return kit.end_card(t - END_AT, TX["end"][0], TX["end"][1], free=TX["end"][2], pets=
                             [kit.PETS[1], kit.PETS[5], UNI, kit.PETS[0], kit.PETS[6]])
     glow = 0.0
     if GOLD_AT <= t < LINEUP:
@@ -182,14 +218,14 @@ def frame(i):
             if (int(t * 6) + k) % 3:
                 sp = icon("sparkle", 12)
                 im.paste(sp, (int(W / 2 + dx), int(GROUND + dy)), sp)
-        kit.tiktok_box(im, ["only 1 in 1000 eggs", "hatches this pet"], 180, 60)
+        kit.tiktok_box(im, TX["hook"], 180, 60 if kit.LANG == "en" else 52)
         if t > 1.0:
-            kit.words(im, t, 1.0, ["let's", "hatch", "some."], 760, 100, {"hatch"}, 0.2)
+            say(im, "go", t, 1.0, 760, 100, 0.2)
     elif t < FAST_AT:
         n = max(j for j in range(7) if starts[j] <= t)
         sp, hat = COMMON[n]
         out = hatch(im, t, starts[n], sp, hat, rush=n >= 3)
-        kit.outlined(im, f"egg #{n + 1}", W / 2, 230, 96, WHITE)
+        kit.outlined(im, TX["egg"].format(n=n + 1), W / 2, 230, 96, WHITE)
         if out:
             name_tag(im, t, starts[n] + (0.35 if n < 3 else 0.25), sp)
     elif t < GOLD_AT:
@@ -202,15 +238,15 @@ def frame(i):
             x = 120 + (j % 5) * 210 + rnd.randint(-40, 40)
             p = kit.pet(sp, "happy", hat, 11)
             kit.paste_c(im, p, x, GROUND + 6 - (j // 5) * 260 - rnd.randint(0, 120))
-        kit.outlined(im, f"egg #{num}", W / 2, 230, 96, WHITE)
+        kit.outlined(im, TX["egg"].format(n=num), W / 2, 230, 96, WHITE)
         kit.outlined(im, ">> >>", W / 2, 760, 110, YELLOW)
         collection(im, t, filled)
         return im
     elif t < REVEAL + 1.6:
         out = hatch(im, t, GOLD_AT, *UNI, gold=True)
-        kit.outlined(im, "egg #1000", W / 2, 230, 96, YELLOW)
+        kit.outlined(im, TX["egg"].format(n=1000), W / 2, 230, 96, YELLOW)
         if out:
-            name_tag(im, t, REVEAL, "unicorn", "1 in 1000")
+            name_tag(im, t, REVEAL, "unicorn", TX["odds"])
             d = ImageDraw.Draw(im)
             rnd = random.Random(7)
             kk = t - REVEAL
@@ -229,8 +265,8 @@ def frame(i):
         p = kit.pet("unicorn", "happy", None, 26, stages[n][0])
         shadow(im, W / 2, 300)
         kit.paste_c(im, p, W / 2, GROUND + 10, s, s)
-        kit.outlined(im, stages[n][1], W / 2, 760, 110, YELLOW)
-        kit.words(im, t, GROW[0], ["raise", "it", "up"], 230, 96, {"raise"}, 0.15)
+        kit.outlined(im, TX["stages"][n], W / 2, 760, 110, YELLOW)
+        say(im, "grow", t, GROW[0], 230, 96, 0.15)
     else:
         # All 8 line up; the question.
         k = t - LINEUP
@@ -242,8 +278,8 @@ def frame(i):
             a = back((k - j * 0.05) / 0.25)
             if a > 0:
                 kit.paste_c(im, kit.pet(sp, "happy", hat, 13), x, y - hop, a, a)
-        kit.words(im, t, LINEUP + 0.1, ["which", "one"], 230, 112, (), 0.18)
-        kit.words(im, t, LINEUP + 0.46, ["will", "YOU", "get?"], 370, 112, {"YOU"}, 0.18)
+        say(im, "ask1", t, LINEUP + 0.1, 230, 112, 0.18)
+        say(im, "ask2", t, LINEUP + 0.46, 370, 112, 0.18)
         return im
     collection(im, t, filled)
     if REVEAL <= t < REVEAL + 0.15:
@@ -260,7 +296,7 @@ def soundtrack():
     m.music(REVEAL, LENGTH, 132, bright, 1.0)
     for j in range(4):
         m.add(0.1 + j * 0.45, kit.tone(kit.note(84 + (j % 2) * 3), 0.25, 0.05, kind="tri"))
-    m.babble(1.0, ["let's", "hatch", "some."], 0.2, 76, {"hatch"})
+    m.babble(1.0, *kit.parse(TX["go"])[:1], 0.2, 76)
     for n in range(7):
         c = 0.35 if n < 3 else 0.25
         m.add(starts[n], kit.tone(kit.note(70), 0.05, 0.08))
@@ -278,13 +314,18 @@ def soundtrack():
     m.arp(REVEAL + 0.5, [84, 88, 91, 96, 100], 0.06, 0.08, dur=0.1)
     for j in range(5):
         m.pop(GROW[0] + j * (GROW[1] - GROW[0]) / 5, 72 + j * 3, 0.12)
-    m.babble(LINEUP + 0.1, ["which", "one", "will", "YOU", "get?"], 0.18, 76, {"YOU"})
+    m.babble(LINEUP + 0.1, kit.parse(TX["ask1"] + TX["ask2"])[0], 0.18, 76)
     m.fanfare(END_AT + 0.05)
     return m.pcm(LENGTH)
 
 
 def main():
+    global TX
     out = sys.argv[1]
+    if "--lang" in sys.argv:
+        lang = sys.argv[sys.argv.index("--lang") + 1]
+        kit.set_lang(lang)
+        TX = TEXT[lang]
     if "--sheet" in sys.argv:
         kit.contact(frame, [0.1, 1.3, 2.0, 2.5, 3.0, 4.2, 5.4, 6.8, 8.3, 9.0, 9.5, 9.9, 10.6, 11.4, 12.3, 13.3,
                             14.0, 16.0], sys.argv[sys.argv.index("--sheet") + 1])
