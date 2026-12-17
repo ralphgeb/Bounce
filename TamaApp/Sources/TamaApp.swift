@@ -68,8 +68,9 @@ struct TamaApp: App {
     @State private var cloud = CloudSave.shared
     @Environment(\.scenePhase) private var phase
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-    /// The opening screen, for a moment at launch (not in the screenshot runs).
-    @State private var splash = UserDefaults.standard.string(forKey: "demo") == nil
+    /// The opening screen, for a moment at launch (in the screenshot runs only when asked for, and
+    /// then it stays).
+    @State private var splash = UserDefaults.standard.string(forKey: "demo").map { $0.contains("splash") } ?? true
 
     var body: some Scene {
         WindowGroup {
@@ -91,6 +92,7 @@ struct TamaApp: App {
                     SplashView()
                         .transition(.opacity)
                         .task {
+                            if UserDefaults.standard.string(forKey: "demo") != nil { return }
                             try? await Task.sleep(for: .milliseconds(1500))
                             withAnimation(.easeOut(duration: 0.35)) { splash = false }
                         }
