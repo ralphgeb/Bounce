@@ -15,6 +15,23 @@ buttons (bottom and right).
 
 Hashtags to try: #virtualpet #pixelart #cozygames #cozygaming #pixelpet #iphonegames
 
+## The three main ads (new)
+
+All built on `TamaApp/tools/tiktok/kit.py` (sprites, captions, chiptune sound, end card). Each ends on
+Apple's official "Download on the App Store" badge (`appstore_badge*.svg`, unaltered; localized badges
+for Japanese, Korean and Simplified Chinese). Add `--sheet SHEET.png` to any script for a contact sheet.
+
+| Reel | Script | Hook |
+| --- | --- | --- |
+| Cosy room | `reel_hungry.py OUT.mp4 [--lang ja\|ko\|zh]` | "POV: you didn't open Kibi for 3 days" |
+| 8 pets | `reel_pets.py OUT.mp4` | "only 1 in 1000 eggs hatches this pet" (the unicorn: true odds) |
+| Arcade | `reel_games.py OUT.mp4` | "POV: your pet has its own arcade": all 8 games, played live |
+
+Languages: the first run with `--lang` downloads that language's font from Google Fonts' GitHub into
+`tools/tiktok/fonts/` (not committed). The app itself isn't translated into Japanese yet, so the
+Japanese reel keeps "Feed" on the phone; in Korean and Chinese the tapped button shows 밥 / 喂食
+(the rest of the phone screen is still the English screenshot).
+
 ## Where the link goes
 
 - **As an ad (recommended):** TikTok Ads Manager (ads.tiktok.com) › Create › objective **App promotion** (or
