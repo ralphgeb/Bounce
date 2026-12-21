@@ -83,9 +83,29 @@ enum Sim {
 
     // MARK: One minute
 
-    /// Moves the pet on by one game minute ending at `now`. `random` is 0..<1 (tests pass fixed values).
-    static func step(_ p: inout Pet, now: Date, random: () -> Double = { Double.random(in: 0..<1) }) -> [SimEvent] {
+    /// The dice for one pet in one game minute: the same numbers in the app and in the widget, so
+    /// both see the same colds and tantrums at the same moments and agree on when a pet dies.
+    /// (Swift's own hashes change every launch, so this mixes the numbers by hand.)
+    static func dice(_ p: Pet, _ now: Date) -> () -> Double {
+        var x = UInt64(bitPattern: Int64(p.laid.timeIntervalSince1970.rounded()))
+        for c in p.species.rawValue.utf8 { x = (x ^ UInt64(c)) &* 0x100000001B3 }
+        x ^= UInt64(bitPattern: Int64((now.timeIntervalSince1970 / 60).rounded(.down))) &* 0x9E3779B97F4A7C15
+        return {
+            // SplitMix64.
+            x = x &+ 0x9E3779B97F4A7C15
+            var z = x
+            z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+            z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+            z ^= z >> 31
+            return Double(z >> 11) / Double(UInt64(1) << 53)
+        }
+    }
+
+    /// Moves the pet on by one game minute ending at `now`. `random` is 0..<1 (tests pass fixed
+    /// values); left out, it's the pet's own dice for that minute (see `dice`).
+    static func step(_ p: inout Pet, now: Date, random given: (() -> Double)? = nil) -> [SimEvent] {
         guard p.alive else { return [] }
+        let random = given ?? dice(p, now)
         var ev: [SimEvent] = []
         let h = 1.0 / 60.0   // an hour's share
 

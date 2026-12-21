@@ -191,7 +191,8 @@ struct EvolveCard: View {
     }
 }
 
-/// Goodbye: a little ghost floats up; the pet goes in the album; a new egg.
+/// Goodbye: the pet lies there with X eyes and its little ghost floats up; it goes in the album;
+/// a new egg.
 struct GoodbyeCard: View {
     @Bindable var game: Game
     let memory: Memory
@@ -199,13 +200,21 @@ struct GoodbyeCard: View {
     private let timer = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
 
     var body: some View {
+        // The pet that just died is still the one on screen (with its hat); an older memory is
+        // drawn from the album.
+        let p = game.pet
+        let same = !p.alive && p.generation == memory.generation && p.species == memory.species
         VStack(spacing: 14) {
             SkyWindow(night: true) {
                 ZStack(alignment: .bottom) {
                     Sparkles(beat: beat)
-                    Icon("ghost", dot: 8)
-                        .offset(x: beat % 4 < 2 ? -6 : 6, y: -40 - CGFloat(beat % 4) * 4)
-                        .opacity(0.9)
+                    if memory.stage != .egg {
+                        PetSprite(species: memory.species, stage: memory.stage, mood: .dead, hat: same ? p.hat : nil,
+                                  pixel: 7, form: memory.form)
+                    }
+                    Icon("ghost", dot: 6)
+                        .offset(x: beat % 4 < 2 ? -6 : 6, y: -118 - CGFloat(beat % 4) * 5)
+                        .opacity(0.85)
                 }
             }
             Text(L.t("died_title", memory.name)).font(Theme.label(21)).multilineTextAlignment(.center)

@@ -245,23 +245,27 @@ final class Game {
         }
         if n >= limit { data.stepped = target }
         for p in pending where data.pet.care(p.action, now: min(p.at, target)) { widgetDeed(p.action) }
-        // Your pets in the other tabs live on too (quietly: you hear from the one on screen).
-        if var list = data.others, list.contains(where: { $0.stepped.addingTimeInterval(60) <= target || $0.stepped > target }) {
+        // Your pets in the other tabs live on too (quietly: you hear from the one on screen). Their
+        // widget presses go in at the minute they happened, as for the pet on screen: a meal given
+        // on the widget while you were away keeps it alive here too.
+        if var list = data.others,
+           !pendingOthers.isEmpty || list.contains(where: { $0.stepped.addingTimeInterval(60) <= target || $0.stepped > target }) {
             for i in list.indices {
                 if list[i].stepped > target { list[i].stepped = target }
+                var mine = pendingOthers.filter { $0.pet == list[i].pet.widgetKey }
                 var k = 0
                 while list[i].stepped.addingTimeInterval(60) <= target && k < limit {
-                    list[i].stepped = list[i].stepped.addingTimeInterval(60)
-                    _ = Sim.step(&list[i].pet, now: list[i].stepped)
+                    let t = list[i].stepped.addingTimeInterval(60)
+                    while let first = mine.first, first.at <= t {
+                        _ = list[i].pet.care(first.action, now: first.at)
+                        mine.removeFirst()
+                    }
+                    list[i].stepped = t
+                    _ = Sim.step(&list[i].pet, now: t)
                     k += 1
                 }
                 if k >= limit { list[i].stepped = target }
-            }
-            data.others = list
-        }
-        if !pendingOthers.isEmpty, var list = data.others {
-            for p in pendingOthers {
-                if let i = list.firstIndex(where: { $0.pet.widgetKey == p.pet }) { _ = list[i].pet.care(p.action, now: min(p.at, target)) }
+                for p in mine { _ = list[i].pet.care(p.action, now: min(p.at, target)) }
             }
             data.others = list
         }

@@ -12,14 +12,14 @@ import WidgetKit
 // MARK: Time
 
 enum PetClock {
-    /// Runs a pet forward on the game clock from `from` (real time) to `to`. No random illness in
-    /// the widget: the app decides that when it catches up.
+    /// Runs a pet forward on the game clock from `from` (real time) to `to`, with the same dice the
+    /// app uses: colds, tantrums and the end come at the same moments here as in the app.
     static func advance(_ p: inout Pet, _ sim: inout Date, from: Date, to: Date, speed: Double) {
         let behind = max(0, to.timeIntervalSince(from)) * max(1, speed)
-        var steps = min(Int(behind / 60), 3 * 24 * 60)
+        var steps = min(Int(behind / 60), 14 * 24 * 60)
         while steps > 0 {
             sim = sim.addingTimeInterval(60)
-            _ = Sim.step(&p, now: sim, random: { 1 })
+            _ = Sim.step(&p, now: sim)
             steps -= 1
         }
     }
@@ -576,9 +576,8 @@ struct TamaWidgetView: View {
         Group {
             if p.stage == .egg {
                 WidgetPixels(rows: Art.icon("egg"), colors: Art.iconColors()).frame(height: height * 0.7)
-            } else if !p.alive {
-                WidgetPixels(rows: Art.icon("ghost"), colors: Art.iconColors()).frame(height: height * 0.7)
             } else {
+                // A pet that died is drawn as itself with X eyes (mood .dead), its ghost above it.
                 let rows = Art.pet(p.species, p.stage, mood(p))
                 let hatRows = p.hat.map(Art.icon) ?? []
                 let top = headTop(p.stage) - hatRows.count + ((p.hat == "hat_bow" || p.hat == "hat_flower") ? 1 : 0)
@@ -745,6 +744,7 @@ struct TamaWidgetView: View {
     }
 
     private func status(_ p: Pet) -> String {
+        if !p.alive { return t("w_gone", "Gone to the stars · open Kibi", "おほしさまになった · Kibiをひらいてね") }
         let words: [String: (String, String)] = [
             "ok": ("Ok", "げんき"), "hungry": ("Hungry", "おなかすいた"), "sad": ("Bored", "たいくつ"),
             "sleepy": ("Sleepy", "ねむい"), "asleep": ("Asleep", "おやすみ中"), "dirty": ("Dirty", "よごれてる"),
@@ -757,6 +757,7 @@ struct TamaWidgetView: View {
     }
 
     private func statusColor(_ p: Pet) -> Color {
+        if !p.alive { return W.pink }
         switch Sim.status(p, now: entry.simNow) {
         case "ok", "asleep", "egg_status": return W.mint
         case "sick", "weak", "hungry": return W.pink
