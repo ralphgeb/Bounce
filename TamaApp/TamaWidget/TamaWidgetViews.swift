@@ -48,10 +48,13 @@ struct CareIntent: AppIntent {
         var p = s.pet
         var sim = s.simNow
         PetClock.advance(&p, &sim, from: s.real, to: now, speed: s.speed)
-        let did = p.care(a, now: sim)
+        // The press goes in at its exact moment on the game clock, as the app will play it back.
+        let exact = s.simNow.addingTimeInterval(now.timeIntervalSince(s.real) * max(1, s.speed))
+        let did = p.care(a, now: max(sim, exact))
         s.pet = p
+        // Still on the app's minutes: the pet is at `sim`, which was this long before now.
+        s.real = now.addingTimeInterval(-max(0, exact.timeIntervalSince(sim)) / max(1, s.speed))
         s.simNow = sim
-        s.real = now
         // A press it can't take: while it sleeps it just sleeps on (no warning sign), otherwise a
         // short "no".
         s.reaction = did ? a.rawValue : (p.asleep ? "sleep" : "nope")

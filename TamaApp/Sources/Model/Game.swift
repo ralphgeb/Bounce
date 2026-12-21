@@ -274,7 +274,7 @@ final class Game {
             CoParent.shared.changed()
             save()
             // The widget now matches the game again: redraw it from here.
-            WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+            WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         }
         if !events.isEmpty { handle(events, quiet: n > 3) }
         dailyBonus()
@@ -480,7 +480,7 @@ final class Game {
             cloud.stepsBonus = 0
             if let c = try? JSONEncoder().encode(cloud) { CloudSave.shared.saved(c) }
         }
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: false, others: widgetOthers, shared: data.share != nil)
+        WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: false, others: widgetOthers, shared: data.share != nil)
     }
 
     /// The game from iCloud (your other device was the last to play): it takes over here, and the
@@ -494,7 +494,7 @@ final class Game {
         overlay = nil
         tick()
         if let raw = try? JSONEncoder().encode(data) { UserDefaults.standard.set(raw, forKey: Self.key) }
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+        WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         restoreOverlay()
     }
 
@@ -1140,7 +1140,7 @@ final class Game {
 
     var others: [PetSlot] { data.others ?? [] }
     var petCount: Int { 1 + others.count }
-    private var widgetOthers: [(pet: Pet, shared: Bool)] { others.map { ($0.pet, $0.share != nil) } }
+    private var widgetOthers: [(pet: Pet, stepped: Date, shared: Bool)] { others.map { ($0.pet, $0.stepped, $0.share != nil) } }
 
     /// One of your pets, in the steady order the tabs and swiping use.
     struct Page: Identifiable { var id: String; var slot: UUID?; var pet: Pet; var share: PetShare? }
@@ -1234,7 +1234,7 @@ final class Game {
         save()
         restoreOverlay()
         CoParent.shared.switched()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+        WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         Stats.shared.tap("switch_pet")
     }
 
@@ -1271,7 +1271,7 @@ final class Game {
         }
         data.waiting = nil
         save()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+        WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
     }
 
     /// Another pet of your own, in a tab of its own (an egg): you can share one pet and keep one
@@ -1292,7 +1292,7 @@ final class Game {
         syncPowers()
         save()
         CoParent.shared.switched()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: false)
+        WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: false)
         say(L.t("new_pet_toast"))
     }
 
@@ -1377,7 +1377,7 @@ final class Game {
             newEgg()
             egg = true
         }
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+        WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         Sound.shared.play("evolve")
         say(L.t(egg ? "to_stars_toast" : "to_stars_toast_more"))
     }
@@ -1402,7 +1402,7 @@ final class Game {
         data.others = others.filter { $0.id != id }
         Stats.shared.tap("release_pet")
         save()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+        WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         say(L.t("released", p.stage == .egg || p.name.isEmpty ? L.t("st.egg") : p.name))
     }
 
@@ -1544,7 +1544,7 @@ final class Game {
         let now = Date()
         data = SaveData(pet: Pet(species: Self.randomSpecies(lucky: false), generation: 1, now: now), simNow: now, stepped: now, lastReal: now)
         save()
-        WidgetLink.write(pet: data.pet, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
+        WidgetLink.write(pet: data.pet, stepped: data.stepped, simNow: data.simNow, speed: data.speed, coins: data.coins, boxes: boxes, reload: true, others: widgetOthers, shared: data.share != nil)
         overlay = nil               // the tour starts again (Prefs were reset)
         Stats.shared.began()
         return online

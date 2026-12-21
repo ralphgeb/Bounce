@@ -10,14 +10,21 @@ enum WidgetLink {
     /// Everything comes in as arguments: this runs while the game is still starting up, so it
     /// mustn't reach for Game.shared.
     /// `others`: the pets in your other tabs (each can have a widget of its own); nil leaves them be.
-    static func write(pet: Pet, simNow: Date, speed: Double, coins: Int, boxes: Int, reload: Bool,
-                      others: [(pet: Pet, shared: Bool)]? = nil, shared: Bool = false) {
+    /// `stepped`: the game minute the app has run each pet to. The widget carries on from exactly
+    /// there, minute for minute on the app's own clock, so it shows what the app will show.
+    static func write(pet: Pet, stepped: Date, simNow: Date, speed: Double, coins: Int, boxes: Int, reload: Bool,
+                      others: [(pet: Pet, stepped: Date, shared: Bool)]? = nil, shared: Bool = false) {
+        // The pet as it is at `at` on the game clock, and the real moment that game minute was.
+        func clock(_ at: Date) -> (sim: Date, real: Date) {
+            (at, Date().addingTimeInterval(-max(0, simNow.timeIntervalSince(at)) / max(speed, 0.0001)))
+        }
         // Presses on the widget the game hasn't taken in yet: the widget's copy of that pet is newer
         // than ours (the lights it just turned off, the meal it just gave), so leave it be until the
         // game has caught up, or the widget would jump back.
         let waiting = Set(Shared.pendingActions().map { $0.pet ?? "" })
         let busy = { (key: String) in waiting.contains(key) || (waiting.contains("") && key == pet.widgetKey) }
-        var s = WidgetSnapshot(pet: pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
+        let here = clock(stepped)
+        var s = WidgetSnapshot(pet: pet, simNow: here.sim, real: here.real, speed: speed, japanese: Prefs.shared.isJapanese,
                          coins: coins, boxes: boxes)
         s.lang = Prefs.shared.code
         // Keep the widget's own little reaction showing if it's very recent.
@@ -35,7 +42,8 @@ enum WidgetLink {
         if let others, reload || Date().timeIntervalSince(lastOthers) > 5 * 60 {
             lastOthers = Date()
             for o in others where !busy(o.pet.widgetKey) {
-                var t = WidgetSnapshot(pet: o.pet, simNow: simNow, real: Date(), speed: speed, japanese: Prefs.shared.isJapanese,
+                let there = clock(o.stepped)
+                var t = WidgetSnapshot(pet: o.pet, simNow: there.sim, real: there.real, speed: speed, japanese: Prefs.shared.isJapanese,
                                        coins: coins, boxes: boxes)
                 t.lang = Prefs.shared.code
                 if let old = Shared.loadSnapshot(pet: o.pet.widgetKey), old.pet.widgetKey == o.pet.widgetKey {
@@ -43,7 +51,7 @@ enum WidgetLink {
                 }
                 Shared.saveSnapshot(t, pet: o.pet.widgetKey)
             }
-            let all = [(pet: pet, shared: shared)] + others
+            let all = [(pet: pet, shared: shared)] + others.map { (pet: $0.pet, shared: $0.shared) }
             Shared.savePets(all.map { PetRef(key: $0.pet.widgetKey, name: $0.pet.name.isEmpty ? L.species($0.pet.species) : $0.pet.name,
                                              species: $0.pet.species.rawValue, shared: $0.shared) })
         }
