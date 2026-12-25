@@ -236,10 +236,15 @@ final class Game {
         // The same run of minutes the widget makes (Sim.run), so both come out the same.
         let from = data.stepped
         var took = 0
-        let events = Sim.run(&data.pet, stepped: &data.stepped, to: target, presses: pending.sorted { $0.at < $1.at }, limit: limit) {
+        var onScreen = data.pet, stepped = data.stepped
+        var deeds: [CareAction] = []
+        let events = Sim.run(&onScreen, stepped: &stepped, to: target, presses: pending.sorted { $0.at < $1.at }, limit: limit) {
             took += 1
-            widgetDeed($0)
+            deeds.append($0)
         }
+        data.pet = onScreen
+        data.stepped = stepped
+        for a in deeds { widgetDeed(a) }
         let n = Int(max(0, data.stepped.timeIntervalSince(from)) / 60)
         // Every press here was one the widget's pet took. One the app's pet can't take means the two
         // had drifted apart: counted, and spelled out in TestFlight so it can be reported.
@@ -260,7 +265,10 @@ final class Game {
             for i in list.indices {
                 if list[i].stepped > target { list[i].stepped = target }
                 let mine = pendingOthers.filter { $0.pet == list[i].pet.widgetKey }.map { (at: $0.at, action: $0.action) }.sorted { $0.at < $1.at }
-                Sim.run(&list[i].pet, stepped: &list[i].stepped, to: target, presses: mine, limit: limit)
+                var p = list[i].pet, at = list[i].stepped
+                Sim.run(&p, stepped: &at, to: target, presses: mine, limit: limit)
+                list[i].pet = p
+                list[i].stepped = at
             }
             data.others = list
         }
