@@ -12,11 +12,13 @@ enum WidgetLink {
     /// `others`: the pets in your other tabs (each can have a widget of its own); nil leaves them be.
     /// `stepped`: the game minute the app has run each pet to. The widget carries on from exactly
     /// there, minute for minute on the app's own clock, so it shows what the app will show.
-    static func write(pet: Pet, stepped: Date, simNow: Date, speed: Double, coins: Int, boxes: Int, reload: Bool,
+    static func write(pet: Pet, stepped: Date, simNow: Date, lastReal: Date, speed: Double, coins: Int, boxes: Int, reload: Bool,
                       others: [(pet: Pet, stepped: Date, shared: Bool)]? = nil, shared: Bool = false) {
         // The pet as it is at `at` on the game clock, and the real moment that game minute was.
+        // `lastReal` is when the game clock last read `simNow`: a copy written a while later (before
+        // the clock has caught up) still puts the pet at the right moment, never back in time.
         func clock(_ at: Date) -> (sim: Date, real: Date) {
-            (at, Date().addingTimeInterval(-max(0, simNow.timeIntervalSince(at)) / max(speed, 0.0001)))
+            WidgetSnapshot.clock(stepped: at, simNow: simNow, lastReal: lastReal, speed: speed)
         }
         // Presses on the widget the game hasn't taken in yet: the widget's copy of that pet is newer
         // than ours (the lights it just turned off, the meal it just gave), so leave it be until the

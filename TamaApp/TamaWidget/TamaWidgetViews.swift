@@ -12,16 +12,10 @@ import WidgetKit
 // MARK: Time
 
 enum PetClock {
-    /// Runs a pet forward on the game clock from `from` (real time) to `to`, with the same dice the
-    /// app uses: colds, tantrums and the end come at the same moments here as in the app.
-    static func advance(_ p: inout Pet, _ sim: inout Date, from: Date, to: Date, speed: Double) {
-        let behind = max(0, to.timeIntervalSince(from)) * max(1, speed)
-        var steps = min(Int(behind / 60), 14 * 24 * 60)
-        while steps > 0 {
-            sim = sim.addingTimeInterval(60)
-            _ = Sim.step(&p, now: sim)
-            steps -= 1
-        }
+    /// Runs a pet on to the real moment `to` on the snapshot's clock, with the app's own rules,
+    /// dice and minutes (Sim.run): colds, tantrums and the end come at the same moments here as in the app.
+    static func advance(_ p: inout Pet, _ sim: inout Date, _ s: WidgetSnapshot, to: Date) {
+        Sim.run(&p, stepped: &sim, to: s.game(at: to), limit: 14 * 24 * 60)
     }
 }
 
@@ -45,16 +39,9 @@ struct CareIntent: AppIntent {
         let key: String? = pet.isEmpty ? nil : pet
         guard let a = CareAction(rawValue: action), var s = Shared.loadSnapshot(pet: key) else { return .result() }
         let now = Date()
-        var p = s.pet
-        var sim = s.simNow
-        PetClock.advance(&p, &sim, from: s.real, to: now, speed: s.speed)
-        // The press goes in at its exact moment on the game clock, as the app will play it back.
-        let exact = s.simNow.addingTimeInterval(now.timeIntervalSince(s.real) * max(1, s.speed))
-        let did = p.care(a, now: max(sim, exact))
-        s.pet = p
-        // Still on the app's minutes: the pet is at `sim`, which was this long before now.
-        s.real = now.addingTimeInterval(-max(0, exact.timeIntervalSince(sim)) / max(1, s.speed))
-        s.simNow = sim
+        // Run on to this moment and given the care there, as the app will play it back.
+        let (did, at) = s.press(a, now: now)
+        let p = s.pet
         // A press it can't take: while it sleeps it just sleeps on (no warning sign), otherwise a
         // short "no".
         s.reaction = did ? a.rawValue : (p.asleep ? "sleep" : "nope")
@@ -65,7 +52,7 @@ struct CareIntent: AppIntent {
         // The copy for this pet, and the on-screen copy too when it's the pet on screen.
         Shared.saveSnapshot(s, pet: p.widgetKey)
         if key == nil || Shared.loadSnapshot()?.pet.widgetKey == p.widgetKey { Shared.saveSnapshot(s) }
-        if did { Shared.addAction(WidgetAction(action: a, at: now, pet: p.widgetKey)) }
+        if did { Shared.addAction(WidgetAction(action: a, at: now, pet: p.widgetKey, sim: at)) }
         // Every Kibi widget on the home screen shows the same moment, not just the one tapped.
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
@@ -153,7 +140,7 @@ struct PetProvider: AppIntentTimelineProvider {
         var p = s.pet
         var sim = s.simNow
         let now = Date()
-        PetClock.advance(&p, &sim, from: s.real, to: now, speed: s.speed)
+        PetClock.advance(&p, &sim, s, to: now)
         var out: [PetEntry] = []
         func entry(_ d: Date, spot: Int, beat: Int, reaction: String? = nil) -> PetEntry {
             var e = PetEntry(date: d, petKey: chosen, pet: p, simNow: sim, japanese: s.japanese, coins: s.coins, boxes: s.boxes,
@@ -170,7 +157,7 @@ struct PetProvider: AppIntentTimelineProvider {
             lastSpot = s.spot ?? lastSpot
             out.append(entry(now, spot: lastSpot, beat: 1, reaction: s.reaction))
             let calm = at.addingTimeInterval(settle)
-            PetClock.advance(&p, &sim, from: t, to: calm, speed: s.speed)
+            PetClock.advance(&p, &sim, s, to: calm)
             t = calm
             out.append(entry(t, spot: lastSpot, beat: 0))
         } else {
@@ -181,7 +168,7 @@ struct PetProvider: AppIntentTimelineProvider {
         var i = 0
         while out.count < 96 {
             let gap: Double = i < 60 ? 60 : 300
-            PetClock.advance(&p, &sim, from: t, to: next, speed: s.speed)
+            PetClock.advance(&p, &sim, s, to: next)
             t = next
             let m = Int(t.timeIntervalSince1970 / 60)
             var sp = Self.spot(m)

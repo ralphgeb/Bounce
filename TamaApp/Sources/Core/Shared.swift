@@ -24,11 +24,52 @@ struct WidgetSnapshot: Codable {
     var lang: String? = nil
 }
 
+extension WidgetSnapshot {
+    /// The copy the app leaves: its pet as run up to the game minute `stepped`, and the real moment
+    /// that minute was. `lastReal` is when the app's clock last read `simNow`, so a copy written a
+    /// while after the clock last moved can't set the widget back in time.
+    static func clock(stepped: Date, simNow: Date, lastReal: Date, speed: Double) -> (sim: Date, real: Date) {
+        (stepped, lastReal.addingTimeInterval(-max(0, simNow.timeIntervalSince(stepped)) / max(1, speed)))
+    }
+
+    /// The game moment a real moment falls on, on this copy's clock.
+    func game(at now: Date) -> Date {
+        simNow.addingTimeInterval(max(0, now.timeIntervalSince(real)) * max(1, speed))
+    }
+
+    /// The pet as it is at a real moment (run on with the app's own rules), and the game minute
+    /// it has been run to.
+    func pet(at now: Date) -> (pet: Pet, stepped: Date) {
+        var p = pet
+        var sim = simNow
+        Sim.run(&p, stepped: &sim, to: game(at: now), limit: 14 * 24 * 60)
+        return (p, sim)
+    }
+
+    /// A button pressed on the widget: the pet is run on to that moment and given the care there,
+    /// exactly as the app will play it back. Whether it took it, and the game moment it went in at.
+    mutating func press(_ a: CareAction, now: Date) -> (did: Bool, at: Date) {
+        let exact = game(at: now)
+        var p = pet
+        var sim = simNow
+        var did = false
+        Sim.run(&p, stepped: &sim, to: exact, presses: [(exact, a)], limit: 14 * 24 * 60) { _ in did = true }
+        pet = p
+        // Still on the app's minutes: the pet is at `sim`, which was this long before now.
+        simNow = sim
+        real = now.addingTimeInterval(-max(0, exact.timeIntervalSince(sim)) / max(1, speed))
+        return (did, exact)
+    }
+}
+
 /// A button pressed on the widget, and which pet's widget it was (nil: the pet on screen).
 struct WidgetAction: Codable {
     var action: CareAction
     var at: Date
     var pet: String?
+    /// The game moment the widget gave it at (older presses don't have it): the app plays it back
+    /// at exactly that moment, so both come out the same.
+    var sim: Date? = nil
 }
 
 /// One of your pets, for choosing which one a widget shows.

@@ -135,7 +135,7 @@ struct TamaApp: App {
                 // A new time zone (or the clocks went forward or back): bedtime moves with it.
                 NSTimeZone.resetSystemTimeZone()
                 game.tick()
-                WidgetLink.write(pet: game.pet, stepped: game.data.stepped, simNow: game.simNow, speed: game.speed, coins: game.coins,
+                WidgetLink.write(pet: game.pet, stepped: game.data.stepped, simNow: game.simNow, lastReal: game.data.lastReal, speed: game.speed, coins: game.coins,
                                  boxes: game.boxes, reload: true,
                                  others: game.others.map { ($0.pet, $0.stepped, $0.share != nil) }, shared: game.data.share != nil)
             }
@@ -162,7 +162,7 @@ struct TamaApp: App {
                     if let raw = try? JSONEncoder().encode(game.data) { cloud.saved(raw, now: true) }
                     Stats.shared.ended()
                     Notify.schedule(pet: game.pet, simNow: game.simNow, speed: game.speed)
-                    WidgetLink.write(pet: game.pet, stepped: game.data.stepped, simNow: game.simNow, speed: game.speed, coins: game.coins,
+                    WidgetLink.write(pet: game.pet, stepped: game.data.stepped, simNow: game.simNow, lastReal: game.data.lastReal, speed: game.speed, coins: game.coins,
                                      boxes: game.boxes, reload: true,
                                      others: game.others.map { ($0.pet, $0.stepped, $0.share != nil) }, shared: game.data.share != nil)
                 default:

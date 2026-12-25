@@ -25,6 +25,12 @@ jobs:
           if [ -n "$best" ]; then sudo xcode-select -s "$best/Contents/Developer"; fi
           xcodebuild -version
 
+      - name: Widget and app agree (the app's own rules, thousands of lives)
+        run: |
+          swiftc -O Sources/Model/Pet.swift Sources/Model/Sim.swift Sources/Core/Shared.swift \
+            Sources/Art/Sprite.swift Sources/Art/Sprites.swift tools/synccheck/main.swift -o /tmp/synccheck
+          /tmp/synccheck
+
       - name: Generate Xcode project (XcodeGen)
         run: |
           brew install xcodegen

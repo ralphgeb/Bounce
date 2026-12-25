@@ -101,6 +101,34 @@ enum Sim {
         }
     }
 
+    /// The one way time passes, in the app and in the widget alike: the pet is run on a game minute
+    /// at a time from `stepped` up to `target`, and care given at a moment in `presses` (game time,
+    /// oldest first) goes in just before the minute it falls in, as the app's own buttons would.
+    /// `cared` hears each press the pet took. Both sides call this with the same pet, the same
+    /// minutes and the same presses, so they come out the same: alive, ill or gone.
+    @discardableResult
+    static func run(_ p: inout Pet, stepped: inout Date, to target: Date,
+                    presses: [(at: Date, action: CareAction)] = [], limit: Int = 30 * 24 * 60,
+                    cared: (CareAction) -> Void = { _ in }) -> [SimEvent] {
+        var queue = presses[...]
+        var ev: [SimEvent] = []
+        if stepped > target { stepped = target }
+        var n = 0
+        while stepped.addingTimeInterval(60) <= target && n < limit {
+            let t = stepped.addingTimeInterval(60)
+            while let first = queue.first, first.at <= t {
+                if p.care(first.action, now: first.at) { cared(first.action) }
+                queue.removeFirst()
+            }
+            stepped = t
+            ev += step(&p, now: t)
+            n += 1
+        }
+        if n >= limit { stepped = target }
+        for f in queue where p.care(f.action, now: min(f.at, target)) { cared(f.action) }
+        return ev
+    }
+
     /// Moves the pet on by one game minute ending at `now`. `random` is 0..<1 (tests pass fixed
     /// values); left out, it's the pet's own dice for that minute (see `dice`).
     static func step(_ p: inout Pet, now: Date, random given: (() -> Double)? = nil) -> [SimEvent] {
